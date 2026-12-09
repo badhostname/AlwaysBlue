@@ -98,8 +98,12 @@ if (-not $SkipPush) {
 
 # ---- release: created, or resumed when it exists (assets replaced) ----
 $target = (git -C $repoRoot rev-parse $Branch).Trim()
-gh release view $tag --repo $Repo *> $null
-if ($LASTEXITCODE -eq 0) {
+# Probe without Stop: Windows PowerShell turns a native command's stderr ("release not found") into a terminating error.
+$ErrorActionPreference = 'Continue'
+gh release view $tag --repo $Repo 2>$null | Out-Null
+$exists = $LASTEXITCODE -eq 0
+$ErrorActionPreference = 'Stop'
+if ($exists) {
     Write-Host "==> Release $tag exists: replacing its assets and notes" -ForegroundColor Cyan
     gh release edit $tag --repo $Repo --notes-file $notesPath
     if ($LASTEXITCODE -ne 0) { throw 'gh release edit failed.' }
@@ -111,4 +115,6 @@ else {
 }
 if ($LASTEXITCODE -ne 0) { throw 'Creating or uploading the release failed.' }
 Remove-Item $scopedDir -Recurse -Force
-gh release view $tag --repo $Repo --json url,assets --jq '.url, (.assets[] | "    \(.name)  \(.size)")'
+$published = gh release view $tag --repo $Repo --json url,assets | ConvertFrom-Json
+Write-Host $published.url -ForegroundColor Green
+foreach ($a in $published.assets) { Write-Host ("    {0}  {1:N1} MB  {2}" -f $a.name, ($a.size / 1MB), $a.state) }
