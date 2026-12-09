@@ -161,7 +161,8 @@ Describe "Download records (the file describes itself)" {
         $raw = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
         $raw.Sha256 | Should -Be $script:hash
         $raw.Filename | Should -Be "7z2501-x64.msi"
-        $raw.VerifiedUtc | Should -Match '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$'
+        # The file's text, not the parsed value: PowerShell 7's ConvertFrom-Json turns the string into a DateTime.
+        Get-Content -LiteralPath $path -Raw | Should -Match '"VerifiedUtc":\s*"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z"'
         $raw.PSObject.Properties["Host"].Value | Should -Be $env:COMPUTERNAME
 
         $r = Read-AlwaysBlueDownloadRecord -Path $script:file
