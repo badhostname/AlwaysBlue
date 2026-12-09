@@ -327,6 +327,23 @@ public sealed class MetadataTests : IDisposable
     }
 
     [Fact]
+    public async Task A_finished_icon_fetch_never_answers_the_next_call_for_the_same_app()
+    {
+        // The in-flight entry used to be stored after the fetch started; a fetch that finished first
+        // left it behind, and the next call for the app got the old (failed) answer.
+        var src = Directory.CreateDirectory(Path.Combine(_root, "race")).FullName;
+        var png = Path.Combine(src, "i.png"); File.WriteAllBytes(png, Png);
+        using var http = MetadataHttp.Create();
+        var cache = new IconCache(http, Path.Combine(_root, "race-media"));
+        for (var i = 0; i < 100; i++)
+        {
+            var svg = Path.Combine(src, $"i{i}.svg"); File.WriteAllText(svg, "<svg xmlns='http://www.w3.org/2000/svg'/>");
+            Assert.Null(await cache.GetAsync("WinGet", $"App{i}", new Uri(svg).AbsoluteUri, null));
+            Assert.NotNull(await cache.GetAsync("WinGet", $"App{i}", new Uri(png).AbsoluteUri, null));
+        }
+    }
+
+    [Fact]
     public async Task The_icon_cache_refuses_what_is_not_a_raster_image_and_applies_the_downsizer()
     {
         var src = Directory.CreateDirectory(Path.Combine(_root, "src")).FullName;

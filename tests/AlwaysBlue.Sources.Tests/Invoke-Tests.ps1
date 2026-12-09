@@ -15,6 +15,7 @@ param (
 )
 
 $ErrorActionPreference = "Stop"
+. ([System.IO.Path]::Combine($PSScriptRoot, "..", "Shared", "Use-LongTempPath.ps1"))
 $ModulesRoot = [System.IO.Path]::GetFullPath([System.IO.Path]::Combine($PSScriptRoot, "..", "..", "modules"))
 $SourceModules = @(Get-ChildItem -Path $ModulesRoot -Directory -Filter "AlwaysBlue.Sources.*" | Sort-Object -Property Name)
 $Failed = $false

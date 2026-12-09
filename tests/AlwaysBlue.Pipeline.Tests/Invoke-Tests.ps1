@@ -15,6 +15,7 @@ param (
 )
 
 $ErrorActionPreference = "Stop"
+. ([System.IO.Path]::Combine($PSScriptRoot, "..", "Shared", "Use-LongTempPath.ps1"))
 $ModulePath = [System.IO.Path]::GetFullPath([System.IO.Path]::Combine($PSScriptRoot, "..", "..", "modules", "AlwaysBlue.Pipeline"))
 $ManifestPath = [System.IO.Path]::Combine($ModulePath, "AlwaysBlue.Pipeline.psd1")
 $Failed = $false

@@ -44,13 +44,41 @@ public sealed class IconCache
         var file = FilePath(source, id);
         if (IsValid(file, url, sha256)) return Task.FromResult<string?>(file);
         if (_failed.TryGetValue(url, out var at) && DateTime.UtcNow - at < RetryAfter) return Task.FromResult<string?>(null);
-        return _inFlight.GetOrAdd(file, _ => FetchAsync(file, url, sha256, ct));
+        while (true)
+        {
+            if (_inFlight.TryGetValue(file, out var running)) return running;
+            // The entry is stored before the fetch starts and removed before its result is given,
+            // so a finished fetch never lingers to answer a later call for the same app.
+            var done = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
+            if (!_inFlight.TryAdd(file, done.Task)) continue;
+            _ = RunAsync(done, file, url, sha256, ct);
+            return done.Task;
+        }
+    }
+
+    private async Task RunAsync(TaskCompletionSource<string?> done, string file, string url, string? sha256, CancellationToken ct)
+    {
+        await Task.Yield();   // the caller (often the UI thread) gets its task back before any file or network work
+        try
+        {
+            var result = await FetchAsync(file, url, sha256, ct).ConfigureAwait(false);
+            _inFlight.TryRemove(new KeyValuePair<string, Task<string?>>(file, done.Task));
+            done.SetResult(result);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            _inFlight.TryRemove(new KeyValuePair<string, Task<string?>>(file, done.Task));
+            done.SetCanceled(ct);
+        }
+        catch (Exception ex)
+        {
+            _inFlight.TryRemove(new KeyValuePair<string, Task<string?>>(file, done.Task));
+            done.SetException(ex);
+        }
     }
 
     private async Task<string?> FetchAsync(string file, string url, string? sha256, CancellationToken ct)
     {
-        // Never finish synchronously: the in-flight entry has to be stored before the finally below removes it.
-        await Task.Yield();
         await _parallel.WaitAsync(ct).ConfigureAwait(false);
         try
         {
@@ -97,7 +125,6 @@ public sealed class IconCache
         finally
         {
             _parallel.Release();
-            _inFlight.TryRemove(file, out _);
         }
     }
 
