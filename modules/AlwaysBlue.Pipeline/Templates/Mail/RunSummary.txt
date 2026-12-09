@@ -1,0 +1,18 @@
+AlwaysBlue run {{RunId}} on {{Host}}
+
+{{Succeeded}} updated, {{Failed}} failed, {{NothingNew}} already current, {{Skipped}} skipped or stopped, of {{Total}} app(s).
+Started {{StartedUtc}}, finished {{EndedUtc}} ({{Duration}}). Dry run: {{DryRun}}.
+
+Updated
+{{#each Updated}}  {{Name}} {{Version}}: {{Detail}}
+{{/each}}
+Failed
+{{#each Failures}}  {{Name}} {{Version}}: {{Detail}}
+{{/each}}
+Every app in this run
+{{#each Apps}}  {{Name}}  {{Outcome}}  {{Version}}  {{Detail}}
+{{/each}}
+Notes
+{{#each Notes}}  - {{.}}
+{{/each}}
+{{Now}}. Sent by AlwaysBlue. Turn this mail off with Notifications.RunSummary = false.

@@ -1,0 +1,8 @@
+{
+  "Name": "appease-msi",
+  "Description": "Appease bundle that installs one MSI silently (msiexec /i ... /qn) and uninstalls it by the same MSI. Detection: the MSI's ProductCode.",
+  "Framework": "Appease",
+  "FrameworkFiles": [ "Appease.ps1", "DetectScript.ps1" ],
+  "Installer": "msi",
+  "DefaultDetection": "Msi"
+}

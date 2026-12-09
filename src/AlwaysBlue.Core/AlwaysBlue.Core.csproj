@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>AlwaysBlue</RootNamespace>
+    <AssemblyName>AlwaysBlue.Core</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="AlwaysBlue.Core.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- In-process PowerShell host for Evergreen, AlwaysBlue.Apps and Wrapp.Packager (same version Wrapp uses). -->
+    <PackageReference Include="Microsoft.PowerShell.SDK" Version="7.4.18" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.3" />
+    <!-- Reads winget's package index (Public/index.db inside source2.msix) for the Catalog's winget list and search. -->
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.8" />
+    <!-- Reads a package's merged manifest from winget's CDN for the Catalog's descriptions (WinGetCdnManifest). -->
+    <PackageReference Include="YamlDotNet" Version="16.3.0" />
+    <!-- System.Diagnostics.EventLog (the Event Log sink) arrives transitively with the PowerShell SDK. -->
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- JSON schemas ride inside the assembly so validation needs no loose files. -->
+    <EmbeddedResource Include="..\..\schemas\*.schema.json" LogicalName="AlwaysBlue.schemas.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

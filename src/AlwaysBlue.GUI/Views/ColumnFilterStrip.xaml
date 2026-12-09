@@ -1,0 +1,47 @@
+<!-- Ported from Unwrapped: src/Unwrapped.GUI/Views/ExplorerView.xaml (the filter strip) - keep near-verbatim; port fixes by diff.
+     AlwaysBlue changes: a UserControl both lists use, its DataContext a ColumnFilter (ListFilters.cs);
+     Edit reopens the dialog beside Clear. Shown only while a condition is in force: one pill per
+     condition (the column bold, the operator muted, the value in the accent), "and" / "or" between
+     them; a row too long for the width clips (the tooltip and the dialog carry it all). -->
+<UserControl x:Class="AlwaysBlue.Views.ColumnFilterStrip"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Root"
+             Visibility="{Binding IsActive, Converter={StaticResource BoolToVis}}">
+    <Border BorderThickness="1" BorderBrush="{DynamicResource AppBorderBrush}" CornerRadius="6"
+            Background="{DynamicResource CardBgBrush}" Padding="10,4" MinHeight="31" Margin="0,0,0,8"
+            AutomationProperties.AutomationId="ColumnFilterStrip">
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Left" Text="Filter:" FontSize="11" FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,10,0"
+                       ToolTip="{StaticResource Help.Filter.Strip}"/>
+            <Button DockPanel.Dock="Right" Command="{Binding ClearCommand, ElementName=Root}" Content="Clear"
+                    ToolTip="{StaticResource Help.Filter.Clear}" Padding="8,1" FontSize="11" Margin="6,0,0,0" Cursor="Hand"
+                    AutomationProperties.AutomationId="ColumnFilterClear"/>
+            <Button DockPanel.Dock="Right" Command="{Binding EditCommand, ElementName=Root}" Content="Edit…"
+                    ToolTip="{StaticResource Help.Filter.Edit}" Padding="8,1" FontSize="11" Margin="10,0,0,0" Cursor="Hand"
+                    AutomationProperties.AutomationId="ColumnFilterEdit"/>
+            <ItemsControl ItemsSource="{Binding Chips}" VerticalAlignment="Center" ClipToBounds="True"
+                          ToolTip="{Binding Text}" AutomationProperties.AutomationId="ColumnFilterChips">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,6,0">
+                            <TextBlock Text="{Binding Join}" FontSize="11" FontWeight="SemiBold" Margin="0,0,6,0"
+                                       Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"
+                                       Visibility="{Binding Join, Converter={StaticResource EmptyToVis}}"/>
+                            <Border CornerRadius="10" BorderThickness="1" Padding="8,1" MaxWidth="360"
+                                    BorderBrush="{DynamicResource AccentBrush}" VerticalAlignment="Center">
+                                <TextBlock FontSize="11.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center">
+                                    <Run Text="{Binding Column, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/><Run Text=" "/><Run Text="{Binding Op, Mode=OneWay}" Foreground="{DynamicResource TextMutedBrush}"/><Run Text=" "/><Run Text="{Binding QuotedValue, Mode=OneWay}" Foreground="{DynamicResource AccentBrush}"/>
+                                </TextBlock>
+                            </Border>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </DockPanel>
+    </Border>
+</UserControl>

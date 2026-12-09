@@ -1,0 +1,19 @@
+<!-- AlwaysBlue: a status as a small coloured pill with a glyph and the word
+     (Apps, Runs, Home), or, Compact, a round dot with the glyph alone for an
+     icon's corner and the nav bubbles. Colours are the theme's Status*Brush. -->
+<UserControl x:Class="AlwaysBlue.Views.StatusBadge"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:AlwaysBlue.Views"
+             x:Name="Root" Focusable="False" IsTabStop="False">
+    <Border x:Name="Pill" CornerRadius="3" Padding="5,1,6,1">
+        <Grid>
+            <StackPanel x:Name="WordRow" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock x:Name="GlyphText" FontFamily="Segoe MDL2 Assets" FontSize="9" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                <TextBlock x:Name="WordText" FontSize="10.5" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+            <!-- Compact: the glyph alone, centred by its ink in the dot (a TextBlock sat 1.5 px left and high). -->
+            <local:InkCenteredText x:Name="CompactGlyph" FontFamily="Segoe MDL2 Assets" FontSize="7" Visibility="Collapsed"/>
+        </Grid>
+    </Border>
+</UserControl>

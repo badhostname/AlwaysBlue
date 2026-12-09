@@ -1,0 +1,548 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<feed xml:base="https://community.chocolatey.org/api/v2/" xmlns:d="http://schemas.microsoft.com/ado/2007/08/dataservices" xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata" xmlns="http://www.w3.org/2005/Atom">
+  <title type="text">FindPackagesById</title>
+  <id>https://community.chocolatey.org/api/v2/FindPackagesById</id>
+  <updated>2026-10-28T01:44:02Z</updated>
+  <link rel="self" title="FindPackagesById" href="FindPackagesById" />
+  <entry>
+    <id>https://community.chocolatey.org/api/v2/Packages(Id='vscode.install',Version='1.143.1')</id>
+    <title type="text">vscode.install</title>
+    <summary type="text">Visual Studio Code</summary>
+    <updated>2026-10-23T03:45:31Z</updated>
+    <author>
+      <name>Microsoft</name>
+    </author>
+    <link rel="edit-media" title="V2FeedPackage" href="Packages(Id='vscode.install',Version='1.143.1')/$value" />
+    <link rel="edit" title="V2FeedPackage" href="Packages(Id='vscode.install',Version='1.143.1')" />
+    <category term="CCR.Website.V2FeedPackage" scheme="http://schemas.microsoft.com/ado/2007/08/dataservices/scheme" />
+    <content type="application/zip" src="https://community.chocolatey.org/api/v2/package/vscode.install/1.143.1" />
+    <m:properties xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata" xmlns:d="http://schemas.microsoft.com/ado/2007/08/dataservices">
+      <d:Version>1.143.1</d:Version>
+      <d:Title>Visual Studio Code (Install)</d:Title>
+      <d:Description>Build and debug modern web and cloud applications. Code is free and available on your favorite platform - Linux, Mac OSX, and Windows.
+
+## Features
+
+* **Meet IntelliSense:** Go beyond syntax highlighting and autocomplete with IntelliSense, which provides smart completions based on variable types, function definitions, and imported modules.
+* **Print statement debugging is a thing of the past:** Debug code right from the editor. Launch or attach to your running apps and debug with break points, call stacks, and an interactive console.
+* **Git commands built-in:** Working with Git has never been easier. Review diffs, stage files, and make commits right from the editor. Push and pull from any hosted Git service.
+* **Extensible and customizable:** Want even more features? Install extensions to add new languages, themes, debuggers, and to connect to additional services. Extensions run in separate processes, ensuring they won't slow down your editor.
+
+## Package parameters
+
+* `/NoDesktopIcon` - Don't add a desktop icon.
+* `/NoQuicklaunchIcon` - Don't add an icon to the QuickLaunch area.
+* `/NoContextMenuFiles` - Don't add an _Open with Code_ entry to the context menu for files.
+* `/NoContextMenuFolders` - Don't add an _Open with Code_ entry to the context menu for folders.
+* `/DontAssociateWithFiles` - Don't associate Visual Studio Code with supported files.
+* `/DontAddToPath` - Don't add Visual Studio Code to the system PATH.
+
+Example: `choco install vscode.install --params "/NoDesktopIcon /DontAddToPath"`
+
+## Notes
+
+* The package uses default install options except that it adds context menu entries and Visual Studio Code isn't started after installation.
+* For disabling the auto-update functionality see the [Visual Studio Code Auto Update Deactivation package](https://chocolatey.org/packages/visualstudiocode-disableautoupdate).
+* Version 1.83.1 is the last version which is available in 32-bit and 64-bit. All later versions are 64-bit only.
+* **If the package is out of date please check [Version History](#versionhistory) for the latest submitted version. If you have a question, please ask it in [Chocolatey Community Package Discussions](https://github.com/chocolatey-community/chocolatey-packages/discussions) or raise an issue on the [Chocolatey Community Packages Repository](https://github.com/chocolatey-community/chocolatey-packages/issues) if you have problems with the package. Disqus comments will generally not be responded to.**
+
+![screenshot](https://cdn.jsdelivr.net/gh/chocolatey-community/chocolatey-coreteampackages@6dc510f16b69a2134e901f2576e991c462a18e9b/automatic/vscode/screenshot.png)</d:Description>
+      <d:Tags>microsoft visualstudiocode vscode development editor ide javascript typescript admin foss cross-platform</d:Tags>
+      <d:Copyright m:null="true"></d:Copyright>
+      <d:Created m:type="Edm.DateTime">2026-10-23T00:24:19.44</d:Created>
+      <d:Dependencies>chocolatey-core.extension:1.3.3:</d:Dependencies>
+      <d:DownloadCount m:type="Edm.Int32">0</d:DownloadCount>
+      <d:VersionDownloadCount m:type="Edm.Int32">66</d:VersionDownloadCount>
+      <d:GalleryDetailsUrl>https://community.chocolatey.org/packages/vscode.install/1.143.1</d:GalleryDetailsUrl>
+      <d:ReportAbuseUrl>https://community.chocolatey.org/package/ReportAbuse/vscode.install/1.143.1</d:ReportAbuseUrl>
+      <d:IconUrl>https://cdn.jsdelivr.net/gh/chocolatey-community/chocolatey-packages@00a000c7e5d8cc0d8416468e164eef281f843bff/icons/vscode.png</d:IconUrl>
+      <d:IsLatestVersion m:type="Edm.Boolean">true</d:IsLatestVersion>
+      <d:IsAbsoluteLatestVersion m:type="Edm.Boolean">true</d:IsAbsoluteLatestVersion>
+      <d:IsPrerelease m:type="Edm.Boolean">false</d:IsPrerelease>
+      <d:Language m:null="true"></d:Language>
+      <d:Published m:type="Edm.DateTime">2026-10-23T00:24:19.44</d:Published>
+      <d:LicenseUrl>https://code.visualstudio.com/License</d:LicenseUrl>
+      <d:RequireLicenseAcceptance m:type="Edm.Boolean">false</d:RequireLicenseAcceptance>
+      <d:PackageHash>Jy1uH8N6SU53fUGv7eIpm0Z5yNLGp1935zjyH91eilwNAfvEEWi6VAy1WBhhaDo1RIWTd/aKCxznC2CCqxFjlA==</d:PackageHash>
+      <d:PackageHashAlgorithm>SHA512</d:PackageHashAlgorithm>
+      <d:PackageSize m:type="Edm.Int64">5669</d:PackageSize>
+      <d:ProjectUrl>https://code.visualstudio.com/</d:ProjectUrl>
+      <d:ReleaseNotes>https://code.visualstudio.com/Updates</d:ReleaseNotes>
+      <d:ProjectSourceUrl>https://github.com/Microsoft/vscode</d:ProjectSourceUrl>
+      <d:PackageSourceUrl>https://github.com/chocolatey-community/chocolatey-packages/tree/master/automatic/vscode.install</d:PackageSourceUrl>
+      <d:DocsUrl>https://code.visualstudio.com/docs</d:DocsUrl>
+      <d:MailingListUrl></d:MailingListUrl>
+      <d:BugTrackerUrl>https://github.com/Microsoft/vscode/issues</d:BugTrackerUrl>
+      <d:IsApproved m:type="Edm.Boolean">true</d:IsApproved>
+      <d:PackageStatus>Approved</d:PackageStatus>
+      <d:PackageSubmittedStatus>Ready</d:PackageSubmittedStatus>
+      <d:PackageTestResultUrl>https://gist.github.com/choco-bot/af05b512149a880001d7493f2a349e83</d:PackageTestResultUrl>
+      <d:PackageTestResultStatus>Passing</d:PackageTestResultStatus>
+      <d:PackageTestResultStatusDate m:type="Edm.DateTime">2026-10-23T02:05:59.49</d:PackageTestResultStatusDate>
+      <d:PackageValidationResultStatus>Passing</d:PackageValidationResultStatus>
+      <d:PackageValidationResultDate m:type="Edm.DateTime">2026-10-23T01:01:44.027</d:PackageValidationResultDate>
+      <d:PackageCleanupResultDate m:type="Edm.DateTime" m:null="true"></d:PackageCleanupResultDate>
+      <d:PackageReviewedDate m:type="Edm.DateTime">2026-10-23T02:52:36.803</d:PackageReviewedDate>
+      <d:PackageApprovedDate m:type="Edm.DateTime">2026-10-23T02:52:36.803</d:PackageApprovedDate>
+      <d:PackageReviewer></d:PackageReviewer>
+      <d:IsDownloadCacheAvailable m:type="Edm.Boolean">true</d:IsDownloadCacheAvailable>
+      <d:DownloadCacheStatus>Available</d:DownloadCacheStatus>
+      <d:DownloadCacheDate m:type="Edm.DateTime">2026-10-23T03:55:45.0690987Z</d:DownloadCacheDate>
+      <d:DownloadCache>https://update.code.visualstudio.com/1.143.1/win32-x64/stable^x64/VSCodeSetup-x64-1.143.1.exe^A87CECF7BDDA5A83E5041F943D7D57BB57CF1DA609491558E495FC6D78285E95EBDD24DDB72EBFEECE3DE8C7CB5660666997D391D8404F7292439C8FA00B77A0</d:DownloadCache>
+      <d:PackageScanStatus>NotFlagged</d:PackageScanStatus>
+      <d:PackageScanResultDate m:type="Edm.DateTime">2026-10-23T02:52:36.803</d:PackageScanResultDate>
+      <d:PackageScanFlagResult>None</d:PackageScanFlagResult>
+    </m:properties>
+  </entry>
+  <entry>
+    <id>https://community.chocolatey.org/api/v2/Packages(Id='vscode.install',Version='1.143.0')</id>
+    <title type="text">vscode.install</title>
+    <summary type="text">Visual Studio Code</summary>
+    <updated>2026-10-22T20:00:30Z</updated>
+    <author>
+      <name>Microsoft</name>
+    </author>
+    <link rel="edit-media" title="V2FeedPackage" href="Packages(Id='vscode.install',Version='1.143.0')/$value" />
+    <link rel="edit" title="V2FeedPackage" href="Packages(Id='vscode.install',Version='1.143.0')" />
+    <category term="CCR.Website.V2FeedPackage" scheme="http://schemas.microsoft.com/ado/2007/08/dataservices/scheme" />
+    <content type="application/zip" src="https://community.chocolatey.org/api/v2/package/vscode.install/1.143.0" />
+    <m:properties xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata" xmlns:d="http://schemas.microsoft.com/ado/2007/08/dataservices">
+      <d:Version>1.143.0</d:Version>
+      <d:Title>Visual Studio Code (Install)</d:Title>
+      <d:Description>Build and debug modern web and cloud applications. Code is free and available on your favorite platform - Linux, Mac OSX, and Windows.
+
+## Features
+
+* **Meet IntelliSense:** Go beyond syntax highlighting and autocomplete with IntelliSense, which provides smart completions based on variable types, function definitions, and imported modules.
+* **Print statement debugging is a thing of the past:** Debug code right from the editor. Launch or attach to your running apps and debug with break points, call stacks, and an interactive console.
+* **Git commands built-in:** Working with Git has never been easier. Review diffs, stage files, and make commits right from the editor. Push and pull from any hosted Git service.
+* **Extensible and customizable:** Want even more features? Install extensions to add new languages, themes, debuggers, and to connect to additional services. Extensions run in separate processes, ensuring they won't slow down your editor.
+
+## Package parameters
+
+* `/NoDesktopIcon` - Don't add a desktop icon.
+* `/NoQuicklaunchIcon` - Don't add an icon to the QuickLaunch area.
+* `/NoContextMenuFiles` - Don't add an _Open with Code_ entry to the context menu for files.
+* `/NoContextMenuFolders` - Don't add an _Open with Code_ entry to the context menu for folders.
+* `/DontAssociateWithFiles` - Don't associate Visual Studio Code with supported files.
+* `/DontAddToPath` - Don't add Visual Studio Code to the system PATH.
+
+Example: `choco install vscode.install --params "/NoDesktopIcon /DontAddToPath"`
+
+## Notes
+
+* The package uses default install options except that it adds context menu entries and Visual Studio Code isn't started after installation.
+* For disabling the auto-update functionality see the [Visual Studio Code Auto Update Deactivation package](https://chocolatey.org/packages/visualstudiocode-disableautoupdate).
+* Version 1.83.1 is the last version which is available in 32-bit and 64-bit. All later versions are 64-bit only.
+* **If the package is out of date please check [Version History](#versionhistory) for the latest submitted version. If you have a question, please ask it in [Chocolatey Community Package Discussions](https://github.com/chocolatey-community/chocolatey-packages/discussions) or raise an issue on the [Chocolatey Community Packages Repository](https://github.com/chocolatey-community/chocolatey-packages/issues) if you have problems with the package. Disqus comments will generally not be responded to.**
+
+![screenshot](https://cdn.jsdelivr.net/gh/chocolatey-community/chocolatey-coreteampackages@6dc510f16b69a2134e901f2576e991c462a18e9b/automatic/vscode/screenshot.png)</d:Description>
+      <d:Tags>microsoft visualstudiocode vscode development editor ide javascript typescript admin foss cross-platform</d:Tags>
+      <d:Copyright m:null="true"></d:Copyright>
+      <d:Created m:type="Edm.DateTime">2026-10-22T18:22:15.787</d:Created>
+      <d:Dependencies>chocolatey-core.extension:1.3.3:</d:Dependencies>
+      <d:DownloadCount m:type="Edm.Int32">0</d:DownloadCount>
+      <d:VersionDownloadCount m:type="Edm.Int32">69</d:VersionDownloadCount>
+      <d:GalleryDetailsUrl>https://community.chocolatey.org/packages/vscode.install/1.143.0</d:GalleryDetailsUrl>
+      <d:ReportAbuseUrl>https://community.chocolatey.org/package/ReportAbuse/vscode.install/1.143.0</d:ReportAbuseUrl>
+      <d:IconUrl>https://cdn.jsdelivr.net/gh/chocolatey-community/chocolatey-packages@00a000c7e5d8cc0d8416468e164eef281f843bff/icons/vscode.png</d:IconUrl>
+      <d:IsLatestVersion m:type="Edm.Boolean">true</d:IsLatestVersion>
+      <d:IsAbsoluteLatestVersion m:type="Edm.Boolean">true</d:IsAbsoluteLatestVersion>
+      <d:IsPrerelease m:type="Edm.Boolean">false</d:IsPrerelease>
+      <d:Language m:null="true"></d:Language>
+      <d:Published m:type="Edm.DateTime">2026-10-22T18:22:15.787</d:Published>
+      <d:LicenseUrl>https://code.visualstudio.com/License</d:LicenseUrl>
+      <d:RequireLicenseAcceptance m:type="Edm.Boolean">false</d:RequireLicenseAcceptance>
+      <d:PackageHash>Bb8mswtwPOwEd8/i1x8/9fRo1dLk5bR7ImOurmX/As3y75crJwPNDvHFVNdQzoLCCUy8gCR5runsZv2LAmhSxg==</d:PackageHash>
+      <d:PackageHashAlgorithm>SHA512</d:PackageHashAlgorithm>
+      <d:PackageSize m:type="Edm.Int64">5675</d:PackageSize>
+      <d:ProjectUrl>https://code.visualstudio.com/</d:ProjectUrl>
+      <d:ReleaseNotes>https://code.visualstudio.com/Updates</d:ReleaseNotes>
+      <d:ProjectSourceUrl>https://github.com/Microsoft/vscode</d:ProjectSourceUrl>
+      <d:PackageSourceUrl>https://github.com/chocolatey-community/chocolatey-packages/tree/master/automatic/vscode.install</d:PackageSourceUrl>
+      <d:DocsUrl>https://code.visualstudio.com/docs</d:DocsUrl>
+      <d:MailingListUrl></d:MailingListUrl>
+      <d:BugTrackerUrl>https://github.com/Microsoft/vscode/issues</d:BugTrackerUrl>
+      <d:IsApproved m:type="Edm.Boolean">true</d:IsApproved>
+      <d:PackageStatus>Approved</d:PackageStatus>
+      <d:PackageSubmittedStatus>Ready</d:PackageSubmittedStatus>
+      <d:PackageTestResultUrl>https://gist.github.com/choco-bot/51ab4c49d9c7a7a7e7612bc9c40e2b95</d:PackageTestResultUrl>
+      <d:PackageTestResultStatus>Passing</d:PackageTestResultStatus>
+      <d:PackageTestResultStatusDate m:type="Edm.DateTime">2026-10-22T19:03:47.027</d:PackageTestResultStatusDate>
+      <d:PackageValidationResultStatus>Passing</d:PackageValidationResultStatus>
+      <d:PackageValidationResultDate m:type="Edm.DateTime">2026-10-22T18:56:55.543</d:PackageValidationResultDate>
+      <d:PackageCleanupResultDate m:type="Edm.DateTime" m:null="true"></d:PackageCleanupResultDate>
+      <d:PackageReviewedDate m:type="Edm.DateTime">2026-10-22T19:08:52.863</d:PackageReviewedDate>
+      <d:PackageApprovedDate m:type="Edm.DateTime">2026-10-22T19:08:52.863</d:PackageApprovedDate>
+      <d:PackageReviewer></d:PackageReviewer>
+      <d:IsDownloadCacheAvailable m:type="Edm.Boolean">true</d:IsDownloadCacheAvailable>
+      <d:DownloadCacheStatus>Available</d:DownloadCacheStatus>
+      <d:DownloadCacheDate m:type="Edm.DateTime">2026-10-22T20:13:00.0727429Z</d:DownloadCacheDate>
+      <d:DownloadCache>https://update.code.visualstudio.com/1.143.0/win32-x64/stable^x64/VSCodeSetup-x64-1.143.0.exe^B7EAFB7B75479484BFFBBDDA0AAA65F301F0116645AB44795C92D26CB59A1529E63995B8FECE566322FCF0209FCE3617935024C9C400180C3B650EBC3A1288A8</d:DownloadCache>
+      <d:PackageScanStatus>NotFlagged</d:PackageScanStatus>
+      <d:PackageScanResultDate m:type="Edm.DateTime">2026-10-22T19:08:52.863</d:PackageScanResultDate>
+      <d:PackageScanFlagResult>None</d:PackageScanFlagResult>
+    </m:properties>
+  </entry>
+  <entry>
+    <id>https://community.chocolatey.org/api/v2/Packages(Id='vscode.install',Version='1.142.0')</id>
+    <title type="text">vscode.install</title>
+    <summary type="text">Visual Studio Code</summary>
+    <updated>2026-10-15T09:00:30Z</updated>
+    <author>
+      <name>Microsoft</name>
+    </author>
+    <link rel="edit-media" title="V2FeedPackage" href="Packages(Id='vscode.install',Version='1.142.0')/$value" />
+    <link rel="edit" title="V2FeedPackage" href="Packages(Id='vscode.install',Version='1.142.0')" />
+    <category term="CCR.Website.V2FeedPackage" scheme="http://schemas.microsoft.com/ado/2007/08/dataservices/scheme" />
+    <content type="application/zip" src="https://community.chocolatey.org/api/v2/package/vscode.install/1.142.0" />
+    <m:properties xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata" xmlns:d="http://schemas.microsoft.com/ado/2007/08/dataservices">
+      <d:Version>1.142.0</d:Version>
+      <d:Title>Visual Studio Code (Install)</d:Title>
+      <d:Description>Build and debug modern web and cloud applications. Code is free and available on your favorite platform - Linux, Mac OSX, and Windows.
+
+## Features
+
+* **Meet IntelliSense:** Go beyond syntax highlighting and autocomplete with IntelliSense, which provides smart completions based on variable types, function definitions, and imported modules.
+* **Print statement debugging is a thing of the past:** Debug code right from the editor. Launch or attach to your running apps and debug with break points, call stacks, and an interactive console.
+* **Git commands built-in:** Working with Git has never been easier. Review diffs, stage files, and make commits right from the editor. Push and pull from any hosted Git service.
+* **Extensible and customizable:** Want even more features? Install extensions to add new languages, themes, debuggers, and to connect to additional services. Extensions run in separate processes, ensuring they won't slow down your editor.
+
+## Package parameters
+
+* `/NoDesktopIcon` - Don't add a desktop icon.
+* `/NoQuicklaunchIcon` - Don't add an icon to the QuickLaunch area.
+* `/NoContextMenuFiles` - Don't add an _Open with Code_ entry to the context menu for files.
+* `/NoContextMenuFolders` - Don't add an _Open with Code_ entry to the context menu for folders.
+* `/DontAssociateWithFiles` - Don't associate Visual Studio Code with supported files.
+* `/DontAddToPath` - Don't add Visual Studio Code to the system PATH.
+
+Example: `choco install vscode.install --params "/NoDesktopIcon /DontAddToPath"`
+
+## Notes
+
+* The package uses default install options except that it adds context menu entries and Visual Studio Code isn't started after installation.
+* For disabling the auto-update functionality see the [Visual Studio Code Auto Update Deactivation package](https://chocolatey.org/packages/visualstudiocode-disableautoupdate).
+* Version 1.83.1 is the last version which is available in 32-bit and 64-bit. All later versions are 64-bit only.
+* **If the package is out of date please check [Version History](#versionhistory) for the latest submitted version. If you have a question, please ask it in [Chocolatey Community Package Discussions](https://github.com/chocolatey-community/chocolatey-packages/discussions) or raise an issue on the [Chocolatey Community Packages Repository](https://github.com/chocolatey-community/chocolatey-packages/issues) if you have problems with the package. Disqus comments will generally not be responded to.**
+
+![screenshot](https://cdn.jsdelivr.net/gh/chocolatey-community/chocolatey-coreteampackages@6dc510f16b69a2134e901f2576e991c462a18e9b/automatic/vscode/screenshot.png)</d:Description>
+      <d:Tags>microsoft visualstudiocode vscode development editor ide javascript typescript admin foss cross-platform</d:Tags>
+      <d:Copyright m:null="true"></d:Copyright>
+      <d:Created m:type="Edm.DateTime">2026-10-15T00:21:30.99</d:Created>
+      <d:Dependencies>chocolatey-core.extension:1.3.3:</d:Dependencies>
+      <d:DownloadCount m:type="Edm.Int32">0</d:DownloadCount>
+      <d:VersionDownloadCount m:type="Edm.Int32">61</d:VersionDownloadCount>
+      <d:GalleryDetailsUrl>https://community.chocolatey.org/packages/vscode.install/1.142.0</d:GalleryDetailsUrl>
+      <d:ReportAbuseUrl>https://community.chocolatey.org/package/ReportAbuse/vscode.install/1.142.0</d:ReportAbuseUrl>
+      <d:IconUrl>https://cdn.jsdelivr.net/gh/chocolatey-community/chocolatey-packages@00a000c7e5d8cc0d8416468e164eef281f843bff/icons/vscode.png</d:IconUrl>
+      <d:IsLatestVersion m:type="Edm.Boolean">true</d:IsLatestVersion>
+      <d:IsAbsoluteLatestVersion m:type="Edm.Boolean">true</d:IsAbsoluteLatestVersion>
+      <d:IsPrerelease m:type="Edm.Boolean">false</d:IsPrerelease>
+      <d:Language m:null="true"></d:Language>
+      <d:Published m:type="Edm.DateTime">2026-10-15T00:21:30.99</d:Published>
+      <d:LicenseUrl>https://code.visualstudio.com/License</d:LicenseUrl>
+      <d:RequireLicenseAcceptance m:type="Edm.Boolean">false</d:RequireLicenseAcceptance>
+      <d:PackageHash>jRp5UnfQz7GXxR1tUCaPNgGfAbUNMK+40zfJJkbogYXJCtEf67aYPk8SXplvRrYYwxKa5fSJago75lnvtvvCtw==</d:PackageHash>
+      <d:PackageHashAlgorithm>SHA512</d:PackageHashAlgorithm>
+      <d:PackageSize m:type="Edm.Int64">5673</d:PackageSize>
+      <d:ProjectUrl>https://code.visualstudio.com/</d:ProjectUrl>
+      <d:ReleaseNotes>https://code.visualstudio.com/Updates</d:ReleaseNotes>
+      <d:ProjectSourceUrl>https://github.com/Microsoft/vscode</d:ProjectSourceUrl>
+      <d:PackageSourceUrl>https://github.com/chocolatey-community/chocolatey-packages/tree/master/automatic/vscode.install</d:PackageSourceUrl>
+      <d:DocsUrl>https://code.visualstudio.com/docs</d:DocsUrl>
+      <d:MailingListUrl></d:MailingListUrl>
+      <d:BugTrackerUrl>https://github.com/Microsoft/vscode/issues</d:BugTrackerUrl>
+      <d:IsApproved m:type="Edm.Boolean">true</d:IsApproved>
+      <d:PackageStatus>Approved</d:PackageStatus>
+      <d:PackageSubmittedStatus>Ready</d:PackageSubmittedStatus>
+      <d:PackageTestResultUrl>https://gist.github.com/choco-bot/7c21fd1276010bae4c9c5e17406bcd37</d:PackageTestResultUrl>
+      <d:PackageTestResultStatus>Passing</d:PackageTestResultStatus>
+      <d:PackageTestResultStatusDate m:type="Edm.DateTime">2026-10-15T01:27:31.21</d:PackageTestResultStatusDate>
+      <d:PackageValidationResultStatus>Passing</d:PackageValidationResultStatus>
+      <d:PackageValidationResultDate m:type="Edm.DateTime">2026-10-15T00:55:52.32</d:PackageValidationResultDate>
+      <d:PackageCleanupResultDate m:type="Edm.DateTime" m:null="true"></d:PackageCleanupResultDate>
+      <d:PackageReviewedDate m:type="Edm.DateTime">2026-10-15T07:59:41.203</d:PackageReviewedDate>
+      <d:PackageApprovedDate m:type="Edm.DateTime">2026-10-15T07:59:41.203</d:PackageApprovedDate>
+      <d:PackageReviewer></d:PackageReviewer>
+      <d:IsDownloadCacheAvailable m:type="Edm.Boolean">true</d:IsDownloadCacheAvailable>
+      <d:DownloadCacheStatus>Available</d:DownloadCacheStatus>
+      <d:DownloadCacheDate m:type="Edm.DateTime">2026-10-15T09:04:08.4345418Z</d:DownloadCacheDate>
+      <d:DownloadCache>https://update.code.visualstudio.com/1.142.0/win32-x64/stable^x64/VSCodeSetup-x64-1.142.0.exe^23DC4AB2BBAB0DEADFE3B738D5D7C28115B397E99254E9A7288D583C6874FCDB015906BDE7CEB63B0979E93C2B792DBF48045CF30719398F8B212F798D9A567C</d:DownloadCache>
+      <d:PackageScanStatus>NotFlagged</d:PackageScanStatus>
+      <d:PackageScanResultDate m:type="Edm.DateTime">2026-10-15T07:59:41.203</d:PackageScanResultDate>
+      <d:PackageScanFlagResult>None</d:PackageScanFlagResult>
+    </m:properties>
+  </entry>
+  <entry>
+    <id>https://community.chocolatey.org/api/v2/Packages(Id='vscode.install',Version='1.141.2')</id>
+    <title type="text">vscode.install</title>
+    <summary type="text">Visual Studio Code</summary>
+    <updated>2026-10-14T22:00:33Z</updated>
+    <author>
+      <name>Microsoft</name>
+    </author>
+    <link rel="edit-media" title="V2FeedPackage" href="Packages(Id='vscode.install',Version='1.141.2')/$value" />
+    <link rel="edit" title="V2FeedPackage" href="Packages(Id='vscode.install',Version='1.141.2')" />
+    <category term="CCR.Website.V2FeedPackage" scheme="http://schemas.microsoft.com/ado/2007/08/dataservices/scheme" />
+    <content type="application/zip" src="https://community.chocolatey.org/api/v2/package/vscode.install/1.141.2" />
+    <m:properties xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata" xmlns:d="http://schemas.microsoft.com/ado/2007/08/dataservices">
+      <d:Version>1.141.2</d:Version>
+      <d:Title>Visual Studio Code (Install)</d:Title>
+      <d:Description>Build and debug modern web and cloud applications. Code is free and available on your favorite platform - Linux, Mac OSX, and Windows.
+
+## Features
+
+* **Meet IntelliSense:** Go beyond syntax highlighting and autocomplete with IntelliSense, which provides smart completions based on variable types, function definitions, and imported modules.
+* **Print statement debugging is a thing of the past:** Debug code right from the editor. Launch or attach to your running apps and debug with break points, call stacks, and an interactive console.
+* **Git commands built-in:** Working with Git has never been easier. Review diffs, stage files, and make commits right from the editor. Push and pull from any hosted Git service.
+* **Extensible and customizable:** Want even more features? Install extensions to add new languages, themes, debuggers, and to connect to additional services. Extensions run in separate processes, ensuring they won't slow down your editor.
+
+## Package parameters
+
+* `/NoDesktopIcon` - Don't add a desktop icon.
+* `/NoQuicklaunchIcon` - Don't add an icon to the QuickLaunch area.
+* `/NoContextMenuFiles` - Don't add an _Open with Code_ entry to the context menu for files.
+* `/NoContextMenuFolders` - Don't add an _Open with Code_ entry to the context menu for folders.
+* `/DontAssociateWithFiles` - Don't associate Visual Studio Code with supported files.
+* `/DontAddToPath` - Don't add Visual Studio Code to the system PATH.
+
+Example: `choco install vscode.install --params "/NoDesktopIcon /DontAddToPath"`
+
+## Notes
+
+* The package uses default install options except that it adds context menu entries and Visual Studio Code isn't started after installation.
+* For disabling the auto-update functionality see the [Visual Studio Code Auto Update Deactivation package](https://chocolatey.org/packages/visualstudiocode-disableautoupdate).
+* Version 1.83.1 is the last version which is available in 32-bit and 64-bit. All later versions are 64-bit only.
+* **If the package is out of date please check [Version History](#versionhistory) for the latest submitted version. If you have a question, please ask it in [Chocolatey Community Package Discussions](https://github.com/chocolatey-community/chocolatey-packages/discussions) or raise an issue on the [Chocolatey Community Packages Repository](https://github.com/chocolatey-community/chocolatey-packages/issues) if you have problems with the package. Disqus comments will generally not be responded to.**
+
+![screenshot](https://cdn.jsdelivr.net/gh/chocolatey-community/chocolatey-coreteampackages@6dc510f16b69a2134e901f2576e991c462a18e9b/automatic/vscode/screenshot.png)</d:Description>
+      <d:Tags>microsoft visualstudiocode vscode development editor ide javascript typescript admin foss cross-platform</d:Tags>
+      <d:Copyright m:null="true"></d:Copyright>
+      <d:Created m:type="Edm.DateTime">2026-10-14T18:26:02.79</d:Created>
+      <d:Dependencies>chocolatey-core.extension:1.3.3:</d:Dependencies>
+      <d:DownloadCount m:type="Edm.Int32">0</d:DownloadCount>
+      <d:VersionDownloadCount m:type="Edm.Int32">80</d:VersionDownloadCount>
+      <d:GalleryDetailsUrl>https://community.chocolatey.org/packages/vscode.install/1.141.2</d:GalleryDetailsUrl>
+      <d:ReportAbuseUrl>https://community.chocolatey.org/package/ReportAbuse/vscode.install/1.141.2</d:ReportAbuseUrl>
+      <d:IconUrl>https://cdn.jsdelivr.net/gh/chocolatey-community/chocolatey-packages@00a000c7e5d8cc0d8416468e164eef281f843bff/icons/vscode.png</d:IconUrl>
+      <d:IsLatestVersion m:type="Edm.Boolean">true</d:IsLatestVersion>
+      <d:IsAbsoluteLatestVersion m:type="Edm.Boolean">true</d:IsAbsoluteLatestVersion>
+      <d:IsPrerelease m:type="Edm.Boolean">false</d:IsPrerelease>
+      <d:Language m:null="true"></d:Language>
+      <d:Published m:type="Edm.DateTime">2026-10-14T18:26:02.79</d:Published>
+      <d:LicenseUrl>https://code.visualstudio.com/License</d:LicenseUrl>
+      <d:RequireLicenseAcceptance m:type="Edm.Boolean">false</d:RequireLicenseAcceptance>
+      <d:PackageHash>M9idvlGtUz9R6C/4Ftvdgq5xhykDCxAqVvlsfWpQlUZwfsLwyXP7DDi0vUEFtB6+Jce5hrHsxtXU6ZR/8A/bUA==</d:PackageHash>
+      <d:PackageHashAlgorithm>SHA512</d:PackageHashAlgorithm>
+      <d:PackageSize m:type="Edm.Int64">5672</d:PackageSize>
+      <d:ProjectUrl>https://code.visualstudio.com/</d:ProjectUrl>
+      <d:ReleaseNotes>https://code.visualstudio.com/Updates</d:ReleaseNotes>
+      <d:ProjectSourceUrl>https://github.com/Microsoft/vscode</d:ProjectSourceUrl>
+      <d:PackageSourceUrl>https://github.com/chocolatey-community/chocolatey-packages/tree/master/automatic/vscode.install</d:PackageSourceUrl>
+      <d:DocsUrl>https://code.visualstudio.com/docs</d:DocsUrl>
+      <d:MailingListUrl></d:MailingListUrl>
+      <d:BugTrackerUrl>https://github.com/Microsoft/vscode/issues</d:BugTrackerUrl>
+      <d:IsApproved m:type="Edm.Boolean">true</d:IsApproved>
+      <d:PackageStatus>Approved</d:PackageStatus>
+      <d:PackageSubmittedStatus>Ready</d:PackageSubmittedStatus>
+      <d:PackageTestResultUrl>https://gist.github.com/choco-bot/4bf440bae7194f9e2cff70e54d086181</d:PackageTestResultUrl>
+      <d:PackageTestResultStatus>Passing</d:PackageTestResultStatus>
+      <d:PackageTestResultStatusDate m:type="Edm.DateTime">2026-10-14T19:46:59.947</d:PackageTestResultStatusDate>
+      <d:PackageValidationResultStatus>Passing</d:PackageValidationResultStatus>
+      <d:PackageValidationResultDate m:type="Edm.DateTime">2026-10-14T19:03:31.32</d:PackageValidationResultDate>
+      <d:PackageCleanupResultDate m:type="Edm.DateTime" m:null="true"></d:PackageCleanupResultDate>
+      <d:PackageReviewedDate m:type="Edm.DateTime">2026-10-14T21:02:02.66</d:PackageReviewedDate>
+      <d:PackageApprovedDate m:type="Edm.DateTime">2026-10-14T21:02:02.66</d:PackageApprovedDate>
+      <d:PackageReviewer></d:PackageReviewer>
+      <d:IsDownloadCacheAvailable m:type="Edm.Boolean">true</d:IsDownloadCacheAvailable>
+      <d:DownloadCacheStatus>Available</d:DownloadCacheStatus>
+      <d:DownloadCacheDate m:type="Edm.DateTime">2026-10-14T22:04:51.0766286Z</d:DownloadCacheDate>
+      <d:DownloadCache>https://update.code.visualstudio.com/1.141.2/win32-x64/stable^x64/VSCodeSetup-x64-1.141.2.exe^B553D6073EF5F4A3E58AC55E5D1A09437272A49151AC6BE53990938F2AD652553AD1E628ADA8C779D1839D512395542C666DEB29A2B8E3FF11AD5A7BE208E793</d:DownloadCache>
+      <d:PackageScanStatus>NotFlagged</d:PackageScanStatus>
+      <d:PackageScanResultDate m:type="Edm.DateTime">2026-10-14T21:02:02.66</d:PackageScanResultDate>
+      <d:PackageScanFlagResult>None</d:PackageScanFlagResult>
+    </m:properties>
+  </entry>
+  <entry>
+    <id>https://community.chocolatey.org/api/v2/Packages(Id='vscode.install',Version='1.141.1')</id>
+    <title type="text">vscode.install</title>
+    <summary type="text">Visual Studio Code</summary>
+    <updated>2026-10-14T08:00:29Z</updated>
+    <author>
+      <name>Microsoft</name>
+    </author>
+    <link rel="edit-media" title="V2FeedPackage" href="Packages(Id='vscode.install',Version='1.141.1')/$value" />
+    <link rel="edit" title="V2FeedPackage" href="Packages(Id='vscode.install',Version='1.141.1')" />
+    <category term="CCR.Website.V2FeedPackage" scheme="http://schemas.microsoft.com/ado/2007/08/dataservices/scheme" />
+    <content type="application/zip" src="https://community.chocolatey.org/api/v2/package/vscode.install/1.141.1" />
+    <m:properties xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata" xmlns:d="http://schemas.microsoft.com/ado/2007/08/dataservices">
+      <d:Version>1.141.1</d:Version>
+      <d:Title>Visual Studio Code (Install)</d:Title>
+      <d:Description>Build and debug modern web and cloud applications. Code is free and available on your favorite platform - Linux, Mac OSX, and Windows.
+
+## Features
+
+* **Meet IntelliSense:** Go beyond syntax highlighting and autocomplete with IntelliSense, which provides smart completions based on variable types, function definitions, and imported modules.
+* **Print statement debugging is a thing of the past:** Debug code right from the editor. Launch or attach to your running apps and debug with break points, call stacks, and an interactive console.
+* **Git commands built-in:** Working with Git has never been easier. Review diffs, stage files, and make commits right from the editor. Push and pull from any hosted Git service.
+* **Extensible and customizable:** Want even more features? Install extensions to add new languages, themes, debuggers, and to connect to additional services. Extensions run in separate processes, ensuring they won't slow down your editor.
+
+## Package parameters
+
+* `/NoDesktopIcon` - Don't add a desktop icon.
+* `/NoQuicklaunchIcon` - Don't add an icon to the QuickLaunch area.
+* `/NoContextMenuFiles` - Don't add an _Open with Code_ entry to the context menu for files.
+* `/NoContextMenuFolders` - Don't add an _Open with Code_ entry to the context menu for folders.
+* `/DontAssociateWithFiles` - Don't associate Visual Studio Code with supported files.
+* `/DontAddToPath` - Don't add Visual Studio Code to the system PATH.
+
+Example: `choco install vscode.install --params "/NoDesktopIcon /DontAddToPath"`
+
+## Notes
+
+* The package uses default install options except that it adds context menu entries and Visual Studio Code isn't started after installation.
+* For disabling the auto-update functionality see the [Visual Studio Code Auto Update Deactivation package](https://chocolatey.org/packages/visualstudiocode-disableautoupdate).
+* Version 1.83.1 is the last version which is available in 32-bit and 64-bit. All later versions are 64-bit only.
+* **If the package is out of date please check [Version History](#versionhistory) for the latest submitted version. If you have a question, please ask it in [Chocolatey Community Package Discussions](https://github.com/chocolatey-community/chocolatey-packages/discussions) or raise an issue on the [Chocolatey Community Packages Repository](https://github.com/chocolatey-community/chocolatey-packages/issues) if you have problems with the package. Disqus comments will generally not be responded to.**
+
+![screenshot](https://cdn.jsdelivr.net/gh/chocolatey-community/chocolatey-coreteampackages@6dc510f16b69a2134e901f2576e991c462a18e9b/automatic/vscode/screenshot.png)</d:Description>
+      <d:Tags>microsoft visualstudiocode vscode development editor ide javascript typescript admin foss cross-platform</d:Tags>
+      <d:Copyright m:null="true"></d:Copyright>
+      <d:Created m:type="Edm.DateTime">2026-10-14T00:22:47.273</d:Created>
+      <d:Dependencies>chocolatey-core.extension:1.3.3:</d:Dependencies>
+      <d:DownloadCount m:type="Edm.Int32">0</d:DownloadCount>
+      <d:VersionDownloadCount m:type="Edm.Int32">64</d:VersionDownloadCount>
+      <d:GalleryDetailsUrl>https://community.chocolatey.org/packages/vscode.install/1.141.1</d:GalleryDetailsUrl>
+      <d:ReportAbuseUrl>https://community.chocolatey.org/package/ReportAbuse/vscode.install/1.141.1</d:ReportAbuseUrl>
+      <d:IconUrl>https://cdn.jsdelivr.net/gh/chocolatey-community/chocolatey-packages@00a000c7e5d8cc0d8416468e164eef281f843bff/icons/vscode.png</d:IconUrl>
+      <d:IsLatestVersion m:type="Edm.Boolean">true</d:IsLatestVersion>
+      <d:IsAbsoluteLatestVersion m:type="Edm.Boolean">true</d:IsAbsoluteLatestVersion>
+      <d:IsPrerelease m:type="Edm.Boolean">false</d:IsPrerelease>
+      <d:Language m:null="true"></d:Language>
+      <d:Published m:type="Edm.DateTime">2026-10-14T00:22:47.273</d:Published>
+      <d:LicenseUrl>https://code.visualstudio.com/License</d:LicenseUrl>
+      <d:RequireLicenseAcceptance m:type="Edm.Boolean">false</d:RequireLicenseAcceptance>
+      <d:PackageHash>WC0K5R1iO2YYdWLJQV9+WRpkFR8p4toAYp7UoUkM7Y8dw+Icrfwj5++8e73q/6kB222Yu1D8xDA9dYpLL5Hc8g==</d:PackageHash>
+      <d:PackageHashAlgorithm>SHA512</d:PackageHashAlgorithm>
+      <d:PackageSize m:type="Edm.Int64">5672</d:PackageSize>
+      <d:ProjectUrl>https://code.visualstudio.com/</d:ProjectUrl>
+      <d:ReleaseNotes>https://code.visualstudio.com/Updates</d:ReleaseNotes>
+      <d:ProjectSourceUrl>https://github.com/Microsoft/vscode</d:ProjectSourceUrl>
+      <d:PackageSourceUrl>https://github.com/chocolatey-community/chocolatey-packages/tree/master/automatic/vscode.install</d:PackageSourceUrl>
+      <d:DocsUrl>https://code.visualstudio.com/docs</d:DocsUrl>
+      <d:MailingListUrl></d:MailingListUrl>
+      <d:BugTrackerUrl>https://github.com/Microsoft/vscode/issues</d:BugTrackerUrl>
+      <d:IsApproved m:type="Edm.Boolean">true</d:IsApproved>
+      <d:PackageStatus>Approved</d:PackageStatus>
+      <d:PackageSubmittedStatus>Ready</d:PackageSubmittedStatus>
+      <d:PackageTestResultUrl>https://gist.github.com/choco-bot/db425265bcb7526b826e945a540479c4</d:PackageTestResultUrl>
+      <d:PackageTestResultStatus>Passing</d:PackageTestResultStatus>
+      <d:PackageTestResultStatusDate m:type="Edm.DateTime">2026-10-14T04:35:18.113</d:PackageTestResultStatusDate>
+      <d:PackageValidationResultStatus>Passing</d:PackageValidationResultStatus>
+      <d:PackageValidationResultDate m:type="Edm.DateTime">2026-10-14T01:02:15.173</d:PackageValidationResultDate>
+      <d:PackageCleanupResultDate m:type="Edm.DateTime" m:null="true"></d:PackageCleanupResultDate>
+      <d:PackageReviewedDate m:type="Edm.DateTime">2026-10-14T06:55:52.677</d:PackageReviewedDate>
+      <d:PackageApprovedDate m:type="Edm.DateTime">2026-10-14T06:55:52.677</d:PackageApprovedDate>
+      <d:PackageReviewer></d:PackageReviewer>
+      <d:IsDownloadCacheAvailable m:type="Edm.Boolean">true</d:IsDownloadCacheAvailable>
+      <d:DownloadCacheStatus>Available</d:DownloadCacheStatus>
+      <d:DownloadCacheDate m:type="Edm.DateTime">2026-10-14T08:00:46.4777215Z</d:DownloadCacheDate>
+      <d:DownloadCache>https://update.code.visualstudio.com/1.141.1/win32-x64/stable^x64/VSCodeSetup-x64-1.141.1.exe^FE3C4EBAA9FF87E4A45D2622CAB1496046B0238005A0D9F4F99BED879DAB5E1A4D7E1C683061E8EC43B66B3463DB6EEB543783C0F4B23ECE6ED6E02DCCDF009A</d:DownloadCache>
+      <d:PackageScanStatus>NotFlagged</d:PackageScanStatus>
+      <d:PackageScanResultDate m:type="Edm.DateTime">2026-10-14T06:55:52.677</d:PackageScanResultDate>
+      <d:PackageScanFlagResult>None</d:PackageScanFlagResult>
+    </m:properties>
+  </entry>
+  <entry>
+    <id>https://community.chocolatey.org/api/v2/Packages(Id='vscode.install',Version='1.141.0')</id>
+    <title type="text">vscode.install</title>
+    <summary type="text">Visual Studio Code</summary>
+    <updated>2026-10-08T07:15:34Z</updated>
+    <author>
+      <name>Microsoft</name>
+    </author>
+    <link rel="edit-media" title="V2FeedPackage" href="Packages(Id='vscode.install',Version='1.141.0')/$value" />
+    <link rel="edit" title="V2FeedPackage" href="Packages(Id='vscode.install',Version='1.141.0')" />
+    <category term="CCR.Website.V2FeedPackage" scheme="http://schemas.microsoft.com/ado/2007/08/dataservices/scheme" />
+    <content type="application/zip" src="https://community.chocolatey.org/api/v2/package/vscode.install/1.141.0" />
+    <m:properties xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata" xmlns:d="http://schemas.microsoft.com/ado/2007/08/dataservices">
+      <d:Version>1.141.0</d:Version>
+      <d:Title>Visual Studio Code (Install)</d:Title>
+      <d:Description>Build and debug modern web and cloud applications. Code is free and available on your favorite platform - Linux, Mac OSX, and Windows.
+
+## Features
+
+* **Meet IntelliSense:** Go beyond syntax highlighting and autocomplete with IntelliSense, which provides smart completions based on variable types, function definitions, and imported modules.
+* **Print statement debugging is a thing of the past:** Debug code right from the editor. Launch or attach to your running apps and debug with break points, call stacks, and an interactive console.
+* **Git commands built-in:** Working with Git has never been easier. Review diffs, stage files, and make commits right from the editor. Push and pull from any hosted Git service.
+* **Extensible and customizable:** Want even more features? Install extensions to add new languages, themes, debuggers, and to connect to additional services. Extensions run in separate processes, ensuring they won't slow down your editor.
+
+## Package parameters
+
+* `/NoDesktopIcon` - Don't add a desktop icon.
+* `/NoQuicklaunchIcon` - Don't add an icon to the QuickLaunch area.
+* `/NoContextMenuFiles` - Don't add an _Open with Code_ entry to the context menu for files.
+* `/NoContextMenuFolders` - Don't add an _Open with Code_ entry to the context menu for folders.
+* `/DontAssociateWithFiles` - Don't associate Visual Studio Code with supported files.
+* `/DontAddToPath` - Don't add Visual Studio Code to the system PATH.
+
+Example: `choco install vscode.install --params "/NoDesktopIcon /DontAddToPath"`
+
+## Notes
+
+* The package uses default install options except that it adds context menu entries and Visual Studio Code isn't started after installation.
+* For disabling the auto-update functionality see the [Visual Studio Code Auto Update Deactivation package](https://chocolatey.org/packages/visualstudiocode-disableautoupdate).
+* Version 1.83.1 is the last version which is available in 32-bit and 64-bit. All later versions are 64-bit only.
+* **If the package is out of date please check [Version History](#versionhistory) for the latest submitted version. If you have a question, please ask it in [Chocolatey Community Package Discussions](https://github.com/chocolatey-community/chocolatey-packages/discussions) or raise an issue on the [Chocolatey Community Packages Repository](https://github.com/chocolatey-community/chocolatey-packages/issues) if you have problems with the package. Disqus comments will generally not be responded to.**
+
+![screenshot](https://cdn.jsdelivr.net/gh/chocolatey-community/chocolatey-coreteampackages@6dc510f16b69a2134e901f2576e991c462a18e9b/automatic/vscode/screenshot.png)</d:Description>
+      <d:Tags>microsoft visualstudiocode vscode development editor ide javascript typescript admin foss cross-platform</d:Tags>
+      <d:Copyright m:null="true"></d:Copyright>
+      <d:Created m:type="Edm.DateTime">2026-10-07T12:23:58.183</d:Created>
+      <d:Dependencies>chocolatey-core.extension:1.3.3:</d:Dependencies>
+      <d:DownloadCount m:type="Edm.Int32">0</d:DownloadCount>
+      <d:VersionDownloadCount m:type="Edm.Int32">62</d:VersionDownloadCount>
+      <d:GalleryDetailsUrl>https://community.chocolatey.org/packages/vscode.install/1.141.0</d:GalleryDetailsUrl>
+      <d:ReportAbuseUrl>https://community.chocolatey.org/package/ReportAbuse/vscode.install/1.141.0</d:ReportAbuseUrl>
+      <d:IconUrl>https://cdn.jsdelivr.net/gh/chocolatey-community/chocolatey-packages@00a000c7e5d8cc0d8416468e164eef281f843bff/icons/vscode.png</d:IconUrl>
+      <d:IsLatestVersion m:type="Edm.Boolean">true</d:IsLatestVersion>
+      <d:IsAbsoluteLatestVersion m:type="Edm.Boolean">true</d:IsAbsoluteLatestVersion>
+      <d:IsPrerelease m:type="Edm.Boolean">false</d:IsPrerelease>
+      <d:Language m:null="true"></d:Language>
+      <d:Published m:type="Edm.DateTime">2026-10-07T12:23:58.183</d:Published>
+      <d:LicenseUrl>https://code.visualstudio.com/License</d:LicenseUrl>
+      <d:RequireLicenseAcceptance m:type="Edm.Boolean">false</d:RequireLicenseAcceptance>
+      <d:PackageHash>/7CPkF+VB+deB0RVr5DvKbN2jMedFsTKkqQe5SLSaHUpFH2t0RxOwPW3EwNsK04iQNTjsjxEa/0lgAioG6uS9w==</d:PackageHash>
+      <d:PackageHashAlgorithm>SHA512</d:PackageHashAlgorithm>
+      <d:PackageSize m:type="Edm.Int64">5671</d:PackageSize>
+      <d:ProjectUrl>https://code.visualstudio.com/</d:ProjectUrl>
+      <d:ReleaseNotes>https://code.visualstudio.com/Updates</d:ReleaseNotes>
+      <d:ProjectSourceUrl>https://github.com/Microsoft/vscode</d:ProjectSourceUrl>
+      <d:PackageSourceUrl>https://github.com/chocolatey-community/chocolatey-packages/tree/master/automatic/vscode.install</d:PackageSourceUrl>
+      <d:DocsUrl>https://code.visualstudio.com/docs</d:DocsUrl>
+      <d:MailingListUrl></d:MailingListUrl>
+      <d:BugTrackerUrl>https://github.com/Microsoft/vscode/issues</d:BugTrackerUrl>
+      <d:IsApproved m:type="Edm.Boolean">true</d:IsApproved>
+      <d:PackageStatus>Approved</d:PackageStatus>
+      <d:PackageSubmittedStatus>Ready</d:PackageSubmittedStatus>
+      <d:PackageTestResultUrl>https://gist.github.com/choco-bot/162381a0bc19e423d4ff33006f15f5f8</d:PackageTestResultUrl>
+      <d:PackageTestResultStatus>Passing</d:PackageTestResultStatus>
+      <d:PackageTestResultStatusDate m:type="Edm.DateTime">2026-10-08T02:50:19.447</d:PackageTestResultStatusDate>
+      <d:PackageValidationResultStatus>Passing</d:PackageValidationResultStatus>
+      <d:PackageValidationResultDate m:type="Edm.DateTime">2026-10-07T13:01:10.957</d:PackageValidationResultDate>
+      <d:PackageCleanupResultDate m:type="Edm.DateTime" m:null="true"></d:PackageCleanupResultDate>
+      <d:PackageReviewedDate m:type="Edm.DateTime">2026-10-08T06:09:15.653</d:PackageReviewedDate>
+      <d:PackageApprovedDate m:type="Edm.DateTime">2026-10-08T06:09:15.653</d:PackageApprovedDate>
+      <d:PackageReviewer></d:PackageReviewer>
+      <d:IsDownloadCacheAvailable m:type="Edm.Boolean">true</d:IsDownloadCacheAvailable>
+      <d:DownloadCacheStatus>Available</d:DownloadCacheStatus>
+      <d:DownloadCacheDate m:type="Edm.DateTime">2026-10-08T07:16:56.7913607Z</d:DownloadCacheDate>
+      <d:DownloadCache>https://update.code.visualstudio.com/1.141.0/win32-x64/stable^x64/VSCodeSetup-x64-1.141.0.exe^5138D1E81223B4F2A64C40899CCA887EF0778B887E0CFF9B6A6DF095FD87846A4B14C3D6DD6CFC4386EC7AD6D1004358EA804E5D5B03661BFAE984A0FFB8C416</d:DownloadCache>
+      <d:PackageScanStatus>NotFlagged</d:PackageScanStatus>
+      <d:PackageScanResultDate m:type="Edm.DateTime">2026-10-08T06:09:15.653</d:PackageScanResultDate>
+      <d:PackageScanFlagResult>None</d:PackageScanFlagResult>
+    </m:properties>
+  </entry>
+  <link rel="next" href="https://community.chocolatey.org/api/v2/FindPackagesById?id='vscode.install'&amp;$orderby=Published%20desc&amp;$top=6&amp;$skiptoken='1791443734193','vscode.install','1.141.0'" />
+</feed>

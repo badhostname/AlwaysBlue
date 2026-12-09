@@ -1,0 +1,1 @@
+[AlwaysBlue] SECURITY: {{DisplayName}} {{Version}} failed its integrity check [{{ErrorCode}}]

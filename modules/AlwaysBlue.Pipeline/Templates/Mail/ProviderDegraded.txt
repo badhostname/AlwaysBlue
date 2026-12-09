@@ -1,0 +1,18 @@
+{{DisplayName}}: {{Provider}} {{SourceApp}} has failed {{ConsecutiveFailures}} times in a row. The app is now Degraded.
+
+It stays on its schedule and will recover by itself when the provider answers again, but the version
+check is not happening. Last error:
+
+[{{ErrorCode}}] {{Error}}
+
+App              {{DisplayName}} ({{App}})
+Provider         {{Provider}} -Name {{SourceApp}}
+Current version  {{PreviousVersion}}
+Log              {{LogPath}}
+
+Usual causes: the vendor changed its download page or API (the app function needs an update:
+Evergreen upstream, or modules\AlwaysBlue.Apps); rate limiting or a proxy change (Proxy and
+GitHubToken in alwaysblue.json). To look:
+  AlwaysBlueService discover --name {{App}}
+
+Run {{RunId}} on {{Host}}, {{Now}}. Sent by AlwaysBlue.

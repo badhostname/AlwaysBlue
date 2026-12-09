@@ -1,0 +1,20 @@
+# Build output
+bin/
+obj/
+.vs/
+*.user
+*.suo
+TestResults/
+# Reference clones (re-clone with scripts/Get-ReferenceRepos.ps1)
+reference/
+# Runtime data (only at the repo root: src/AlwaysBlue.Core/State/ is source)
+/State/
+/Work/
+/Logs/
+*.local.json
+# The runner's own configuration names the organisation, tenants and shares; start from alwaysblue.example.json
+alwaysblue.json
+# Velopack release store (scripts\Publish-Release.ps1): keep it between releases for the delta packages
+/releases/
+# Evergreen cache used by tests
+.evergreen-cache/

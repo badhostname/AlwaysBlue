@@ -1,0 +1,609 @@
+<!-- Ported from Unwrapped: src/Unwrapped.GUI/Views/SettingsView.xaml - keep near-verbatim; port fixes by diff.
+     AlwaysBlue: Appearance, a read-only Pipeline configuration card (what the
+     pipeline really uses, from alwaysblue.json), the Tenants / ConfigMgr sites /
+     Domains editors (Wrapp's layout: list on the left, the selected entry's form
+     on the right; alwaysblue.json's entries editable, bundle-sourced ones marked
+     and read-only until added; written to alwaysblue.json) and Logging; an
+     Updates card (Velopack, GitHub releases); the Privacy and Sync scope cards
+     return with their phases. -->
+<UserControl x:Class="AlwaysBlue.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:controls="clr-namespace:AlwaysBlue.Controls"
+             xmlns:vm="clr-namespace:AlwaysBlue.ViewModels"
+             Background="{DynamicResource AppBgBrush}">
+    <UserControl.Resources>
+        <Style x:Key="Mono" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+        <Style x:Key="Field" TargetType="StackPanel">
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
+            <Setter Property="Margin" Value="0,3,0,0"/>
+        </Style>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <controls:ViewHeader Grid.Row="0" Title="Settings" HelpKey="Help.Settings.Overview"/>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="16,8,16,0">
+            <StackPanel MaxWidth="860" HorizontalAlignment="Left">
+
+                <!-- Appearance -->
+                <Border Style="{StaticResource FormCard}">
+                    <StackPanel>
+                        <TextBlock Text="Appearance" Style="{StaticResource FormCardHeader}"/>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Theme" Style="{StaticResource FieldLabel}"
+                                       ToolTip="{StaticResource Help.Settings.Theme}"
+                                       VerticalAlignment="Center" Margin="0,0,12,0"/>
+                            <ComboBox Width="220"
+                                      ItemsSource="{Binding AvailableThemes}"
+                                      SelectedItem="{Binding SelectedTheme}"
+                                      IsEnabled="{Binding Policy[Theme].IsEditable}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- AlwaysBlue: Updates - the version, a check of the release feed, Update and restart (stops and restarts the service). -->
+                <Border Style="{StaticResource FormCard}" DataContext="{Binding Updates}" AutomationProperties.AutomationId="SettingsUpdates"
+                        IsVisibleChanged="Updates_IsVisibleChanged">
+                    <StackPanel>
+                        <TextBlock Text="Updates" Style="{StaticResource FormCardHeader}" ToolTip="{StaticResource Help.Settings.Updates}"/>
+                        <TextBlock FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}">
+                            <Run Text="{Binding VersionText, Mode=OneWay}" FontWeight="SemiBold"/>
+                            <Run Text="  ·  " Foreground="{DynamicResource TextMutedBrush}"/>
+                            <Run Text="{Binding FeedText, Mode=OneWay}" Foreground="{DynamicResource TextMutedBrush}"/>
+                        </TextBlock>
+                        <TextBlock Text="{Binding Status}" TextWrapping="Wrap" FontSize="12" Margin="0,6,0,8" Foreground="{DynamicResource TextSecondaryBrush}"
+                                   AutomationProperties.AutomationId="SettingsUpdateStatus"/>
+                        <ProgressBar Height="3" Margin="0,0,0,8" Value="{Binding Progress}" Maximum="100"
+                                     Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"/>
+                        <WrapPanel Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVis}}">
+                            <Button Content="Check for updates" Command="{Binding CheckCommand}" Padding="12,4" Margin="0,0,8,0"
+                                    ToolTip="{StaticResource Help.Settings.CheckUpdates}" AutomationProperties.AutomationId="SettingsCheckUpdates"/>
+                            <Button Content="{Binding AvailableVersion}" ContentStringFormat="Update to {0} and restart" Command="{Binding ApplyCommand}" Padding="12,4"
+                                    Style="{StaticResource AccentButtonStyle}" ToolTip="{StaticResource Help.Settings.ApplyUpdate}" AutomationProperties.AutomationId="SettingsApplyUpdate"
+                                    Visibility="{Binding HasUpdate, Converter={StaticResource BoolToVis}}"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Pipeline configuration: read-only, from alwaysblue.json -->
+                <Border Style="{StaticResource FormCard}">
+                    <StackPanel>
+                        <TextBlock Text="Pipeline configuration" Style="{StaticResource FormCardHeader}"/>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Text="Configuration file" Style="{StaticResource FieldLabel}" VerticalAlignment="Center"
+                                       Margin="0,0,16,6" ToolTip="{StaticResource Help.Settings.ConfigFile}"/>
+                            <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding ConfigFileText, Mode=OneWay}" IsReadOnly="True"
+                                     FontFamily="Consolas" FontSize="12" Margin="0,0,0,6" ToolTip="{StaticResource Help.Settings.ConfigFile}"/>
+                            <Button Grid.Row="0" Grid.Column="2" Content="Show" Command="{Binding OpenConfigFileCommand}"
+                                    IsEnabled="{Binding HasConfigFile}" Padding="10,3" Margin="8,0,0,6"
+                                    ToolTip="{StaticResource Help.Settings.OpenConfig}"/>
+
+                            <TextBlock Grid.Row="1" Text="Data folder" Style="{StaticResource FieldLabel}" VerticalAlignment="Center"
+                                       Margin="0,0,16,6" ToolTip="{StaticResource Help.Settings.DataRoot}"/>
+                            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding DataRootText, Mode=OneWay}" IsReadOnly="True"
+                                     FontFamily="Consolas" FontSize="12" Margin="0,0,0,6" ToolTip="{StaticResource Help.Settings.DataRoot}"/>
+                            <Button Grid.Row="1" Grid.Column="2" Content="Open" Command="{Binding OpenDataRootCommand}"
+                                    Padding="10,3" Margin="8,0,0,6" ToolTip="{StaticResource Help.Settings.OpenDataRoot}"/>
+
+                            <TextBlock Grid.Row="2" Text="Policies folder" Style="{StaticResource FieldLabel}" VerticalAlignment="Center"
+                                       Margin="0,0,16,6" ToolTip="{StaticResource Help.Settings.CatalogFolder}"/>
+                            <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding CatalogFolderText, Mode=OneWay}" IsReadOnly="True"
+                                     FontFamily="Consolas" FontSize="12" Margin="0,0,0,6" ToolTip="{StaticResource Help.Settings.CatalogFolder}"/>
+
+                            <TextBlock Grid.Row="3" Text="Publishing" Style="{StaticResource FieldLabel}" VerticalAlignment="Center"
+                                       Margin="0,0,16,6" ToolTip="{StaticResource Help.Settings.Publish}"/>
+                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding PublishText}" TextWrapping="Wrap" VerticalAlignment="Center"
+                                       Margin="0,0,0,6" Foreground="{DynamicResource TextPrimaryBrush}" ToolTip="{StaticResource Help.Settings.Publish}"/>
+
+                            <TextBlock Grid.Row="4" Text="Dry run" Style="{StaticResource FieldLabel}" VerticalAlignment="Center"
+                                       Margin="0,0,16,6" ToolTip="{StaticResource Help.Settings.DryRun}"/>
+                            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding DryRunText}" TextWrapping="Wrap" VerticalAlignment="Center"
+                                       Margin="0,0,0,6" Foreground="{DynamicResource TextPrimaryBrush}" ToolTip="{StaticResource Help.Settings.DryRun}"/>
+
+                            <TextBlock Grid.Row="5" Text="Notifications" Style="{StaticResource FieldLabel}" VerticalAlignment="Center"
+                                       Margin="0,0,16,6" ToolTip="{StaticResource Help.Settings.Notifications}"/>
+                            <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding NotifyFeatureText}" TextWrapping="Wrap" VerticalAlignment="Center"
+                                       Margin="0,0,0,6" Foreground="{DynamicResource TextPrimaryBrush}" ToolTip="{StaticResource Help.Settings.Notifications}"
+                                       AutomationProperties.AutomationId="SettingsNotify"/>
+
+                            <TextBlock Grid.Row="6" Text="Mail server" Style="{StaticResource FieldLabel}" VerticalAlignment="Center"
+                                       Margin="0,0,16,6" ToolTip="{StaticResource Help.Settings.Smtp}"/>
+                            <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding NotificationsText}" TextWrapping="Wrap" VerticalAlignment="Center"
+                                       Margin="0,0,0,6" Foreground="{DynamicResource TextPrimaryBrush}" ToolTip="{StaticResource Help.Settings.Smtp}"
+                                       AutomationProperties.AutomationId="SettingsSmtp"/>
+
+                            <TextBlock Grid.Row="7" Text="Secrets" Style="{StaticResource FieldLabel}" VerticalAlignment="Center"
+                                       Margin="0,0,16,6" ToolTip="{StaticResource Help.Settings.Secrets}"/>
+                            <TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding SecretsText}" TextWrapping="Wrap" VerticalAlignment="Center"
+                                       Margin="0,0,0,6" Foreground="{DynamicResource TextPrimaryBrush}" ToolTip="{StaticResource Help.Settings.Secrets}"/>
+
+                            <TextBlock Grid.Row="8" Text="Proxy" Style="{StaticResource FieldLabel}" VerticalAlignment="Center"
+                                       Margin="0,0,16,6" ToolTip="{StaticResource Help.Settings.Proxy}"/>
+                            <TextBlock Grid.Row="8" Grid.Column="1" Text="{Binding ProxyText}" TextWrapping="Wrap" VerticalAlignment="Center"
+                                       Margin="0,0,0,6" Foreground="{DynamicResource TextPrimaryBrush}" ToolTip="{StaticResource Help.Settings.Proxy}"/>
+
+                            <TextBlock Grid.Row="9" Text="Script signing" Style="{StaticResource FieldLabel}" VerticalAlignment="Center"
+                                       Margin="0,0,16,6" ToolTip="{StaticResource Help.Settings.Signing}"/>
+                            <TextBlock Grid.Row="9" Grid.Column="1" Text="{Binding SigningText}" TextWrapping="Wrap" VerticalAlignment="Center"
+                                       Margin="0,0,0,6" Foreground="{DynamicResource TextPrimaryBrush}" ToolTip="{StaticResource Help.Settings.Signing}"/>
+
+                            <TextBlock Grid.Row="10" Text="Retention" Style="{StaticResource FieldLabel}" VerticalAlignment="Center"
+                                       Margin="0,0,16,6" ToolTip="{StaticResource Help.Settings.Retention}"/>
+                            <TextBlock Grid.Row="10" Grid.Column="1" Text="{Binding RetentionText}" TextWrapping="Wrap" VerticalAlignment="Center"
+                                       Margin="0,0,0,6" Foreground="{DynamicResource TextPrimaryBrush}" ToolTip="{StaticResource Help.Settings.Retention}"/>
+
+                            <TextBlock Grid.Row="11" Text="PSADT template" Style="{StaticResource FieldLabel}" VerticalAlignment="Center"
+                                       Margin="0,0,16,0" ToolTip="{StaticResource Help.Settings.PsadtFramework}"/>
+                            <TextBox Grid.Row="11" Grid.Column="1" Text="{Binding PsadtFrameworkText, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
+                                     FontFamily="Consolas" FontSize="12" ToolTip="{StaticResource Help.Settings.PsadtFramework}"/>
+                        </Grid>
+                        <TextBlock TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" MaxWidth="700" HorizontalAlignment="Left"
+                                   Text="Read-only here. To change these, edit alwaysblue.json (Paths, Features, Smtp, Notifications, Secrets, Proxy, Signing, Retention) and restart AlwaysBlue. The Windows service shares apps and run history with this window only when both use the same data folder."/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Tenants, ConfigMgr sites and domains: alwaysblue.json's entries (editable) and the ones the
+                     policies' bundles carry (read-only until added), the way Wrapp's Tenants editor and Preferences
+                     tables work. DataContext of this block: EnvironmentEditorViewModel. -->
+                <StackPanel x:Name="EnvironmentRoot" DataContext="{Binding Environment}"
+                            Visibility="{Binding DataContext.HasEnvironment, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}">
+
+                    <!-- Tenants -->
+                    <Border Style="{StaticResource FormCard}" AutomationProperties.AutomationId="SettingsTenants">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,12">
+                                <TextBlock Text="Tenants" Style="{StaticResource FormCardHeader}" Margin="0" VerticalAlignment="Center" ToolTip="{StaticResource Help.Settings.Tenants}"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button Content="Add a tenant by signing in" Command="{Binding AddTenantFromSignInCommand}" IsEnabled="{Binding CanSignIn}"
+                                            Padding="10,3" Margin="0,0,8,0" ToolTip="{StaticResource Help.Settings.Tenants.AddFromSignIn}" ToolTipService.ShowOnDisabled="True"
+                                            AutomationProperties.AutomationId="TenantsAddFromSignIn"/>
+                                    <Button Command="{Binding AddTenantCommand}" Padding="10,3" ToolTip="{StaticResource Help.Settings.Tenants.Add}" AutomationProperties.AutomationId="TenantsAdd">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE710;" FontFamily="Segoe MDL2 Assets" FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                            <TextBlock Text="Add" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </DockPanel>
+                            <TextBlock Text="No tenant yet. Add one by signing in (the tenant your account belongs to is added and named), or Add and fill in the tenant id."
+                                       Style="{StaticResource Hint}" Margin="0,0,0,8"
+                                       Visibility="{Binding HasTenants, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
+                            <Grid Visibility="{Binding HasTenants, Converter={StaticResource BoolToVis}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="260"/>
+                                    <ColumnDefinition Width="16"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <ListBox Grid.Column="0" ItemsSource="{Binding Tenants}" SelectedItem="{Binding SelectedTenant}" MinHeight="120" MaxHeight="320"
+                                         BorderThickness="1" BorderBrush="{DynamicResource AppBorderBrush}" VerticalAlignment="Top"
+                                         ToolTip="{StaticResource Help.Settings.Tenants.List}" AutomationProperties.AutomationId="TenantsList">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="0,2">
+                                                <TextBlock Text="{Binding DisplayName}" FontSize="12.5" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Key}" FontFamily="Consolas" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding SourceText}" FontSize="10.5" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap"
+                                                           Visibility="{Binding IsFromBundleOnly, Converter={StaticResource BoolToVis}}"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+
+                                <!-- The selected tenant -->
+                                <Border Grid.Column="2" DataContext="{Binding SelectedTenant}" Visibility="{Binding Converter={StaticResource EmptyToVis}}"
+                                        BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="12">
+                                    <StackPanel>
+                                        <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource WarningBrush}" BorderThickness="3,0,0,0" CornerRadius="3" Padding="8,5" Margin="0,0,0,10"
+                                                Visibility="{Binding IsFromBundleOnly, Converter={StaticResource BoolToVis}}">
+                                            <DockPanel>
+                                                <Button DockPanel.Dock="Right" Content="Add to settings" Padding="10,3" Margin="12,0,0,0" VerticalAlignment="Center"
+                                                        Command="{Binding DataContext.AddToSettingsCommand, ElementName=EnvironmentRoot}"
+                                                        CommandParameter="{Binding}" ToolTip="{StaticResource Help.Settings.Tenants.AddToSettings}"
+                                                        AutomationProperties.AutomationId="TenantsAddToSettings"/>
+                                                <TextBlock TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" ToolTip="{StaticResource Help.Settings.Tenants.Source}">
+                                                    <Run Text="{Binding SourceText, Mode=OneWay}" FontWeight="SemiBold"/><Run Text=": read-only here. Add it to the settings to edit it, sign in to it from the account button, and let every app publish to it."/>
+                                                </TextBlock>
+                                            </DockPanel>
+                                        </Border>
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Style="{StaticResource Field}" Margin="0">
+                                                <TextBlock Text="Tenant id (Key)" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Settings.Tenants.Key}"/>
+                                                <TextBox Text="{Binding Key, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding InConfig}" Style="{StaticResource Mono}" AutomationProperties.AutomationId="TenantKey"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Style="{StaticResource Field}" Margin="0">
+                                                <TextBlock Text="Name" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Settings.Tenants.Name}"/>
+                                                <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding InConfig}" AutomationProperties.AutomationId="TenantName"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Style="{StaticResource Field}" Margin="0">
+                                                <TextBlock Text="Signs in with" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Settings.Tenants.AuthFlow}"/>
+                                                <ComboBox ItemsSource="{x:Static vm:EnvironmentEditorViewModel.AuthFlowChoices}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                                          SelectedValue="{Binding AuthFlow}" IsEnabled="{Binding InConfig}" AutomationProperties.AutomationId="TenantAuthFlow"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Style="{StaticResource Field}" Margin="0">
+                                                <TextBlock Text="Client ID (app registration)" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Settings.Tenants.ClientId}"/>
+                                                <TextBox Text="{Binding ClientId, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding InConfig}" Style="{StaticResource Mono}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <StackPanel Style="{StaticResource Field}" Visibility="{Binding ShowClientSecret, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="Client secret reference (secret:&lt;name&gt;)" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Settings.Tenants.ClientSecret}"/>
+                                            <TextBox Text="{Binding ClientSecret, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding InConfig}" Style="{StaticResource Mono}"/>
+                                            <TextBlock Text="A reference only, resolved through Secrets.Provider at run time. The secret's value is never written to alwaysblue.json." Style="{StaticResource Hint}"/>
+                                        </StackPanel>
+                                        <StackPanel Style="{StaticResource Field}" Visibility="{Binding ShowCertThumbprint, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="Certificate thumbprint" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Settings.Tenants.CertThumbprint}"/>
+                                            <TextBox Text="{Binding CertThumbprint, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding InConfig}" Style="{StaticResource Mono}"/>
+                                        </StackPanel>
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition Width="110"/><ColumnDefinition Width="12"/><ColumnDefinition Width="140"/></Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Style="{StaticResource Field}" Margin="0">
+                                                <TextBlock Text="Domain" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Settings.Tenants.Domain}"/>
+                                                <TextBox Text="{Binding Domain, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding InConfig}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Style="{StaticResource Field}" Margin="0">
+                                                <TextBlock Text="Architecture" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Settings.Tenants.Architecture}"/>
+                                                <TextBox Text="{Binding Architecture, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding InConfig}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="4" Style="{StaticResource Field}" Margin="0">
+                                                <TextBlock Text="Minimum Windows" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Settings.Tenants.MinWindows}"/>
+                                                <TextBox Text="{Binding MinimumSupportedWindowsRelease, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding InConfig}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Style="{StaticResource Field}" Margin="0">
+                                                <TextBlock Text="Wrapp's .intunewin folder" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Settings.Tenants.IntuneWinPath}"/>
+                                                <TextBox Text="{Binding IntuneWinPath, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding InConfig}" Style="{StaticResource Mono}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Style="{StaticResource Field}" Margin="0">
+                                                <TextBlock Text="Scope tags (one per line)" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Settings.Tenants.ScopeTags}"/>
+                                                <TextBox Text="{Binding ScopeTagsText, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding InConfig}" AcceptsReturn="True" MinHeight="54" MaxHeight="120"
+                                                         VerticalScrollBarVisibility="Auto" TextWrapping="NoWrap"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <TextBlock Text="{Binding StatusText}" FontSize="11.5" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8"
+                                                   ToolTip="{StaticResource Help.Settings.Tenants.Status}" AutomationProperties.AutomationId="TenantStatus"/>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Content="Test connection" Padding="10,3" Margin="0,0,8,0"
+                                                    Command="{Binding DataContext.TestConnectionCommand, ElementName=EnvironmentRoot}"
+                                                    Visibility="{Binding ShowTestConnection, Converter={StaticResource BoolToVis}}"
+                                                    ToolTip="{StaticResource Help.Settings.Tenants.TestConnection}" AutomationProperties.AutomationId="TenantTest"/>
+                                            <Button Content="Sign out" Padding="10,3" Margin="0,0,8,0"
+                                                    Command="{Binding DataContext.SignOutTenantCommand, ElementName=EnvironmentRoot}"
+                                                    Visibility="{Binding IsSignedIn, Converter={StaticResource BoolToVis}}"
+                                                    ToolTip="{StaticResource Help.Settings.Tenants.SignOut}"/>
+                                            <Button Content="Remove" Padding="10,3"
+                                                    Command="{Binding DataContext.RemoveTenantCommand, ElementName=EnvironmentRoot}"
+                                                    Visibility="{Binding InConfig, Converter={StaticResource BoolToVis}}"
+                                                    ToolTip="{StaticResource Help.Settings.Tenants.Remove}" AutomationProperties.AutomationId="TenantsRemove"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- ConfigMgr sites -->
+                    <Border Style="{StaticResource FormCard}" AutomationProperties.AutomationId="SettingsSites">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,12">
+                                <TextBlock Text="ConfigMgr sites" Style="{StaticResource FormCardHeader}" Margin="0" VerticalAlignment="Center" ToolTip="{StaticResource Help.Settings.Sites}"/>
+                                <Button Command="{Binding AddSiteCommand}" Padding="10,3" HorizontalAlignment="Right" ToolTip="{StaticResource Help.Settings.Sites.Add}" AutomationProperties.AutomationId="SitesAdd">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE710;" FontFamily="Segoe MDL2 Assets" FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                        <TextBlock Text="Add" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </DockPanel>
+                            <TextBlock Text="No ConfigMgr site. Add one when apps are deployed through Configuration Manager (site code, provider, application folder, distribution point groups)."
+                                       Style="{StaticResource Hint}" Margin="0,0,0,8"
+                                       Visibility="{Binding HasSites, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
+                            <Grid Visibility="{Binding HasSites, Converter={StaticResource BoolToVis}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="260"/>
+                                    <ColumnDefinition Width="16"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <ListBox Grid.Column="0" ItemsSource="{Binding Sites}" SelectedItem="{Binding SelectedSite}" MinHeight="100" MaxHeight="280"
+                                         BorderThickness="1" BorderBrush="{DynamicResource AppBorderBrush}" VerticalAlignment="Top"
+                                         ToolTip="{StaticResource Help.Settings.Sites.List}" AutomationProperties.AutomationId="SitesList">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="0,2">
+                                                <TextBlock Text="{Binding DisplayName}" FontSize="12.5" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding AppFolder}" FontFamily="Consolas" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding SourceText}" FontSize="10.5" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap"
+                                                           Visibility="{Binding IsFromBundleOnly, Converter={StaticResource BoolToVis}}"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <Border Grid.Column="2" DataContext="{Binding SelectedSite}" Visibility="{Binding Converter={StaticResource EmptyToVis}}"
+                                        BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="12">
+                                    <StackPanel>
+                                        <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource WarningBrush}" BorderThickness="3,0,0,0" CornerRadius="3" Padding="8,5" Margin="0,0,0,10"
+                                                Visibility="{Binding IsFromBundleOnly, Converter={StaticResource BoolToVis}}">
+                                            <DockPanel>
+                                                <Button DockPanel.Dock="Right" Content="Add to settings" Padding="10,3" Margin="12,0,0,0" VerticalAlignment="Center"
+                                                        Command="{Binding DataContext.AddToSettingsCommand, ElementName=EnvironmentRoot}"
+                                                        CommandParameter="{Binding}" ToolTip="{StaticResource Help.Settings.Sites.AddToSettings}"/>
+                                                <TextBlock TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center">
+                                                    <Run Text="{Binding SourceText, Mode=OneWay}" FontWeight="SemiBold"/><Run Text=": read-only here until it is added to the settings."/>
+                                                </TextBlock>
+                                            </DockPanel>
+                                        </Border>
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="140"/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Style="{StaticResource Field}" Margin="0">
+                                                <TextBlock Text="Site code (Key)" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Settings.Sites.Key}"/>
+                                                <TextBox Text="{Binding Key, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding InConfig}" Style="{StaticResource Mono}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Style="{StaticResource Field}" Margin="0">
+                                                <TextBlock Text="SMS provider" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Settings.Sites.SmsProvider}"/>
+                                                <TextBox Text="{Binding SmsProvider, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding InConfig}" Style="{StaticResource Mono}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <StackPanel Style="{StaticResource Field}">
+                                            <TextBlock Text="Application folder" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Settings.Sites.AppFolder}"/>
+                                            <TextBox Text="{Binding AppFolder, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding InConfig}" Style="{StaticResource Mono}"/>
+                                        </StackPanel>
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Style="{StaticResource Field}" Margin="0">
+                                                <TextBlock Text="Distribution point groups (one per line)" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Settings.Sites.DeploymentGroups}"/>
+                                                <TextBox Text="{Binding DeploymentGroupsText, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding InConfig}" AcceptsReturn="True" MinHeight="54" MaxHeight="120"
+                                                         VerticalScrollBarVisibility="Auto" TextWrapping="NoWrap"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Style="{StaticResource Field}" Margin="0">
+                                                <TextBlock Text="Evaluation collections (one per line)" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Settings.Sites.EvaluationCollections}"/>
+                                                <TextBox Text="{Binding EvaluationCollectionsText, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding InConfig}" AcceptsReturn="True" MinHeight="54" MaxHeight="120"
+                                                         VerticalScrollBarVisibility="Auto" TextWrapping="NoWrap"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <Button Content="Remove" Padding="10,3" HorizontalAlignment="Left"
+                                                Command="{Binding DataContext.RemoveSiteCommand, ElementName=EnvironmentRoot}"
+                                                Visibility="{Binding InConfig, Converter={StaticResource BoolToVis}}"
+                                                ToolTip="{StaticResource Help.Settings.Sites.Remove}"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Domains -->
+                    <Border Style="{StaticResource FormCard}" AutomationProperties.AutomationId="SettingsDomains">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,12">
+                                <TextBlock Text="Domains" Style="{StaticResource FormCardHeader}" Margin="0" VerticalAlignment="Center" ToolTip="{StaticResource Help.Settings.Domains}"/>
+                                <Button Command="{Binding AddDomainCommand}" Padding="10,3" HorizontalAlignment="Right" ToolTip="{StaticResource Help.Settings.Domains.Add}" AutomationProperties.AutomationId="DomainsAdd">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE710;" FontFamily="Segoe MDL2 Assets" FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                        <TextBlock Text="Add" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </DockPanel>
+                            <TextBlock Text="No domain. Add one when bundles resolve paths by domain (the share, application and tag folders Wrapp's placeholders fill in)."
+                                       Style="{StaticResource Hint}" Margin="0,0,0,8"
+                                       Visibility="{Binding HasDomains, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
+                            <Grid Visibility="{Binding HasDomains, Converter={StaticResource BoolToVis}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="260"/>
+                                    <ColumnDefinition Width="16"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <ListBox Grid.Column="0" ItemsSource="{Binding Domains}" SelectedItem="{Binding SelectedDomain}" MinHeight="100" MaxHeight="280"
+                                         BorderThickness="1" BorderBrush="{DynamicResource AppBorderBrush}" VerticalAlignment="Top"
+                                         ToolTip="{StaticResource Help.Settings.Domains.List}" AutomationProperties.AutomationId="DomainsList">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="0,2">
+                                                <TextBlock Text="{Binding DisplayName}" FontSize="12.5" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding AppFolder}" FontFamily="Consolas" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding SourceText}" FontSize="10.5" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap"
+                                                           Visibility="{Binding IsFromBundleOnly, Converter={StaticResource BoolToVis}}"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <Border Grid.Column="2" DataContext="{Binding SelectedDomain}" Visibility="{Binding Converter={StaticResource EmptyToVis}}"
+                                        BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="12">
+                                    <StackPanel>
+                                        <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource WarningBrush}" BorderThickness="3,0,0,0" CornerRadius="3" Padding="8,5" Margin="0,0,0,10"
+                                                Visibility="{Binding IsFromBundleOnly, Converter={StaticResource BoolToVis}}">
+                                            <DockPanel>
+                                                <Button DockPanel.Dock="Right" Content="Add to settings" Padding="10,3" Margin="12,0,0,0" VerticalAlignment="Center"
+                                                        Command="{Binding DataContext.AddToSettingsCommand, ElementName=EnvironmentRoot}"
+                                                        CommandParameter="{Binding}" ToolTip="{StaticResource Help.Settings.Domains.AddToSettings}"/>
+                                                <TextBlock TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center">
+                                                    <Run Text="{Binding SourceText, Mode=OneWay}" FontWeight="SemiBold"/><Run Text=": read-only here until it is added to the settings."/>
+                                                </TextBlock>
+                                            </DockPanel>
+                                        </Border>
+                                        <StackPanel Style="{StaticResource Field}">
+                                            <TextBlock Text="Domain (Key, FQDN)" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Settings.Domains.Key}"/>
+                                            <TextBox Text="{Binding Key, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding InConfig}" Style="{StaticResource Mono}"/>
+                                        </StackPanel>
+                                        <StackPanel Style="{StaticResource Field}">
+                                            <TextBlock Text="Distribution share (IsDistPath)" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Settings.Domains.IsDistPath}"/>
+                                            <TextBox Text="{Binding IsDistPath, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding InConfig}" Style="{StaticResource Mono}"/>
+                                        </StackPanel>
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Style="{StaticResource Field}" Margin="0">
+                                                <TextBlock Text="Application folder" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Settings.Domains.AppFolder}"/>
+                                                <TextBox Text="{Binding AppFolder, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding InConfig}" Style="{StaticResource Mono}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Style="{StaticResource Field}" Margin="0">
+                                                <TextBlock Text="Tag folder" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Settings.Domains.TagFolder}"/>
+                                                <TextBox Text="{Binding TagFolder, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding InConfig}" Style="{StaticResource Mono}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <Button Content="Remove" Padding="10,3" HorizontalAlignment="Left"
+                                                Command="{Binding DataContext.RemoveDomainCommand, ElementName=EnvironmentRoot}"
+                                                Visibility="{Binding InConfig, Converter={StaticResource BoolToVis}}"
+                                                ToolTip="{StaticResource Help.Settings.Domains.Remove}"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Where tenants, sites and domains are kept, and the save -->
+                    <Border Style="{StaticResource FormCard}">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Kept in" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" Margin="0,0,16,0" ToolTip="{StaticResource Help.Settings.Environment.File}"/>
+                                <TextBox Grid.Column="1" Text="{Binding SavePathText, Mode=OneWay}" IsReadOnly="True" Style="{StaticResource Mono}" ToolTip="{StaticResource Help.Settings.Environment.File}"/>
+                            </Grid>
+                            <TextBlock Text="{Binding SaveHint}" Style="{StaticResource Hint}" Margin="0,0,0,10"/>
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Sign-in cache" Style="{StaticResource FieldLabel}" VerticalAlignment="Center"
+                                           Margin="0,0,16,0" ToolTip="{StaticResource Help.Settings.MsalCache}"/>
+                                <TextBox Grid.Column="1" Text="{Binding DataContext.MsalCachePathText, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}" IsReadOnly="True"
+                                         Style="{StaticResource Mono}" ToolTip="{StaticResource Help.Settings.MsalCache}"/>
+                            </Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Save tenants, sites and domains" Command="{Binding SaveCommand}" Style="{StaticResource AccentButtonStyle}" Padding="12,5" Margin="0,0,8,0"
+                                        ToolTip="{StaticResource Help.Settings.Environment.Save}" AutomationProperties.AutomationId="EnvironmentSave"/>
+                                <Button Content="Discard changes" Command="{Binding DiscardCommand}" IsEnabled="{Binding IsDirty}" Padding="10,3"
+                                        ToolTip="{StaticResource Help.Settings.Environment.Discard}"/>
+                                <TextBlock Text="{Binding StatusText}" FontSize="11.5" TextWrapping="Wrap" VerticalAlignment="Center" Margin="12,0,0,0" MaxWidth="420"
+                                           AutomationProperties.AutomationId="EnvironmentStatus">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding StatusIsError}" Value="True">
+                                                    <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Notifications on this PC (the tray icon): saved at once -->
+                <Border Style="{StaticResource FormCard}" AutomationProperties.AutomationId="SettingsNotifications">
+                    <StackPanel DataContext="{Binding Toasts}">
+                        <TextBlock Text="Notifications on this PC" Style="{StaticResource FormCardHeader}" ToolTip="{StaticResource Help.Settings.Toasts}"/>
+                        <CheckBox Content="Show a notification when a run ends with a new version or a failure" IsChecked="{Binding Enabled}" Margin="0,0,0,8"
+                                  ToolTip="{StaticResource Help.Settings.Toasts}" AutomationProperties.AutomationId="SettingsToasts"/>
+                        <TextBlock Text="For apps from" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Settings.ToastSources}"/>
+                        <WrapPanel IsEnabled="{Binding Enabled}">
+                            <CheckBox Content="Evergreen" IsChecked="{Binding Evergreen}" Margin="0,0,16,0" ToolTip="{StaticResource Help.Settings.ToastSources}"/>
+                            <CheckBox Content="Custom apps" IsChecked="{Binding Custom}" Margin="0,0,16,0" ToolTip="{StaticResource Help.Settings.ToastSources}"/>
+                            <CheckBox Content="winget" IsChecked="{Binding WinGet}" Margin="0,0,16,0" ToolTip="{StaticResource Help.Settings.ToastSources}"/>
+                            <CheckBox Content="Chocolatey" IsChecked="{Binding Chocolatey}" Margin="0,0,16,0" ToolTip="{StaticResource Help.Settings.ToastSources}"/>
+                            <CheckBox Content="Microsoft Store" IsChecked="{Binding Store}" ToolTip="{StaticResource Help.Settings.ToastSources}"/>
+                        </WrapPanel>
+                        <TextBlock TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" MaxWidth="700" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                   Text="These apply at once and to this PC only. The icon in the notification area shows the overall status; clicking a notification opens the app in Apps. The service's runs are noticed too, within a minute."/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Logging -->
+                <Border Style="{StaticResource FormCard}">
+                    <StackPanel>
+                        <TextBlock Text="Logging" Style="{StaticResource FormCardHeader}"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                            <TextBlock Text="Log level" Style="{StaticResource FieldLabel}"
+                                       ToolTip="{StaticResource Help.Settings.LogLevel}"
+                                       VerticalAlignment="Center" Margin="0,0,12,0"/>
+                            <TextBlock Text="{Binding LogLevelText}" FontWeight="SemiBold" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" ToolTip="{StaticResource Help.Settings.LogLevel}"/>
+                        </StackPanel>
+                        <TextBlock TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" MaxWidth="700" HorizontalAlignment="Left" Margin="0,0,0,10"
+                                   Text="To change it, set LogLevel (Debug, Info, Warn or Error) in appsettings.json next to AlwaysBlue.exe, or the ALWAYSBLUE_LOG_LEVEL environment variable, and restart AlwaysBlue."/>
+                        <CheckBox Content="Verbose UI trace (navigation, clicks and dialogs in the log)"
+                                  IsChecked="{Binding VerboseUiTrace}"
+                                  IsEnabled="{Binding Policy[VerboseUiTrace].IsEditable}"
+                                  AutomationProperties.AutomationId="VerboseUiTrace"
+                                  ToolTip="{StaticResource Help.Settings.VerboseUiTrace}"/>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Save strip -->
+        <Border Grid.Row="2"
+                Background="{DynamicResource AppBgBrush}"
+                BorderBrush="{DynamicResource AppBorderBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="16,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="{Binding StatusText}" FontSize="12"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding StatusIsError}" Value="True">
+                                    <Setter Property="Foreground" Value="#E05C5C"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <Button Grid.Column="1"
+                        Command="{Binding SaveCommand}"
+                        Style="{StaticResource AccentButtonStyle}"
+                        ToolTip="{StaticResource Help.Settings.SaveSettings}"
+                        Padding="16,8" Content="Save Settings" AutomationProperties.AutomationId="SettingsSave"/>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,9 @@
+PackageIdentifier: Contoso.Tool.Beta
+PackageVersion: 3.0.0
+Installers:
+- Architecture: x64
+  InstallerType: msi
+  InstallerUrl: https://download.contoso.example/tool/beta/ContosoTool-x64.msi
+  InstallerSha256: FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+ManifestType: installer
+ManifestVersion: 1.12.0

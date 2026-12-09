@@ -1,0 +1,20 @@
+{{DisplayName}} {{Version}} is packaged. Nothing was published: publishing is off for this app.
+
+{{Company}} published {{Version}} (previous: {{PreviousVersion}}). The bundle is prepared and the .intunewin is wrapped.
+
+App       {{DisplayName}} ({{App}})
+Vendor    {{Company}}
+Version   {{Version}} (was {{PreviousVersion}})
+Found by  {{Provider}} {{SourceApp}}, {{DiscoveredUtc}}
+SHA256    {{Sha256}}
+Signer    {{Signer}}
+Bundle    {{BundlePath}}
+Package   {{PackagePath}}
+
+Next: upload the package by hand, or turn publishing on for the app and run it again:
+  AlwaysBlueService run --name {{App}} --force
+
+Evaluation checklist
+{{#each Steps}}  [ ] {{.}}
+{{/each}}
+Run {{RunId}} on {{Host}}, {{Now}}. Sent by AlwaysBlue.

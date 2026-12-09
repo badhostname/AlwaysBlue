@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{DisplayName}}: vendor rollback?</title>
+</head>
+<body style="margin:0;padding:24px;background:#f4f6f8;font-family:'Segoe UI',Arial,sans-serif;font-size:14px;line-height:1.5;color:#1b1b1b;">
+<div style="max-width:720px;margin:0 auto;background:#ffffff;border:1px solid #d9dee3;border-left:4px solid #d47500;border-radius:6px;padding:24px;">
+  <p style="margin:0 0 4px;font-size:12px;color:#5b6770;">AlwaysBlue &middot; vendor rollback?</p>
+  <h1 style="margin:0 0 16px;font-size:20px;">{{DisplayName}}: the vendor now reports {{ReportedVersion}}</h1>
+  <p style="margin:0 0 16px;">That is lower than <strong>{{CurrentVersion}}</strong>, the version AlwaysBlue last took. Nothing was taken and nothing changed in Intune. Vendors pull a release when it has a problem; if {{CurrentVersion}} is the pulled one, it may be in your evaluation ring right now.</p>
+  <p style="margin:0 0 16px;padding:10px 12px;background:#fff8ec;border:1px solid #f3d9a4;border-radius:4px;">{{Reason}}</p>
+
+  <table style="border-collapse:collapse;width:100%;margin:0 0 16px;">
+    <tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ec;width:160px;color:#5b6770;font-weight:600;">App</th><td style="padding:6px 8px;border-bottom:1px solid #e6e9ec;">{{DisplayName}} ({{App}}), {{Company}}</td></tr>
+    <tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ec;color:#5b6770;font-weight:600;">Recorded version</th><td style="padding:6px 8px;border-bottom:1px solid #e6e9ec;">{{CurrentVersion}}</td></tr>
+    <tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ec;color:#5b6770;font-weight:600;">Vendor reports</th><td style="padding:6px 8px;border-bottom:1px solid #e6e9ec;">{{ReportedVersion}}</td></tr>
+    <tr><th style="text-align:left;padding:6px 8px;color:#5b6770;font-weight:600;">Provider</th><td style="padding:6px 8px;">{{Provider}} {{SourceApp}}</td></tr>
+  </table>
+
+  <h2 style="margin:16px 0 8px;font-size:15px;">What to do</h2>
+  <ul style="margin:0 0 16px;padding-left:20px;">
+    <li>Check the vendor's release notes for {{CurrentVersion}}.</li>
+    <li>If it was pulled, reject it: <code>AlwaysBlueService evaluate --name {{App}} --version {{CurrentVersion}} --status Rejected --notes "pulled by vendor"</code>.</li>
+    <li>A mistaken filter (a lower channel or architecture matching first) shows the same way: check <code>Source.Select</code> in <code>catalog\{{App}}.json</code>.</li>
+  </ul>
+
+  <p style="margin:16px 0 0;font-size:12px;color:#5b6770;">Run {{RunId}} on {{Host}}, {{Now}}. Sent by AlwaysBlue.</p>
+</div>
+</body>
+</html>

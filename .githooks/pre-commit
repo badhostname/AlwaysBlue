@@ -1,0 +1,15 @@
+#!/bin/sh
+# AlwaysBlue pre-commit: refuse a commit whose C# would fail the CI format gate.
+# Installed by scripts/Install-GitHooks.ps1 (git config core.hooksPath .githooks).
+# Only runs when a staged file is C#; fix with: powershell -File scripts/Invoke-Format.ps1
+
+if ! git diff --cached --name-only --diff-filter=ACMR | grep -q '\.cs$'; then
+    exit 0
+fi
+
+powershell.exe -NoProfile -File scripts/Invoke-Format.ps1 -Check
+status=$?
+if [ $status -ne 0 ]; then
+    echo "pre-commit: formatting check failed. Run: powershell -File scripts/Invoke-Format.ps1, then stage the result." >&2
+fi
+exit $status

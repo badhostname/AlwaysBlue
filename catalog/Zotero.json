@@ -1,0 +1,104 @@
+{
+  "$schema": "../schemas/catalog-entry.schema.json",
+  "Name": "Zotero",
+  "DisplayName": "Zotero",
+  "Company": "",
+  "AlwaysBlueId": "dce87be0-c68d-4aa7-952d-e1a7ca79fcc6",
+  "Enabled": true,
+  "Priority": 100,
+  "Source": {
+    "Provider": "Evergreen",
+    "App": "Zotero",
+    "Select": {
+      "Type": "exe",
+      "Architecture": "x64"
+    },
+    "AllowFragile": false,
+    "AppParams": {},
+    "MinReleaseAgeDays": 0
+  },
+  "Version": {
+    "Scheme": "SystemVersion",
+    "Pattern": null,
+    "Policy": "Any",
+    "Max": null,
+    "Ignore": []
+  },
+  "Integrity": {
+    "Sha256": "IfProvided",
+    "KnownSha256": null,
+    "Authenticode": "Required",
+    "SignerSubjects": [],
+    "SignerThumbprints": [],
+    "ScanWithDefender": false,
+    "InstallerVersion": "Default",
+    "Checks": []
+  },
+  "Schedule": {
+    "Frequency": "Interval",
+    "Every": "P1D",
+    "At": "02:00",
+    "Days": [],
+    "Grace": null,
+    "ConfiguredAt": "2026-11-02T17:41:11+00:00",
+    "Jitter": "PT30M",
+    "Blackout": [],
+    "MaintenanceWindow": null,
+    "Paused": false
+  },
+  "Packaging": {
+    "Enabled": false,
+    "Source": "TemplateBundle",
+    "TemplateBundle": null,
+    "UpgradeFrom": "PreviousVersion",
+    "BundleRoot": null,
+    "Prepare": {
+      "PlaceInstaller": true,
+      "Keep": [
+        "*.mst"
+      ],
+      "SetupFile": null,
+      "Steps": []
+    },
+    "Template": "appease-msi",
+    "InstallArgs": "",
+    "Sign": false,
+    "Detection": {
+      "Mode": "FromTemplate",
+      "DisplayNamePattern": null,
+      "Path": null
+    },
+    "Placeholders": {}
+  },
+  "Publish": {
+    "Enabled": false,
+    "Intune": {
+      "Tenants": [],
+      "Mode": "NewVersion",
+      "Supersede": true
+    },
+    "ConfigMgr": {
+      "Sites": [],
+      "Distribute": true
+    }
+  },
+  "Assignment": {
+    "EvaluationGroup": null,
+    "Intent": "available",
+    "SelfServiceGroup": null
+  },
+  "Notify": {
+    "On": [
+      "NewVersion",
+      "Failure"
+    ],
+    "To": [],
+    "AssignTo": [],
+    "ReminderDays": 7
+  },
+  "Evaluation": {
+    "Steps": [],
+    "RemoveOnReject": false
+  },
+  "Comment": ""
+}

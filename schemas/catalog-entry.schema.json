@@ -1,0 +1,240 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alwaysblue.local/schemas/catalog-entry.schema.json",
+  "title": "AlwaysBlue catalog entry",
+  "description": "One app's policy: where versions come from, how a version is judged, how a download is proven, when to check, how to package, where to publish and who to tell.",
+  "type": "object",
+  "required": ["Name", "Source"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "Name": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$", "description": "Must equal the file name without .json" },
+    "DisplayName": { "type": "string" },
+    "Company": { "type": "string", "description": "Vendor; becomes Wrapp's App.Company" },
+    "AlwaysBlueId": { "type": "string", "format": "uuid", "description": "Stable lineage id written to the Intune app's Notes" },
+    "Enabled": { "type": "boolean", "default": true },
+    "Priority": { "type": "integer", "default": 100 },
+    "Comment": { "type": "string" },
+    "Source": {
+      "type": "object",
+      "required": ["App"],
+      "additionalProperties": false,
+      "properties": {
+        "Provider": { "type": "string", "enum": ["Evergreen", "AlwaysBlue", "WinGet", "Chocolatey", "Store"], "default": "Evergreen" },
+        "App": { "type": "string", "description": "Get-EvergreenApp -Name <App>, Get-AlwaysBlueApp -Name <App>, for WinGet the case-sensitive Package ID (Get-AlwaysBlueWinGetVersion -PackageIdentifier <App>, e.g. 7zip.7zip), for Chocolatey the Package ID (Get-AlwaysBlueChocolateyVersion -PackageId <App>, e.g. googlechrome), or for Store the product ID (Get-AlwaysBlueStoreApp -ProductId <App>, e.g. 9WZDNCRFJ3PZ)" },
+        "Select": { "type": "object", "additionalProperties": { "type": ["string", "null"] }, "description": "Property = value filter over the provider's output (Architecture, Type, Channel, Language, Platform, Release ...)" },
+        "AfterDiscover": {
+          "type": ["object", "null"],
+          "description": "A script run over what the source returned, before the filter: it gets $Candidates and $AlwaysBlue and returns the objects to select from",
+          "additionalProperties": false,
+          "properties": {
+            "Inline": { "type": "string", "description": "Inline PowerShell" },
+            "File": { "type": "string", "description": "A .ps1 beside the catalog, instead of Inline" },
+            "Comment": { "type": "string" }
+          }
+        },
+        "Where": {
+          "type": "array",
+          "description": "Conditions beyond Select's 'is', all of which must hold: { Property: Version, Op: lt, Value: 2.0 }",
+          "items": {
+            "type": "object",
+            "required": ["Property", "Op"],
+            "additionalProperties": false,
+            "properties": {
+              "Property": { "type": "string", "minLength": 1 },
+              "Op": { "enum": ["eq", "ne", "in", "notIn", "contains", "startsWith", "endsWith", "matches", "gt", "ge", "lt", "le", "exists", "notExists"] },
+              "Value": { "type": ["string", "null"], "description": "What to compare with; for in and notIn a comma or semicolon list also works" },
+              "Values": { "type": "array", "items": { "type": "string" }, "description": "For in and notIn: any of these" }
+            }
+          }
+        },
+        "AppParams": { "type": "object", "additionalProperties": { "type": "string" } },
+        "MinReleaseAgeDays": { "type": "integer", "minimum": 0, "default": 0 },
+        "AllowFragile": { "type": "boolean", "default": false, "description": "Let scheduled runs use an app function whose manifest says Fragile (web scraping); otherwise only Run now checks it" }
+      }
+    },
+    "Version": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Scheme": { "type": "string", "enum": ["SystemVersion", "SemVer", "Pattern", "Date"], "default": "SystemVersion" },
+        "Pattern": { "type": "string", "description": "Regex with named groups major, minor, patch, build, prerelease (Scheme = Pattern)" },
+        "Policy": { "type": "string", "enum": ["Any", "MinorAndPatch", "PatchOnly", "Pinned"], "default": "Any" },
+        "Max": { "type": "string" },
+        "Ignore": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "Integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Sha256": { "type": "string", "enum": ["IfProvided", "Required", "Pinned", "Ignore"], "default": "IfProvided", "description": "Ignore: the source's hash is not compared; the hash recorded when the version was first proven still applies" },
+        "InstallerVersion": { "type": "string", "enum": ["Default", "Required", "Warn", "Ignore"], "default": "Default", "description": "Whether the version inside the download (.msi ProductVersion, .exe/.dll version resource, .msix package version) must match the discovered version. Default: an .msi must, other types only warn. Required: every type must. Warn or Ignore for vendors that never keep it in step (Google Chrome)" },
+        "MsiVersion": { "type": "string", "enum": ["Required", "Warn", "Ignore"], "deprecated": true, "description": "Old name of InstallerVersion, read but never written (Required reads as Default)" },
+        "KnownSha256": { "type": "string", "pattern": "^[A-Fa-f0-9]{64}$" },
+        "Authenticode": { "type": "string", "enum": ["Required", "Preferred", "None"], "default": "Required" },
+        "SignerSubjects": { "type": "array", "items": { "type": "string" }, "description": "Exact subject, or '~substring'" },
+        "SignerThumbprints": { "type": "array", "items": { "type": "string" } },
+        "ScanWithDefender": { "type": "boolean", "default": false },
+        "Checks": {
+          "type": "array",
+          "description": "The policy's own checks on the download, after the built-in ones: a version written inside it, an inner file's hash or signature, or a script",
+          "items": {
+            "type": "object",
+            "required": ["Do"],
+            "additionalProperties": false,
+            "properties": {
+              "Do": { "type": "string", "enum": ["TextVersion", "FileVersion", "Hash", "Signature", "Script"] },
+              "In": { "type": "string", "description": "The file to look at: a glob relative to the download's folder, or to the archive's contents when Archive is set; empty = the download itself" },
+              "Archive": { "type": "string", "description": "An archive to look inside: a glob beside the download, or the download itself (*.zip)" },
+              "Pattern": { "type": "string", "description": "TextVersion: a regex whose first group is the version (default: a dotted number)" },
+              "Property": { "type": "string", "description": "FileVersion: FileVersion (default), ProductVersion, or an MSI property name" },
+              "Value": { "type": "string", "description": "Hash: the SHA-256 the file must have" },
+              "SignerSubjects": { "type": "array", "items": { "type": "string" } },
+              "SignerThumbprints": { "type": "array", "items": { "type": "string" } },
+              "OnMismatch": { "type": "string", "enum": ["Fail", "Warn", "Adopt"], "default": "Fail", "description": "When the version found differs from the discovered one: fail (quarantined), warn, or adopt the found version as the version of record" },
+              "Inline": { "type": "string", "description": "Script: inline PowerShell; $AlwaysBlue holds the download's context; return a version or nothing, throw to fail" },
+              "File": { "type": "string", "description": "Script: a .ps1 beside the catalog" },
+              "Comment": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "Schedule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Frequency": { "enum": ["Interval", "Daily", "Weekly"], "default": "Interval", "description": "Interval: every Every. Daily: every day at At. Weekly: on Days at At" },
+        "Every": { "type": "string", "pattern": "^P", "default": "P1D", "description": "ISO 8601 duration (Interval)" },
+        "At": { "type": ["string", "null"], "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$", "description": "HH:mm local: the slot time (Daily, Weekly; 03:00 when unset) or the preferred time (Interval)" },
+        "Days": { "type": "array", "items": { "type": "string" }, "description": "Weekly: the weekdays of the slots (Monday when empty)" },
+        "Grace": { "type": ["string", "null"], "pattern": "^P", "description": "ISO 8601 duration a missed Daily or Weekly slot may still run late; PT6H when unset" },
+        "ConfiguredAt": { "type": ["string", "null"], "format": "date-time", "description": "When the schedule was set (the editor writes it): slots before it never fire" },
+        "Jitter": { "type": ["string", "null"], "pattern": "^P" },
+        "Blackout": { "type": "array", "items": { "type": "string" }, "description": "Weekday names (Sat, Sun) or dates (yyyy-MM-dd)" },
+        "MaintenanceWindow": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "Start": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+            "End": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+            "Days": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "Paused": { "type": "boolean", "default": false }
+      }
+    },
+    "Packaging": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Enabled": { "type": "boolean", "default": true },
+        "Source": { "type": "string", "enum": ["TemplateBundle", "BuiltIn", "Passthrough"], "default": "TemplateBundle", "description": "TemplateBundle: copy a bundle made in the Wrapp GUI; BuiltIn: build from templates\\bundles and the installed Wrapp; Passthrough: download only, nothing packaged" },
+        "TemplateBundle": { "type": ["string", "null"], "description": "Path of a Wrapp bundle (authored in the Wrapp GUI) that seeds the first version; placeholders may be left literal" },
+        "UpgradeFrom": { "type": "string", "enum": ["PreviousVersion", "Template"], "default": "PreviousVersion", "description": "PreviousVersion: copy and upgrade the last filled bundle (Wrapp's Upgrade Installer). Template: start from TemplateBundle every time." },
+        "BundleRoot": { "type": ["string", "null"], "description": "Root for filled bundles as <Company>\\<Name>\\<Version>; null = the data root's Work\\Bundles" },
+        "Template": { "type": "string", "default": "appease-exe" },
+        "Prepare": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Post-download, pre-wrap. Paths accept {{Installer}}, {{Staging}}, {{Bundle}}, {{Binaries}}, {{Previous}}, {{Version}}, {{DotVersion}}, {{Name}}, {{Company}}; a relative Source is under the staging folder, a relative To/Path/File under the new bundle.",
+          "properties": {
+            "PlaceInstaller": { "type": "boolean", "default": true, "description": "Copy the download into the binary folder (false when a step extracts the real installer)" },
+            "Keep": { "type": "array", "items": { "type": "string" }, "description": "Globs in the binary folder that survive the upgrade (transforms, patches)" },
+            "SetupFile": { "type": ["string", "null"], "description": "Glob in the binary folder naming the installer after the steps; default: the placed download" },
+            "Steps": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["Do"],
+                "additionalProperties": false,
+                "properties": {
+                  "Do": { "type": "string", "enum": ["Expand", "Copy", "Move", "Delete", "Rename", "SetJson", "ReplaceText", "SetIcon", "Script"] },
+                  "Source": { "type": "string", "description": "Expand, Copy, Move: file or glob" },
+                  "To": { "type": "string", "description": "Expand, Copy, Move: destination folder (or file when Source names one file)" },
+                  "Path": { "type": "string", "description": "Delete, Rename: file or glob. SetIcon: the PNG or JPEG to copy into Icon\\ ({{Icon}} is the image the run resolved for the app)" },
+                  "NewName": { "type": "string", "description": "Rename" },
+                  "Name": { "type": "string", "description": "SetIcon: the icon's file stem (default App.Name)" },
+                  "Force": { "type": "boolean", "default": true, "description": "SetIcon: replace an icon the bundle already has" },
+                  "File": { "type": "string", "description": "SetJson (default Script/Config.json), ReplaceText, Script" },
+                  "JsonPath": { "type": "string", "description": "SetJson: dotted path with [index], e.g. Script.IntunePackager.Packages[0].InstallCommand" },
+                  "Value": { "description": "SetJson: string, number or boolean" },
+                  "Find": { "type": "string", "description": "ReplaceText: regular expression" },
+                  "Replace": { "type": "string", "description": "ReplaceText: replacement" },
+                  "Inline": { "type": "string", "description": "Script: inline PowerShell; $AlwaysBlue holds the paths and values" },
+                  "Required": { "type": "boolean", "default": true },
+                  "Comment": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "InstallArgs": { "type": "string" },
+        "Sign": { "type": "boolean", "default": false },
+        "Detection": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "Mode": { "type": "string", "enum": ["FromTemplate", "Msi", "RegistryDisplayVersion", "FileVersion"], "default": "FromTemplate" },
+            "DisplayNamePattern": { "type": ["string", "null"] },
+            "Path": { "type": ["string", "null"] }
+          }
+        },
+        "Placeholders": { "type": "object", "additionalProperties": { "type": "string" } }
+      }
+    },
+    "Publish": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Enabled": { "type": "boolean", "default": false },
+        "Intune": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "Tenants": { "type": "array", "items": { "type": "string" } },
+            "Mode": { "type": "string", "enum": ["NewVersion", "UpdateContent", "Stage"], "default": "NewVersion" },
+            "Supersede": { "type": "boolean", "default": true }
+          }
+        },
+        "ConfigMgr": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "Sites": { "type": "array", "items": { "type": "string" } },
+            "Distribute": { "type": "boolean", "default": true }
+          }
+        }
+      }
+    },
+    "Assignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "EvaluationGroup": { "type": ["string", "null"] },
+        "Intent": { "type": "string", "enum": ["available", "required", "uninstall", "availablewithoutenrollment"], "default": "available" },
+        "SelfServiceGroup": { "type": ["string", "null"] }
+      }
+    },
+    "Notify": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "On": { "type": "array", "items": { "type": "string", "enum": ["NewVersion", "Packaged", "Failure", "IntegrityFailure", "ProviderDegraded", "Downgrade", "EvaluationReminder"] } },
+        "To": { "type": "array", "items": { "type": "string" } },
+        "AssignTo": { "type": "array", "items": { "type": "string" } },
+        "ReminderDays": { "type": "integer", "minimum": 0, "default": 7, "description": "Remind the assignees every this many days while the version is Pending or InProgress; 0 = never" }
+      }
+    },
+    "Evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What a technician does with a new version before it leaves the evaluation ring; the Steps go into the NewVersion mail as a checklist.",
+      "properties": {
+        "Steps": { "type": "array", "items": { "type": "string" } },
+        "RemoveOnReject": { "type": "boolean", "default": false }
+      }
+    }
+  }
+}

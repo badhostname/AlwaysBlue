@@ -1,0 +1,90 @@
+{
+  "$schema": "../schemas/catalog-entry.schema.json",
+  "Name": "TechSmithSnagit",
+  "DisplayName": "TechSmith Snagit",
+  "Company": "",
+  "AlwaysBlueId": "d2e38782-5305-4189-8514-05679f3ad14a",
+  "Enabled": true,
+  "Priority": 100,
+  "Comment": "",
+  "Source": {
+    "Provider": "Evergreen",
+    "App": "TechSmithSnagit",
+    "Select": {
+      "Type": "msi"
+    },
+    "AppParams": {},
+    "MinReleaseAgeDays": 0
+  },
+  "Version": {
+    "Scheme": "SystemVersion",
+    "Policy": "Any",
+    "Ignore": []
+  },
+  "Integrity": {
+    "Sha256": "IfProvided",
+    "Authenticode": "Required",
+    "SignerSubjects": [],
+    "SignerThumbprints": [],
+    "ScanWithDefender": false
+  },
+  "Schedule": {
+    "Every": "P1D",
+    "At": "02:00",
+    "Jitter": "PT30M",
+    "Blackout": [],
+    "MaintenanceWindow": null,
+    "Paused": false,
+    "ConfiguredAt": "2026-11-10T16:41:41Z"
+  },
+  "Packaging": {
+    "Enabled": false,
+    "Source": "TemplateBundle",
+    "TemplateBundle": null,
+    "UpgradeFrom": "PreviousVersion",
+    "BundleRoot": null,
+    "Template": "appease-msi",
+    "InstallArgs": "",
+    "Sign": false,
+    "Detection": {
+      "Mode": "FromTemplate",
+      "DisplayNamePattern": null,
+      "Path": null
+    },
+    "Placeholders": {},
+    "Prepare": {
+      "PlaceInstaller": true,
+      "Keep": [
+        "*.mst"
+      ],
+      "SetupFile": null,
+      "Steps": []
+    }
+  },
+  "Publish": {
+    "Enabled": false,
+    "Intune": {
+      "Tenants": [],
+      "Mode": "NewVersion",
+      "Supersede": true
+    },
+    "ConfigMgr": {
+      "Sites": [],
+      "Distribute": true
+    }
+  },
+  "Assignment": {
+    "EvaluationGroup": null,
+    "Intent": "available",
+    "SelfServiceGroup": null
+  },
+  "Notify": {
+    "On": [
+      "NewVersion",
+      "Failure"
+    ],
+    "To": [],
+    "AssignTo": [],
+    "ReminderDays": 7
+  }
+}

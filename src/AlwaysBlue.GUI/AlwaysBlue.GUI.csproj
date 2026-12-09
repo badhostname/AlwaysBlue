@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <RootNamespace>AlwaysBlue</RootNamespace>
+    <AssemblyName>AlwaysBlue</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <!-- For the notification-area icon only (System.Windows.Forms.NotifyIcon, Services/TrayService.cs). -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- WFAC010: WinForms would rather set DPI itself; here WPF owns the window and app.manifest's DPI settings stay. -->
+    <NoWarn>$(NoWarn);WFAC010</NoWarn>
+    <ApplicationIcon>Assets\alwaysblue.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Explicit entry point, as in Unwrapped: Program.Main sets the stylus
+         switch before any WPF type loads, then hands over to App.Main(). -->
+    <StartupObject>AlwaysBlue.Program</StartupObject>
+    <VersionPrefix>0.1.0</VersionPrefix>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AlwaysBlue.Core\AlwaysBlue.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="AlwaysBlue.GUI.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Windows Forms is here for the tray icon: its names (Application, Button, MessageBox...) must not clash with WPF's. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\alwaysblue.ico" />
+    <Resource Include="Assets\alwaysblue.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Same UI stack as Wrapp and Unwrapped so Foundation files port by diff. -->
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="WPF-UI" Version="4.2.0" />
+    <!-- MSAL, the same versions as Wrapp: the WAM broker for the technician's sign-in,
+         Extensions.Msal for the DPAPI cache helpers. -->
+    <PackageReference Include="Microsoft.Identity.Client" Version="4.87.0" />
+    <PackageReference Include="Microsoft.Identity.Client.Broker" Version="4.87.0" />
+    <PackageReference Include="Microsoft.Identity.Client.Extensions.Msal" Version="4.87.0" />
+    <!-- The installer and in-app updates (Wrapp's version), and stopping the service around an update. -->
+    <PackageReference Include="Velopack" Version="1.2.0" />
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="8.0.1" />
+  </ItemGroup>
+
+</Project>

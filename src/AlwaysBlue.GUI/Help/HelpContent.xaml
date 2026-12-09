@@ -1,0 +1,825 @@
+<!-- AlwaysBlue's help dictionary. Same mechanism as Wrapp and Unwrapped
+     (string resources rendered by HelpMarkdownRenderer): headings, lists,
+     pipe tables, fenced code, blockquotes, [icon:name], [btn:Label] and
+     [badge:Text:color] inlines. Overview keys open from the info icon beside
+     a view's title; the other keys are tooltips. A key referenced anywhere
+     in XAML or code MUST exist here (HelpKeyContractTests).
+
+     Words used everywhere (keep them consistent):
+       app policy       - catalog\<Name>.json; "an app in Apps"
+       catalog app      - an app listed in the Catalog view (a manifest)
+       App ID           - the catalog app's key, e.g. GoogleChrome
+       Source           - Evergreen, AlwaysBlue (custom app), winget, Chocolatey or Microsoft Store
+       Package ID       - a winget package's key, e.g. 7zip.7zip (case-sensitive), or a Chocolatey one, e.g. googlechrome
+       Product ID       - a Microsoft Store app's key, e.g. 9WZDNCRFJ3PZ (in the Store page's address)
+       custom app       - an app AlwaysBlue finds versions for itself
+       bundle           - a Wrapp bundle folder (template / prepared)
+       package          - the .intunewin file
+       run, filter      - as in the views
+       Succeeded / Nothing new / Skipped / Failed / Stopped / Running -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+                    xml:space="preserve">
+
+    <!-- ===================== Navigation ===================== -->
+    <sys:String x:Key="Help.Main.Nav.Collapse">Collapse the navigation sidebar to icons, or expand it back.</sys:String>
+    <sys:String x:Key="Help.Main.Nav.AwaitingBubble">Versions published and waiting for their evaluation. Home lists them.</sys:String>
+    <sys:String x:Key="Help.Main.Nav.AttentionBubble">Apps that are Failed, Degraded or Invalid. Press the bubble to list them in Apps.</sys:String>
+    <sys:String x:Key="Help.Main.Nav.NewVersionBubble">Apps whose last check found a newer version that is not taken yet (too young, pinned, paused, or the run did not finish). Press the bubble to list them in Apps; Run now on one takes it.</sys:String>
+    <sys:String x:Key="Help.Main.Nav.RunsBubble">Background jobs running now. Runs shows each one as a card.</sys:String>
+    <sys:String x:Key="Help.Main.Nav.Home">Home: what AlwaysBlue does, a few numbers, and shortcuts. Shortcut: Ctrl+1.</sys:String>
+    <sys:String x:Key="Help.Main.Nav.Catalog">Catalog: every app AlwaysBlue can watch (Evergreen's and AlwaysBlue's custom apps). Pick one and add it to Apps. Shortcut: Ctrl+2.</sys:String>
+    <sys:String x:Key="Help.Main.Nav.Apps">Apps: the apps you set up, one app policy each - schedule, filter, bundle and publishing - with their last version. Edit and run them here. Shortcut: Ctrl+3.</sys:String>
+    <sys:String x:Key="Help.Main.Nav.Runs">Runs: start a run for all apps and follow every run and background job of this session, step by step. Shortcut: Ctrl+4.</sys:String>
+    <sys:String x:Key="Help.Main.Nav.Activity">Activity: what the runs did, as a dashboard - each app's version and when it was updated, the newest version found, how far each version went, the timeline of steps and the runs. Shortcut: Ctrl+5.</sys:String>
+    <sys:String x:Key="Help.Main.Nav.Bundles">Bundles: look inside a Wrapp bundle (a template, or one AlwaysBlue prepared) and preview what the next version changes. Shortcut: Ctrl+6.</sys:String>
+    <sys:String x:Key="Help.Main.Nav.Logs">Logs: everything AlwaysBlue writes to its log, searchable. Shortcut: Ctrl+7.</sys:String>
+    <sys:String x:Key="Help.Main.Nav.Settings">Settings: theme, logging, and what the pipeline is configured with (folders, publishing, mail, secrets, proxy, retention). Shortcut: Ctrl+8.</sys:String>
+
+    <!-- ===================== Status bar ===================== -->
+    <sys:String x:Key="Help.Main.StatusBar.JobsButton">Show current and recent background jobs: catalog loads, runs and checks, with their outcome and details.</sys:String>
+    <sys:String x:Key="Help.Main.StatusBar.JobsCount">Number of background jobs currently running.</sys:String>
+    <sys:String x:Key="Help.Main.StatusBar.AboutButton">About AlwaysBlue: version and overview.</sys:String>
+
+    <!-- ===================== Account button and flyout ===================== -->
+    <sys:String x:Key="Help.Main.Account.Button">Your sign-in for publishing to Intune. Click to see each known tenant (alwaysblue.json's and the ones the apps' bundles name) and where its sign-in stands, sign in or out, switch account, or add a tenant by signing in. A run that publishes asks you to sign in before it starts if you are not already.</sys:String>
+    <sys:String x:Key="Help.Main.Account.SignIn">Sign in with the Windows account dialog (or the browser when it is not available). No tenant is fixed: the account you pick decides the tenant, and one the settings lack is offered to be added. Asks only for the permissions publishing apps needs. The sign-in is kept on this computer, for this Windows account only.</sys:String>
+    <sys:String x:Key="Help.Main.Account.AddFromSignIn">Add a tenant the way Wrapp does: sign in with any account, no tenant fixed, and the tenant that account belongs to is added to the settings with its organisation name (alwaysblue.json is written) and you are signed in to it. If it is already there, you are just signed in.</sys:String>
+    <sys:String x:Key="Help.Main.Account.AddToSettings">You are signed in to a tenant that is not in the settings yet. Add it (its id and organisation name, signing in with your account) so apps can publish to it; alwaysblue.json is written.</sys:String>
+    <sys:String x:Key="Help.Main.Account.SignInTenant">Sign in to this tenant. Silently when a cached account allows it, else with the Windows account dialog, the browser, or a device code, as the tenant's AuthFlow says.</sys:String>
+    <sys:String x:Key="Help.Main.Account.SignOutTenant">Drop this tenant's sign-in. The account stays in the local list for a quick re-sign-in; use the forget button next to a cached account to remove it entirely.</sys:String>
+    <sys:String x:Key="Help.Main.Account.SignInDifferent">Sign in with an account not listed here. Opens the Windows account dialog with the account picker, no tenant fixed, and adds the account to the cached list.</sys:String>
+    <sys:String x:Key="Help.Main.Account.SwitchAccount">Switch to this cached account, in its own tenant. Uses its cached sign-in when possible; the dialog opens only if a fresh sign-in is required.</sys:String>
+    <sys:String x:Key="Help.Main.Account.ForgetAccount">Forget this account: remove it from the sign-in cache on this computer. The next sign-in with it asks for credentials again.</sys:String>
+    <sys:String x:Key="Help.Main.Account.SignOut">Sign out of every tenant. The accounts stay in the local list for a quick re-sign-in.</sys:String>
+    <sys:String x:Key="Help.Main.Account.OpenSettings">Open Settings: the Tenants card lists every known tenant with how it signs in and its status, and is where tenants, ConfigMgr sites and domains are added, edited and saved to alwaysblue.json.</sys:String>
+
+    <!-- ===================== Background jobs ===================== -->
+    <sys:String x:Key="Help.BackgroundJobs.ClearCompleted">Remove finished jobs from the list. Running jobs stay.</sys:String>
+    <sys:String x:Key="Help.BackgroundJobs.Open">Go to where this job's result is.</sys:String>
+    <sys:String x:Key="Help.BackgroundJobs.Stop">Stop this job. What it had done so far is dropped; start it again whenever you like.</sys:String>
+
+    <!-- ===================== Common ===================== -->
+    <sys:String x:Key="Help.Common.PaneSplitter">Drag to give the list or the preview more room; AlwaysBlue remembers where you leave it. Double-click to put it back.</sys:String>
+    <sys:String x:Key="Help.Common.OpenLogFolder">Open the folder that holds app.log in Explorer.</sys:String>
+
+    <!-- ===================== Home ===================== -->
+    <sys:String x:Key="Help.Home.Overview"># [icon:home24] Home
+
+**AlwaysBlue** keeps your applications up to date. For each app you set up it checks for new versions, downloads and verifies them, builds a **Wrapp** bundle and an Intune package (.intunewin) and - only when you turn **Publish** on for that app - publishes the new version to **Intune**.
+
+With a mail server set up in `alwaysblue.json` (Smtp.Host; **Settings** shows it), AlwaysBlue also sends e-mail: a published version mails its evaluators, failures and quarantined downloads mail the owners, and a run that did something mails a summary. Publishing to ConfigMgr is not available yet.
+
+## The numbers
+
+| Card | What it counts |
+|------|----------------|
+| **Evergreen apps** | Apps the Evergreen module can find versions for. |
+| **Custom apps** | Apps AlwaysBlue finds versions for itself, for software Evergreen does not cover. |
+| **Apps enabled** | App policies in **Apps** with **Enabled** on: scheduled runs check them. |
+| **Awaiting evaluation** | Versions nobody has approved or rejected yet (Pending or In progress), across every app. The list under the cards names them; [btn:Open in Apps] takes you to the app. |
+
+## Evaluating a version
+
+1. A version is published to the evaluation group; the **New version** mail goes to the app's evaluators with the app's evaluation steps.
+2. A technician takes it: the **Evaluation** action in **Apps** (or `AlwaysBlueService evaluate --name App --version v --assign me`) records who, and moves it to **In progress**.
+3. They set it to **Approved** or **Rejected**, with notes. Until then it counts here, and a reminder mail goes out after the app's reminder days.
+
+Publishing a version by mistake? `AlwaysBlueService undo-publish --name App` removes the Intune apps AlwaysBlue created for it.
+
+## Where things are
+
+| Place | What it is for |
+|-------|----------------|
+| **Catalog** | Every app AlwaysBlue can watch. Pick one and press [btn:Add to Apps…]. |
+| **Apps** | The apps you set up: schedule, filter, bundle, publishing. Run one app from here. |
+| **Runs** | Start a run for all apps and follow what each one does. |
+| **Bundles** | Look inside a Wrapp bundle and preview the next version. |
+| **Logs** | Everything AlwaysBlue writes to its log. |
+| **Settings** | Theme, logging, and where the pipeline keeps its files. |
+| **Info icon** beside a view's title | That view's guide - like this one. |
+
+## Good to know
+
+A run downloads installers, builds packages and, for apps with **Publish** on, uploads them to Intune and assigns them. Nothing runs until you press a run button, or until the AlwaysBlue Windows service runs on its schedule.
+
+This window and the Windows service see the same apps and run history only when both use the same data folder. **Settings** shows which folder this window uses.</sys:String>
+    <sys:String x:Key="Help.Home.OpenCatalog">Open the Catalog to find an app and add it to Apps.</sys:String>
+    <sys:String x:Key="Help.Home.OpenApps">Open Apps: the apps you set up, their last version and when they are checked next.</sys:String>
+    <sys:String x:Key="Help.Home.OpenRuns">Open Runs: start a run for all apps and follow what each one does.</sys:String>
+    <sys:String x:Key="Help.Home.RecentActivity">The last run in one line, and the newest app versions of the past week with the furthest step each one reached: found, downloaded, bundled, packaged or published (or the step that failed). Updated after every run.</sys:String>
+    <sys:String x:Key="Help.Home.OpenActivity">Open Activity: every app's version and when it was updated, every step of every version, and every run, for the period you choose.</sys:String>
+    <sys:String x:Key="Help.Home.Status">The most pressing thing first: a run going, apps that failed, versions awaiting evaluation, new versions not taken yet, or everything up to date. The line under it counts the rest. The tray icon says the same.</sys:String>
+    <sys:String x:Key="Help.Home.StatusAction">Go where the status points: Runs while a run goes, the apps that need attention, or the apps with a new version waiting.</sys:String>
+    <sys:String x:Key="Help.Home.Counts">The apps in the catalog, and how many of your app policies are enabled. Updated when the catalog loads, when an app is added or saved, and after each run.</sys:String>
+    <sys:String x:Key="Help.Home.AwaitingEvaluation">Versions nobody has approved or rejected yet (Pending or In progress), across every app: the app, the version, who has it and since when. Updated after each run and after an evaluation is saved.</sys:String>
+    <sys:String x:Key="Help.Home.OpenAwaiting">Open this app in Apps: the Published and evaluation card shows where the version stands, and the Evaluation button records your verdict.</sys:String>
+
+    <!-- ===================== Catalog ===================== -->
+    <sys:String x:Key="Help.Filter.ByColumn">Filter on any column: is, is not, contains, starts with, greater than, at least, has a value... and is one of, which ticks values from every value the column holds, with how many rows have each. Join conditions with and or or. Press a column header with the right mouse button to start with that column.</sys:String>
+    <sys:String x:Key="Help.Filter.Strip">The column conditions in force. They stay until you clear them, also after AlwaysBlue restarts. The search box narrows what they leave.</sys:String>
+    <sys:String x:Key="Help.Filter.Edit">Open the conditions to change, add or remove them.</sys:String>
+    <sys:String x:Key="Help.Filter.Clear">Drop every column condition.</sys:String>
+    <sys:String x:Key="Help.Catalog.Overview"># [icon:library24] Catalog
+
+Every app AlwaysBlue can watch: the apps **Evergreen** knows, AlwaysBlue's own **custom apps**, and the packages in **winget**'s public list. Nothing in the Catalog runs; an app is only checked once you add it to **Apps**.
+
+## Columns
+
+| Column | Meaning |
+|--------|---------|
+| (icon) | The app's icon, when one is known. A plain package symbol otherwise. |
+| **Display name** | The app's name as the vendor writes it. |
+| **ID** | The key that identifies the app: an App ID such as `GoogleChrome`, or a winget Package ID such as `Google.Chrome`. App policies refer to it. |
+| **Source** | **Evergreen**, **AlwaysBlue** for a custom app, or **WinGet**: who finds the versions. |
+| **In Apps as** | The app policy already set up for this app. One app can have several, for example one for x64 and one for x86. |
+| **Link** | The vendor's page (for winget, the package's manifests). Press it to open it. |
+| **Fragile** | The vendor's download feed breaks often; a failed version check now and then is expected. |
+
+## Toolbar
+
+- **Search** filters as you type: every word must appear in some column (name, ID, source, version...). Case does not matter. Typing while the list has the focus goes to the search box too.
+- The bar above the list picks the source: **All**, **Evergreen**, **Custom** or **winget**. Each shows how many apps match the search, so typing a name tells you at once which sources have it.
+- [btn:Filter] adds conditions on any column (see below). Its number counts the conditions in force.
+- Under the list, **Order by** sorts it, and the three buttons show it as a **table**, **cards** or **tiles**.
+- **Enter** on a row, or **Ctrl+Enter** anywhere in the view, adds the selected app to Apps (or opens it there).
+- [btn:Refresh] reads the manifests and winget's list again.
+- [btn:New custom app…] creates a custom app for software no source knows: you say where its downloads are (a GitHub release, a feed, a web page, a file share...), AlwaysBlue writes it and tries it once.
+
+## Filter by column
+
+[btn:Filter], or a column header pressed with the right mouse button, opens the filter. Add as many conditions as you need; each is a column, an operator and a value:
+
+| Operator | Matches |
+|----------|---------|
+| **is** / **is not** | the whole value, any case |
+| **contains**, **starts with**, **ends with** | part of the value |
+| **is one of** / **is none of** | any of the values you tick; the list shows every value the column holds and how many rows have it, with a search box |
+| **greater than**, **at least**, **less than**, **at most** | versions part by part (10.0 after 9.9), numbers as numbers, dates in time order |
+| **matches (regex)** | a regular expression |
+| **has a value** / **is empty** | whether the column is filled in |
+
+Conditions join with **and** or **or**; &quot;and&quot; binds tighter (a and b or c means (a and b) or c). The strip above the list shows the conditions in force, with [btn:Edit…] and [btn:Clear]; they are remembered until you clear them. The search box then narrows what is left.
+
+## Details
+
+The right pane shows the selected app's description, homepage, licence and release notes, and its manifest. Evergreen and custom apps carry no description, so AlwaysBlue finds the same software in winget and reads it there:
+
+- **Suggested**: one winget package has the same name. Its description and icon are already used. Press [btn:Confirm] when it is right, or [btn:Choose…] to pick another.
+- **No clear match**: several packages fit, or none. Press [btn:Choose…] to search winget, or [btn:Not in winget] when the software is not there.
+- Answers are kept in `_crosswalk.json` in the catalog folder, beside the app policies, so every technician and the service see them. Versions still come from the app's own source.
+
+## Adding an app
+
+Select a row and press [btn:Add to Apps…]:
+
+1. Name the app policy (its file name).
+2. Press **Check versions** to see what the vendor offers today.
+3. Press **Use** on the download this app should take: that becomes its filter.
+4. Optionally pick a template bundle.
+
+The app then appears in **Apps**, switched off so you can review it first. Turn on **Enabled** there when it is ready. When an app is already set up, the button reads [btn:Open in Apps].
+
+## Where the lists come from
+
+Evergreen's manifests come from its local cache (normally `%LOCALAPPDATA%\Evergreen`), the custom apps from the AlwaysBlue.Apps module folder. winget's list, and each app's description and icon, come from winget's own servers at Microsoft (`cdn.winget.microsoft.com`), the way winget itself reads them; they are downloaded at most once a day into the data folder (`CachedMetadata`, `CachedMedia`), and without internet access the last copy is used. Many manifests have no icon; those apps take theirs from the icon list `_icons.json` in the catalog folder, which you keep yourself (the runbook **Maintain the icon list** says how). It is never downloaded. The **Load catalog** card in **Runs** shows the folders and counts. A manifest that cannot be read is skipped and noted in **Logs**.</sys:String>
+    <sys:String x:Key="Help.Catalog.Search">Filter the rows as you type: every word must appear in some column (name, ID, source, version...). Case does not matter. The source bar above the list then shows how many matches each source has.</sys:String>
+    <sys:String x:Key="Help.Catalog.Scope">Which source to list: All, Evergreen, Custom (AlwaysBlue's own apps) or winget. The number is how many of its apps match the search and the conditions.</sys:String>
+    <sys:String x:Key="Help.Catalog.OrderBy">Sort the list by name, ID or source. The table's column headers sort it too.</sys:String>
+    <sys:String x:Key="Help.Catalog.ViewMode">Show the apps as a table, as cards with a larger icon, or as icon tiles. AlwaysBlue remembers the choice.</sys:String>
+    <sys:String x:Key="Help.Catalog.Refresh">Read the manifests and winget's package list again, in the background. The search and the selection stay.</sys:String>
+    <sys:String x:Key="Help.Catalog.Enable">Add this app to Apps: name its app policy, check what the vendor offers and pick the download to take, optionally choose a template bundle. It is added switched off, so you can review it in Apps first. When the app is already in Apps, this opens it there.</sys:String>
+    <sys:String x:Key="Help.Catalog.Policy">The app policy (catalog\&lt;Name&gt;.json) already set up for this app. One app can have several, for example x64 and x86.</sys:String>
+    <sys:String x:Key="Help.Catalog.NewApp">Create a custom app for software neither Evergreen nor AlwaysBlue knows. Pick how its downloads are found (a GitHub release, a JSON or XML feed, a download link on a web page, a redirect, a file share); AlwaysBlue writes it, tries it once and shows what it found. Then you can add it to Apps.</sys:String>
+    <sys:String x:Key="Help.Catalog.Fragile">The vendor's download feed breaks often; a failed version check now and then is expected.</sys:String>
+    <sys:String x:Key="Help.Catalog.Link">The vendor's page (for a winget package, its manifests on GitHub). Press to open it in the browser.</sys:String>
+    <sys:String x:Key="Help.Catalog.RefreshDetails">Read this app's description, links and icon again now, instead of using what was kept (they are read again on their own after a week, or when winget has a newer version).</sys:String>
+    <sys:String x:Key="Help.Catalog.Homepage">The software's homepage, from its winget package, or else the vendor's page. Press to open it in the browser.</sys:String>
+    <sys:String x:Key="Help.Catalog.DetailLink">Press to open it in the browser.</sys:String>
+    <sys:String x:Key="Help.Catalog.LatestVersion">The newest version in winget's list. For an Evergreen or custom app this is only a hint: its own source decides which version is taken.</sys:String>
+    <sys:String x:Key="Help.Catalog.ManifestLink">The package's folder in winget's public repository on GitHub, where its manifests (installers, hashes, descriptions) are. Press to open it.</sys:String>
+    <sys:String x:Key="Help.Catalog.WinGetMatch">The winget package that is the same software as this app. AlwaysBlue reads its description, homepage and icon from winget; versions still come from the app's own source.</sys:String>
+    <sys:String x:Key="Help.Catalog.ConfirmMatch">Keep the suggested package as this app's. The answer is saved in _crosswalk.json in the catalog folder, for every technician and the service.</sys:String>
+    <sys:String x:Key="Help.Catalog.ChooseMatch">Search winget's list and pick the package that is this app.</sys:String>
+    <sys:String x:Key="Help.Catalog.NoMatch">Say that this software is not in winget, so nothing is suggested for it again. It keeps its own homepage, and an icon when one is found by name.</sys:String>
+    <sys:String x:Key="Help.Catalog.ForgetMatch">Remove the saved answer: the app goes back to a suggestion by name.</sys:String>
+    <sys:String x:Key="Help.Catalog.Manifest">The app's manifest as written: how Evergreen or the custom app finds its versions and downloads.</sys:String>
+    <sys:String x:Key="Help.Catalog.WinGetSearch">Type a name, a publisher or a Package ID. Every word must appear in the package's ID, name, short name or tags. The list shows the first 100 matches.</sys:String>
+    <sys:String x:Key="Help.Catalog.EditDetails">Set this app's publisher, description, homepage and icon yourself, for when winget and the icon list have none or the wrong ones (a custom app). Saved in _metadata.json in the catalog folder, for every technician and the service; a chosen icon also goes into the app's bundle, so the Intune app shows it.</sys:String>
+    <sys:String x:Key="Help.Catalog.ChosenDetails">These were set by hand with Edit details and come before what winget's package or the icon list say.</sys:String>
+    <sys:String x:Key="Help.Details.Publisher">Who makes the software, as the Catalog and the Apps view show it. Empty keeps the publisher from the winget package.</sys:String>
+    <sys:String x:Key="Help.Details.Homepage">The software's web page. Empty keeps the winget package's, or the vendor link from the app's manifest.</sys:String>
+    <sys:String x:Key="Help.Details.Description">One or two sentences on what the software is for. Empty keeps the description from the winget package.</sys:String>
+    <sys:String x:Key="Help.Details.Icon">The app's icon in the Catalog, the Apps view and, once a run builds the bundle, in Intune. A file is copied under the catalog folder as a PNG of at most 512 px; an icon list entry or an address is downloaded when shown. Intune takes PNG and JPEG.</sys:String>
+    <sys:String x:Key="Help.Details.IconBrowse">Pick an image file (PNG, JPEG, ICO, BMP or GIF). It is copied to _media in the catalog folder when you save, so nothing points at your PC.</sys:String>
+    <sys:String x:Key="Help.Details.IconDefault">Drop your choice: the icon comes from the winget package or the icon list again, as for other apps.</sys:String>
+    <sys:String x:Key="Help.Details.IconUrl">An https:// address of an image, when the vendor hosts one. It is downloaded each time the icon is needed and not kept in the catalog.</sys:String>
+    <sys:String x:Key="Help.Details.IconList">The icons in catalog\_icons.json (UniGetUI's list, thousands of apps), searched by their key. Press one to use it; the key is saved, so an edit to the list follows.</sys:String>
+
+    <!-- ===================== Add to Apps dialog ===================== -->
+    <sys:String x:Key="Help.Enable.Name">The app policy's name, which is also its file name: catalog\&lt;Name&gt;.json. Letters, digits, '.', '-' and '_'. Logs and runs use it too, so make it unique, e.g. GoogleChrome-x64.</sys:String>
+    <sys:String x:Key="Help.Enable.DisplayName">The name shown in Apps and used for the app in Wrapp and Intune, e.g. 'Google Chrome Enterprise (x64)'.</sys:String>
+    <sys:String x:Key="Help.Enable.Company">The vendor. Wrapp files bundles under &lt;Company&gt;\&lt;Name&gt;\&lt;Version&gt;.</sys:String>
+    <sys:String x:Key="Help.Enable.TemplateBundle">A Wrapp bundle (the folder that holds Script\Config.json) that new versions start from. Make it in the Wrapp GUI; its own scripts, functions and files are copied into every release, and AlwaysBlue fills in the version and the installer. Leave it empty to only check and download for now.</sys:String>
+    <sys:String x:Key="Help.Enable.Browse">Pick the template bundle folder: the one that holds Script\Config.json.</sys:String>
+    <sys:String x:Key="Help.Enable.CheckVersions">Ask the vendor what it offers today: every architecture, channel, language and installer type. Nothing is downloaded. Then press Use on the row this app should take.</sys:String>
+    <sys:String x:Key="Help.Enable.Select">Which kind of download this app takes, one line per rule: Architecture is x64, Type is one of msi, exe, Version less than 2.0. Every line must hold; an empty value matches anything. Each run takes the newest version that passes. Leave it empty when there is only one download.</sys:String>
+    <sys:String x:Key="Help.Filter.Operator">How the property is compared. Text ignores case. At least, less than and the others compare versions part by part (1.10 comes after 1.9). Is one of takes values separated by commas. Matches takes a regular expression.</sys:String>
+    <sys:String x:Key="Help.Filter.RemoveRow">Remove this filter line.</sys:String>
+    <sys:String x:Key="Help.Enable.AddFilter">Add a filter line. Easier: press Check versions, then Use on the row you want.</sys:String>
+    <sys:String x:Key="Help.Enable.EnableNow">Off (recommended): the app is added switched off so you can review it in Apps first; turn on Enabled there when it is ready. On: scheduled runs start checking it right away.</sys:String>
+    <sys:String x:Key="Help.Candidates.Use">Take this row: the properties that set it apart from the others (architecture, channel, type...) become the filter.</sys:String>
+
+    <!-- ===================== New custom app dialog ===================== -->
+    <sys:String x:Key="Help.NewApp.Pattern">How AlwaysBlue finds the latest version and its download. The custom app it writes is an ordinary PowerShell script you can edit afterwards.</sys:String>
+    <sys:String x:Key="Help.NewApp.Name">The custom app's App ID: letters, digits, '.', '-' and '_', e.g. ContosoAgent. It names the script and the manifest, and app policies refer to it.</sys:String>
+    <sys:String x:Key="Help.NewApp.Application">The app's display name, as the vendor writes it, e.g. Contoso Agent.</sys:String>
+    <sys:String x:Key="Help.NewApp.Repository">The GitHub repository as owner/name, e.g. PowerShell/PowerShell.</sys:String>
+    <sys:String x:Key="Help.NewApp.Uri">The address AlwaysBlue reads to find the latest download: the feed, the web page with the download link, or the link that redirects to the installer.</sys:String>
+    <sys:String x:Key="Help.NewApp.MatchFileTypes">A regular expression the download's file name must match, e.g. \.msi$|\.exe$ for MSI or EXE files.</sys:String>
+    <sys:String x:Key="Help.NewApp.MatchVersion">A regular expression that picks the version out of the release name, tag or file name. The first match (or the group named 'version') is the version.</sys:String>
+    <sys:String x:Key="Help.NewApp.VendorPage">The vendor's product page, shown as the Link in the Catalog. Left empty, it is taken from the repository or the URL.</sys:String>
+    <sys:String x:Key="Help.NewApp.Fragile">Mark the app as fragile: its feed breaks often, so a failed version check now and then is expected. The Catalog shows a warning icon.</sys:String>
+    <sys:String x:Key="Help.NewApp.Force">Replace a custom app that already has this App ID. Leave it off to be warned instead.</sys:String>
+    <sys:String x:Key="Help.NewApp.Example">The PowerShell command that does the same, for scripting. You do not need it to use this dialog.</sys:String>
+
+    <!-- ===================== Apps ===================== -->
+    <sys:String x:Key="Help.Apps.Overview"># [icon:apps24] Apps
+
+The apps you set up. Each one is an **app policy** - a file `catalog\&lt;Name&gt;.json` - that says which download to take, when to check, how to build the bundle and package, and whether to publish. The list shows the last version AlwaysBlue found, when it last checked and when it checks next. Select an app to edit it on the right.
+
+## Adding an app
+
+Open the **Catalog**, pick an app and press [btn:Add to Apps…]. For software neither Evergreen nor AlwaysBlue knows, press [btn:New custom app…] there first.
+
+New apps are added switched off: turn on **Enabled** when the app is ready.
+
+## Status
+
+| Status | Meaning |
+|--------|---------|
+| [badge:Succeeded:green] | The last check worked. |
+| [badge:Never run:blue] | Enabled, not checked yet. The next scheduled run picks it up. |
+| [badge:Failed:red] | The last run failed; hover for the stage, the message and the error code. |
+| [badge:Degraded:orange] | The version check failed three times in a row; the app is still tried each run. |
+| [badge:Invalid:red] | The file cannot be read or a field is wrong; hover for what. |
+| [badge:Pinned:orange] | A technician holds its updates back: a version skipped, every update ignored, or a pause until a date. The editor's Schedule card shows and removes the pin. |
+| **Disabled** | Not run. |
+| **Paused** | Only checked for new versions; nothing is downloaded, packaged or published. |
+
+## Finding an app
+
+The line under the title counts the apps, the enabled ones and those that need attention, and says when the last check ran. **Search** filters as you type: every word must appear in some column (name, source, version, status, last error...). [btn:Filter] adds conditions on any column (see below); for example **Status is one of Failed, Degraded, Invalid** keeps the apps that need attention. Typing while the list has the focus goes to the search box.
+
+## Filter by column
+
+[btn:Filter], or a column header pressed with the right mouse button, opens the filter. Add as many conditions as you need; each is a column, an operator and a value:
+
+| Operator | Matches |
+|----------|---------|
+| **is** / **is not** | the whole value, any case |
+| **contains**, **starts with**, **ends with** | part of the value |
+| **is one of** / **is none of** | any of the values you tick; the list shows every value the column holds and how many rows have it, with a search box |
+| **greater than**, **at least**, **less than**, **at most** | versions part by part (10.0 after 9.9), numbers as numbers, dates in time order |
+| **matches (regex)** | a regular expression |
+| **has a value** / **is empty** | whether the column is filled in |
+
+Conditions join with **and** or **or**; &quot;and&quot; binds tighter (a and b or c means (a and b) or c). The strip above the list shows the conditions in force, with [btn:Edit…] and [btn:Clear]; they are remembered until you clear them. The search box then narrows what is left.
+
+## The list
+
+Every column keeps the width it needs: when the window or the list pane is narrow, the table scrolls sideways (the bar under it) instead of squeezing a column, so a status is never cut off. The status also shows as a small badge on the app's icon, and the Status column's pill gives the reason when you hover it. Drag the divider between the list and the editor to share the room differently; AlwaysBlue remembers it.
+
+## Buttons
+
+[btn:Run now] is the main action (**Ctrl+Enter**); the arrow beside it holds the other ways to run, and [btn:More] the rest.
+
+| Button | What it does |
+|--------|--------------|
+| [btn:Run now] | Run this app through every stage now, ignoring its schedule. With **Publish** on, that includes publishing to Intune, so you are asked first. |
+| Arrow: **Build package (no publish)** | Download, check, prepare and package the latest version now and stop there. Nothing is published. |
+| Arrow: **Check versions** | Ask the vendor what it offers and see which download the filter keeps. Nothing is downloaded. |
+| [btn:Save] | Check the settings and write the file. Nothing changes on disk before that. |
+| [btn:Discard changes] | Throw away unsaved edits (shown once there are any). |
+| More: **Evaluation…** | Record where the current version stands with its evaluator: take it, assign it, approve or reject it, leave notes. The same record `AlwaysBlueService evaluate` writes. |
+| More: **Inspect bundle** | Open this app's template (or last prepared) bundle in **Bundles**. |
+| More: **Open file** | Open the app policy file in your editor. Press [btn:Refresh] afterwards to read it back. |
+| More: **Delete…** | Delete the app policy. Turn off **Enabled** instead to keep it. |
+
+Only one run at a time: while a run is going, the run buttons are greyed out.
+
+## The editor
+
+The sections follow a release: **Files** (where the current download, bundle and package are), **Published and evaluation** (the current version's Intune apps and where its evaluation stands), **General**, **What to download**, **Schedule**, **Bundle and package**, **Version and integrity**, **Publish and assign**, and **Notifications and evaluation**.
+
+The [icon:info24] beside **Schedule** and **Bundle and package** opens their full help: durations in words, and how each release's bundle is built (from scratch with a built-in template, or from your own Wrapp bundle with all its scripts and files).
+Fields marked **Not available yet** (ConfigMgr, assignment intent) are saved in the file but not used yet; you can fill them in ahead of time.
+
+## Evaluating a version
+
+When a version is published, the **New version** mail goes to the app's evaluators (with the app's evaluation steps as a checklist) - as long as a mail server is set up in `alwaysblue.json` and the event is in the app's **Notify on** list. A technician takes it with [btn:Evaluation] here or `AlwaysBlueService evaluate` on the command line, which moves it to **In progress**, and later sets it to **Approved** or **Rejected** with notes. Until then it shows on **Home** under **Awaiting evaluation**, and a reminder mail goes out after the app's reminder days. A version published by mistake is taken back with `AlwaysBlueService undo-publish --name App`.</sys:String>
+    <sys:String x:Key="Help.Apps.Search">Filter the rows as you type: every word must appear in some column (name, source, version, status, last error...). Case does not matter. Typing in the list comes here too.</sys:String>
+    <sys:String x:Key="Help.Apps.Refresh">Read the app policies and their history again (after editing a file outside AlwaysBlue).</sys:String>
+    <sys:String x:Key="Help.Apps.Folder">Open the policies folder (where the catalog\&lt;Name&gt;.json files are) in Explorer.</sys:String>
+    <sys:String x:Key="Help.Apps.Add">Go to the Catalog to add another app.</sys:String>
+    <sys:String x:Key="Help.Apps.Selection">Several apps are selected (hold Ctrl to add one, Shift for a range, Ctrl+A for all). The editor shows the first; Run selected runs them all.</sys:String>
+    <sys:String x:Key="Help.Apps.RunSelected">Run every selected app now as one run, whether or not it is enabled and whatever its schedule says. A run that would publish, or that includes disabled apps, asks first. If a run is going, this one waits its turn.</sys:String>
+    <sys:String x:Key="Help.Apps.ClearSelection">Select nothing.</sys:String>
+
+    <!-- ===================== App policy editor ===================== -->
+    <sys:String x:Key="Help.Policy.Save">Check the settings and write catalog\&lt;Name&gt;.json. Problems are listed above the form and nothing is written until they are fixed.</sys:String>
+    <sys:String x:Key="Help.Policy.Revert">Throw away the unsaved changes and show the file as it is on disk.</sys:String>
+    <sys:String x:Key="Help.Policy.RunVariants">Other ways to run this app: build the package without publishing it, or only check which versions the vendor offers.</sys:String>
+    <sys:String x:Key="Help.Policy.More">More for this app: its evaluation, its bundle, its file, and deleting it.</sys:String>
+    <sys:String x:Key="Help.Policy.RunNow">Run this app now, even when disabled, ignoring its schedule: check for a new version, download and verify it, prepare the bundle and build the package. With Publish on, it is also published to Intune (you are asked first). If a run is going, this one waits its turn. Progress shows in Runs.</sys:String>
+    <sys:String x:Key="Help.Policy.RunAcquireOnly">Check for the newest version and download and verify it, then stop: no bundle, no package, nothing published. The Files card shows the download.</sys:String>
+    <sys:String x:Key="Help.Policy.RunFromPrepare">Rebuild the current version's bundle and package from the verified download on disk, after a change to the template or the Prepare steps. Nothing is checked or downloaded, nothing published. Greyed out until a version has been run.</sys:String>
+    <sys:String x:Key="Help.Policy.PublishVersion">Publish the current version to Intune from its bundle on disk, without checking, downloading or packaging again. You are asked first. Greyed out until the version has a bundle and Publish is on for this app and in alwaysblue.json.</sys:String>
+    <sys:String x:Key="Help.Policy.RunToPackage">Download, verify, prepare and package the latest version now, even if that was done before (a verified download is reused), and stop there: nothing is published. The Files card then shows where the download, the bundle and the package are.</sys:String>
+    <sys:String x:Key="Help.Policy.CheckVersions">Ask the vendor what it offers today, with the rows this filter keeps highlighted and the version a run would take. Nothing is downloaded.</sys:String>
+    <sys:String x:Key="Help.Policy.EditDetails">Set this app's publisher, description, homepage and icon yourself (the same as the Catalog's Edit details). A chosen icon goes into the bundle the next time a run builds one, so the Intune app shows it.</sys:String>
+    <sys:String x:Key="Help.Policy.PickFromVersions">Check versions, then press Use on a row to replace this filter with that row's properties.</sys:String>
+    <sys:String x:Key="Help.Policy.AfterDiscover">Your own script, run over what the source returned before the filter: drop a build, fix a version string, add a property to filter on. It gets $Candidates and $AlwaysBlue and returns the downloads to choose from; nothing returned keeps them all. Inline here, or a .ps1 beside the catalog.</sys:String>
+    <sys:String x:Key="Help.Policy.AddFilter">Add a filter line: a property (Architecture, Channel, Type, Version...), how to compare it, and the value.</sys:String>
+    <sys:String x:Key="Help.Policy.InspectBundle">Open this app's template bundle (or its last prepared bundle) in Bundles: placeholders, installer folder, and a preview of the next version.</sys:String>
+    <sys:String x:Key="Help.Policy.OpenFile">Open catalog\&lt;Name&gt;.json in your default JSON editor. Press Refresh afterwards to read your changes back.</sys:String>
+    <sys:String x:Key="Help.Policy.Delete">Delete this app policy. Its history (versions seen, bundles built) stays on disk, so adding the app again under the same name picks up where it left off.</sys:String>
+    <sys:String x:Key="Help.Policy.ForgetVersion">Forget the current version: its state entry, its download, its bundle and its package. The next run takes it again as new. A version published to Intune is refused: use undo-publish first.</sys:String>
+    <sys:String x:Key="Help.Policy.ForgetApp">Forget everything AlwaysBlue remembers about this app: every version, its failures and its downloads, bundles and packages. The app policy stays and the next run starts from nothing. Refused while a version is published to Intune.</sys:String>
+    <sys:String x:Key="Help.Policy.FilesOpen">Show this file or folder in Explorer.</sys:String>
+    <sys:String x:Key="Help.Policy.OpenDownloads">Open this app's downloads folder in Explorer.</sys:String>
+    <sys:String x:Key="Help.Policy.Enabled">Scheduled runs check enabled apps when they are due. A disabled app is kept but never run on a schedule; Run now still works.</sys:String>
+    <sys:String x:Key="Help.Policy.Priority">Order within a run: lower runs first. Default 100.</sys:String>
+    <sys:String x:Key="Help.Policy.Comment">Your notes about this app. AlwaysBlue never uses them.</sys:String>
+    <sys:String x:Key="Help.Policy.StoreApp">A Microsoft Store app is not downloaded or packaged. Publishing adds it to Intune as a Store app (by its product ID, once: an app already there is reused) and assigns it to the evaluation group. Intune installs it from the Store and keeps it up to date. Use a dry run first to check the tenant and the group.</sys:String>
+    <sys:String x:Key="Help.Policy.Source">Who finds the versions. Evergreen and custom apps: their own app function. winget: the public package list on GitHub, with a SHA-256 for every download. Chocolatey: the vendor download each community package names (keep the signature check on). Microsoft Store: added to Intune as a Store app, never downloaded.</sys:String>
+    <sys:String x:Key="Help.Policy.App">What the source calls the app. Evergreen and custom: the App ID, e.g. GoogleChrome. winget: the Package ID, e.g. 7zip.7zip (capitals count). Chocolatey: the Package ID, e.g. 7zip.install (the .install one). Microsoft Store: the product ID at the end of its Store page address, e.g. 9WZDNCRFJ3PZ.</sys:String>
+    <sys:String x:Key="Help.Policy.MinAge">Wait this many days after a version first appears before taking it. 0 takes it at once; 3 or 7 lets the vendor pull a bad release first.</sys:String>
+    <sys:String x:Key="Help.Policy.AllowFragile">A custom app marked Fragile in the Catalog scrapes a web page that breaks without notice, so scheduled runs skip it unless this is on; Run now always checks it. Turn it on when a failed check now and then is acceptable.</sys:String>
+    <sys:String x:Key="Help.Policy.Evaluate">Record where the current version stands with its evaluator: assign it (to yourself or others), set it to Pending, In progress, Approved or Rejected, and leave notes. Written to the run history, not to the app policy; the same record AlwaysBlueService evaluate writes. Greyed out until a version has been run.</sys:String>
+    <sys:String x:Key="Help.Policy.EvaluationStatus">Where the current version stands: Not started (nobody has taken it), Pending, In progress, Approved or Rejected, with who has it and since when. Press Evaluation to change it.</sys:String>
+    <sys:String x:Key="Help.Policy.PublishedOpen">Open this Intune app in the Microsoft Intune admin center, in your browser.</sys:String>
+    <sys:String x:Key="Help.Policy.Every">How often to check for a new version. Pick from the list, or type your own in words: every 2 hours, 3 days, 1 week. The file keeps it as an ISO 8601 code (PT2H, P3D) for the service.</sys:String>
+    <sys:String x:Key="Help.Policy.At">The time of day (24-hour, e.g. 06:30). Every day and On some weekdays run at it (03:00 when empty); Every so often prefers it (empty: any time).</sys:String>
+    <sys:String x:Key="Help.Policy.Frequency">Every so often: a check each interval after the last one. Every day at a time, or On some weekdays at a time: one run at that time, kept even when the service was off for a while (see Late runs allowed for).</sys:String>
+    <sys:String x:Key="Help.Policy.Grace">How late a missed time may still run, for example when the service or the PC was off: 6 hours unless you choose another (type it in words, such as 12 hours or 1 day). Later than that, the app waits for its next time.</sys:String>
+    <sys:String x:Key="Help.Policy.Days">The weekdays the app runs on. None ticked: Mondays.</sys:String>
+    <sys:String x:Key="Help.Policy.Pins">Hold this app's updates back without changing its file: skip one version, ignore every update, or take nothing before a date. Pins are saved at once, for the service too, and show as Pinned in the list.</sys:String>
+    <sys:String x:Key="Help.Policy.SkipVersion">Skip the newest version the source reported. Runs take the next newer one when it comes; nothing older is taken.</sys:String>
+    <sys:String x:Key="Help.Policy.IgnoreUpdates">Scheduled runs leave the app alone until the pin is removed. Run now still runs it.</sys:String>
+    <sys:String x:Key="Help.Policy.PauseUntil">Scheduled runs leave the app alone until the start of the chosen day, then it takes new versions again on its own.</sys:String>
+    <sys:String x:Key="Help.Policy.RemovePins">Remove every pin of this app: it takes new versions again from its next run.</sys:String>
+    <sys:String x:Key="Help.Policy.Jitter">A random delay, up to this long, added to each check so many apps do not contact their vendors at the same moment. Pick one or type it in words: 30 minutes, 2 hours, none. The file keeps it as an ISO 8601 code (PT30M).</sys:String>
+    <sys:String x:Key="Help.Policy.Blackout">Days on which this app is never run: weekday names (Sat, Sun) or dates (2026-12-25), one per line.</sys:String>
+    <sys:String x:Key="Help.Policy.Paused">Only check for new versions and record them; nothing is downloaded, packaged or published. Use it while a version is under review.</sys:String>
+    <sys:String x:Key="Help.Policy.Bundle"># How a bundle is built
+
+For every new version AlwaysBlue builds a complete Wrapp bundle (the folder the Wrapp GUI opens: `Script\Config.json` and the scripts), then makes the package from it. Nothing is referenced from elsewhere: every file the package needs is copied into the new bundle, so it can be opened, checked and packaged on its own.
+
+## Where the first bundle comes from (Start from)
+
+| Start from | What happens |
+|------------|--------------|
+| **Built-in template** | Built from scratch: AlwaysBlue&apos;s template (`appease-msi`, `appease-exe` or `psadt-v4`: Config.json and the install and uninstall scripts) plus the framework scripts of the Wrapp installed on this PC (Appease.ps1 and DetectScript.ps1, or the PSAppDeployToolkit folders for psadt-v4). No Wrapp GUI work needed. |
+| **My Wrapp template** | Your own bundle, made in the Wrapp GUI, with whatever it carries: extra scripts and functions, PSADT extensions, SupportFiles, transforms, your own detection, assignments and requirements. The whole folder is copied, hidden files and its git history included. |
+| **No bundle (download only)** | Nothing is built: the version is only checked and downloaded. Nothing is packaged or published. |
+
+## Each new version starts from (Upgrade from)
+
+- **Last version&apos;s bundle** (the default): the new bundle is a copy of the previous version&apos;s, the way Wrapp&apos;s Upgrade Installer works. Fixes made in that bundle carry forward. Changes to the template after the first version are **not** picked up, and a built-in template&apos;s framework scripts stay those of the first version.
+- **The template**: every version starts again from the template (yours or the built-in one, assembled fresh from the current Wrapp). Use it when you keep improving the template and want each release to use it. AlwaysBlue warns when the template changed since the last release.
+
+## What AlwaysBlue changes in the copy
+
+1. **The installer folder** (`B\` for Appease, `Files\` for PSADT): emptied, then the new download is placed there. Files matching **Keep** (for example `*.mst`) stay. With PSADT, anything else you put in `Files\` must be listed in Keep, or it is removed.
+2. **The Prepare steps** run (unzip, copy, rename, set a Config.json value, replace text, run a script).
+3. **The version**: App.Version and App.DotVersion, the MSI or EXE file name, and the old version number wherever Wrapp writes it: package and assignment names, tags, AppVersion, detection and requirement rules.
+4. **Placeholders** are filled in Config.json, the scripts directly in `Script\` and the root `Invoke-AppDeployToolkit.ps1`. Files in subfolders (`Script\Functions\`, `PSAppDeployToolkit.Extensions\`, `SupportFiles\`) are copied as they are, never filled: keep version numbers out of them, or set them with a Replace text step.
+5. **The environment**: tenants, sites and domains from Settings are added where the bundle has none. Values you set in the bundle win; a secret is never written.
+6. **Detection**: kept as the bundle has it (Keep the template&apos;s), or rewritten from the app policy (MSI product code, file version, installed-programs entry). A built-in MSI template detects each new version by its own product code.
+7. Assignments to an empty or unfilled group are dropped; the scripts are signed when signing is on; the release is committed to the bundle&apos;s git history.
+
+## Placeholders
+
+Write `{{Name}}` in Config.json or a top-level script and it is filled for every release:
+
+| Who fills it | Names |
+|--------------|-------|
+| Wrapp&apos;s own (always, even when empty) | {{Company}} {{Name}} {{Version}} {{DotVersion}} {{Language}} {{EXEFile}} {{MSIFile}} {{GUID}} {{Date}} {{Author}} {{TagFolder}} {{LocalAppFolder}} |
+| AlwaysBlue | {{SetupFile}} {{InstallArgs}} {{UninstallMatch}} {{UninstallArgs}} {{ProductCode}} {{Sha256}} {{EvalGroup}} {{AlwaysBlueId}} and, in Prepare steps, {{Installer}} {{Staging}} {{Bundle}} {{Binaries}} {{Previous}} |
+| Yours | any other name you give a value under the app policy&apos;s placeholders; without a value it stays as written |
+
+Because Wrapp&apos;s names are always replaced, a script that must keep the text `{{Name}}` literally cannot use it.
+
+## Making your own template
+
+Build the app once in the Wrapp GUI, then replace the version with `{{DotVersion}}` / `{{Version}}` and the installer with `{{MSIFile}}` / `{{EXEFile}}` (a finished bundle works too: AlwaysBlue replaces its old version). Point **Template bundle** at the folder, press the arrow beside **Run now**, then **Build package (no publish)**, and open the result in the Wrapp GUI or in **Bundles**. The runbook *Author a template bundle* walks through it.</sys:String>
+    <sys:String x:Key="Help.Policy.Schedule"># Schedule
+
+When AlwaysBlue checks this app for a new version. The service checks every minute which apps are due.
+
+## How often
+
+| Choice | Runs |
+|--------|------|
+| **Every so often** | One check each interval after the last one (**Check every**: every 6 hours, daily, every 2 weeks...). **Time of day**, when set, is where the first check lands. |
+| **Every day at a time** | Once a day at **Time of day** (03:00 when empty). |
+| **On some weekdays at a time** | On the ticked days at **Time of day** (Mondays when none is ticked). |
+
+## Durations in words
+
+Type durations the way you would say them: `30 minutes`, `1 h 30 min`, `2 days`, `1 week`, `none`. The app policy file keeps them as ISO 8601 codes (`PT30M`, `PT1H30M`, `P2D`, `P7D`), which the service and the command line read; a code typed in the box works too. Text that is not a duration is pointed out under the box, and Save refuses it.
+
+- **Random delay** (Every so often): each check waits a random time up to this long, so many apps do not all contact their vendors at the same moment. `30 minutes` means anywhere between 0 and 30 minutes later.
+- **Late runs allowed for** (Every day, weekdays): a time missed because the service or the PC was off still runs if it is no later than this (6 hours by default). Later than that, the app waits for its next time.
+
+## When something goes wrong
+
+A failed run is tried twice more, 15 minutes apart, except when the download failed its checks (hash, signature, version) or the policy or bundle is wrong: a retry would fail the same way, so the app waits for its next check. Saving a new schedule never runs a time that has already passed. **Never run on** lists weekdays or dates to skip; **Paused** keeps checking for versions but downloads, packages and publishes nothing. **Hold updates back** skips one version, every update, or everything until a date, without editing the file.</sys:String>
+    <sys:String x:Key="Help.Policy.PackagingEnabled">For each new version, build a Wrapp bundle and an Intune package (.intunewin). Off: only check and download.</sys:String>
+    <sys:String x:Key="Help.Policy.PackagingSource">Where the first bundle comes from. My Wrapp template: a bundle you made in the Wrapp GUI, copied whole with its scripts and files. Built-in template: built from scratch from AlwaysBlue's template and the installed Wrapp. No bundle: only check and download. The (i) beside Bundle and package says more.</sys:String>
+    <sys:String x:Key="Help.Policy.UpgradeFrom">Last version&apos;s bundle: each new version is a copy of the version before, the way Wrapp&apos;s Upgrade Installer works, so fixes made in it carry forward (later changes to the template are not picked up). The template: every version starts again from the template, so improvements to the template reach every release.</sys:String>
+    <sys:String x:Key="Help.Policy.BuiltInTemplate">appease-msi: installs one MSI silently and detects it by its product code. appease-exe: runs one EXE with the install arguments (its silent switch) and needs File version or Installed-programs entry detection. psadt-v4: a PSADT v4 bundle for an MSI or an EXE; it needs Wrapp's psadt-template folder (Paths.WrappPsadtFrameworkPath in alwaysblue.json; Settings shows it) and, for an EXE, the install arguments and File version or Installed-programs entry detection.</sys:String>
+    <sys:String x:Key="Help.Policy.Detection">How Intune tells the app is installed. Keep the template's: the bundle's own detection, with the version updated each release. MSI product code: the installer's product code. File version: a file's version is at least the new version. Installed-programs entry: the entry in Programs and Features reports at least the new version.</sys:String>
+    <sys:String x:Key="Help.Policy.DetectionPath">The installed file whose version must be at least the new version, e.g. %ProgramFiles%\Notepad++\notepad++.exe.</sys:String>
+    <sys:String x:Key="Help.Policy.DisplayNamePattern">A regular expression for the app's name in Programs and Features, e.g. ^Notepad\+\+. That entry's version must be at least the new version.</sys:String>
+    <sys:String x:Key="Help.Policy.InstallArgs">The installer's silent switch and other arguments, e.g. /S or /quiet /norestart. Used by the built-in EXE template and wherever the bundle says {{InstallArgs}}.</sys:String>
+    <sys:String x:Key="Help.Policy.BundleRoot">Where new bundles are written, as &lt;Company&gt;\&lt;Name&gt;\&lt;Version&gt;. Empty: the data folder's Work\Bundles.</sys:String>
+    <sys:String x:Key="Help.Policy.Prepare"># Prepare
+
+Runs after the download and before packaging, on the new version's bundle.
+
+1. The new bundle is copied from the template or the last version's bundle.
+2. With **Put the download in the installer folder** on, the installer goes into B\ (Appease) or Files\ (PSADT). Files matching **Keep** stay; everything else there is replaced.
+3. The **steps** run in order.
+4. The installer named in **Installer file** becomes the bundle's MSI or EXE file; then the version, the placeholders, the environment and the detection are applied.
+
+## Steps
+
+| Step | Does |
+|------|------|
+| **Expand (unzip)** | Unzip an archive (Source, a zip, cab or 7z) into To. |
+| **Copy** / **Move** | Copy or move Source to To. |
+| **Delete** | Delete Path. |
+| **Rename** | Rename Path to New name. |
+| **Set a Config.json value** | Set one setting (by dotted path) in File (Config.json by default) to Value. |
+| **Replace text** | Find (a regular expression) and Replace in File. |
+| **Run a script** | Run a PowerShell script (inline, or a File). |
+
+A step that matches nothing is skipped, unless **Required** is on: then the app fails at Prepare and nothing is packaged.</sys:String>
+    <sys:String x:Key="Help.Policy.PlaceInstaller">Put the downloaded file into the bundle's installer folder (B\ or Files\) before the steps run. Turn it off when a step places it, for example when you expand an archive instead.</sys:String>
+    <sys:String x:Key="Help.Policy.SetupFile">The installer inside the installer folder, as a file name or with wildcards (*.msi). It becomes the bundle's MSI or EXE file. Empty: the downloaded file's name.</sys:String>
+    <sys:String x:Key="Help.Policy.Keep">Files in the source bundle&apos;s installer folder (the template or the last version&apos;s) to keep, one per line, wildcards allowed: transforms (*.mst), patches, answer files. Everything else there is replaced by the new download.</sys:String>
+    <sys:String x:Key="Help.Policy.StepAdd">Add a step at the end of the list.</sys:String>
+    <sys:String x:Key="Help.Policy.StepRemove">Remove the selected step.</sys:String>
+    <sys:String x:Key="Help.Policy.StepUp">Move the selected step up: steps run from top to bottom.</sys:String>
+    <sys:String x:Key="Help.Policy.StepDown">Move the selected step down: steps run from top to bottom.</sys:String>
+    <sys:String x:Key="Help.Policy.StepVerb">What this step does. The fields below change with it.</sys:String>
+    <sys:String x:Key="Help.Policy.StepRequired">On: when the step finds nothing to work on, the app fails and nothing is packaged. Off: the step is skipped.</sys:String>
+    <sys:String x:Key="Help.Policy.Scheme">How versions are compared. Dotted numbers: 1.2.3.4. Semantic: 1.2.3-beta. My pattern: your regular expression with major, minor, patch and build groups. Date: a date-stamped version.</sys:String>
+    <sys:String x:Key="Help.Policy.VersionPattern">A regular expression with named groups major, minor, patch and build, e.g. (?&lt;major&gt;\d+)\.(?&lt;minor&gt;\d+).</sys:String>
+    <sys:String x:Key="Help.Policy.VersionPolicy">Which new versions to take. Every newer version. Same major version: minor updates and patches only. Patches only: stay on the current major.minor. Never above a maximum: up to the highest version you set.</sys:String>
+    <sys:String x:Key="Help.Policy.Max">The highest version to take, e.g. 2.9.99. Newer versions are seen but not taken.</sys:String>
+    <sys:String x:Key="Help.Policy.Ignore">Versions to skip, one per line, e.g. a release the vendor got wrong.</sys:String>
+    <sys:String x:Key="Help.Policy.Sha256">The download's file hash (SHA256). Check when available: checked when the vendor publishes one. Required: fail when the vendor publishes none. Must match a pinned hash: exactly the hash below. Don't compare: the vendor's hash is not used; the one recorded at the first download still is.</sys:String>
+    <sys:String x:Key="Help.Policy.Checks">Your own checks on the download, run after the built-in ones: the version written inside it (a text file or a file's version, inside an archive if need be), an inner file's hash or signature, or a script. A check that finds a version compares it with the discovered one.</sys:String>
+    <sys:String x:Key="Help.Policy.CheckAdd">Add a check.</sys:String>
+    <sys:String x:Key="Help.Policy.CheckRemove">Remove this check.</sys:String>
+    <sys:String x:Key="Help.Policy.CheckVerb">What the check looks at: a version in a text file, a file's version, a file's hash, a file's signature, or a script of your own.</sys:String>
+    <sys:String x:Key="Help.Policy.CheckOnMismatch">When the version found differs from the discovered one: fail the download (it is quarantined), only warn, or adopt it, so the version found becomes the version of record (for sources that cannot name the version, or name it in another form than the installer).</sys:String>
+    <sys:String x:Key="Help.Policy.InstallerVersion">Whether the version written inside the download (.msi, .exe, .dll, .msix) must match the discovered one. Parts only one side has don't count. When a vendor never keeps it in step (Google Chrome's MSI), choose Warn or Ignore: the discovered version is taken as right.</sys:String>
+    <sys:String x:Key="Help.Policy.KnownSha256">The exact SHA256 hash the download must have (64 hex characters).</sys:String>
+    <sys:String x:Key="Help.Policy.Authenticode">The installer's digital signature. Required: it must be signed by an accepted signer. Check when signed: checked when present. Don't check: for unsigned files such as some archives.</sys:String>
+    <sys:String x:Key="Help.Policy.Signers">Who may sign the installer, one per line, as the certificate's subject, e.g. CN=Google LLC. Prefix with ~ to match part of the name, e.g. ~Google. Empty: any valid signature.</sys:String>
+    <sys:String x:Key="Help.Policy.Thumbprints">Certificate thumbprints that may sign the installer, one per line. Use it to accept one exact certificate.</sys:String>
+    <sys:String x:Key="Help.Policy.Defender">Scan the download with Microsoft Defender before it is used. A detection fails the app.</sys:String>
+    <sys:String x:Key="Help.Policy.Publish">After packaging, publish the new version to Intune, the way the Wrapp GUI does: each package goes to its tenant, signed in with that tenant's settings from alwaysblue.json. Publishing must also be on in alwaysblue.json (Settings shows it). A run that fails or is held at Publish is picked up again at the next scheduled check.</sys:String>
+    <sys:String x:Key="Help.Policy.IntuneMode">New app per version: each version is a new Win32 app; with Supersede, it replaces the app AlwaysBlue published for the previous version. Update the existing app: the previous version's app gets the new content (the first publication creates it). Upload only: uploaded, not assigned.</sys:String>
+    <sys:String x:Key="Help.Policy.Supersede">The new version's app supersedes the one AlwaysBlue published for the previous version, so devices that have the old one are updated.</sys:String>
+    <sys:String x:Key="Help.Policy.Tenants">The Intune tenant ids to publish to, one per line. Empty: every tenant the bundle is routed to.</sys:String>
+    <sys:String x:Key="Help.Policy.EvalGroup">The group that gets the new version first, for evaluation. Required to publish (unless Intune mode is Upload only).</sys:String>
+    <sys:String x:Key="Help.Policy.ConfigMgr">Not available yet: publishing to ConfigMgr comes later. You can fill in the sites now; they are saved but not used.</sys:String>
+    <sys:String x:Key="Help.Policy.Intent">Not available yet: how the app is assigned (available, required...). Saved but not used; the bundle's own assignment applies.</sys:String>
+    <sys:String x:Key="Help.Policy.NotifyOn">Which events send an e-mail to this app's addresses. Mail goes out only when a mail server is set up in alwaysblue.json (Smtp.Host) and Features.Notify is on; Settings shows both. Failures, quarantines and degraded checks also reach the owners in alwaysblue.json whatever is ticked here; the run summary goes to the owners only.</sys:String>
+    <sys:String x:Key="Help.Policy.NotifyOn.NewVersion">A new version was published to the evaluation group. The mail goes to the addresses below and to the evaluators, with the evaluation steps as a checklist and a link to the Intune app.</sys:String>
+    <sys:String x:Key="Help.Policy.NotifyOn.Packaged">A new version was packaged but not published, because Publish is off for this app: the package is waiting on disk.</sys:String>
+    <sys:String x:Key="Help.Policy.NotifyOn.Failure">A stage failed for this app (the owners in alwaysblue.json always hear about it).</sys:String>
+    <sys:String x:Key="Help.Policy.NotifyOn.IntegrityFailure">A download failed its hash or signature check and was quarantined (the security and owner addresses in alwaysblue.json always hear about it).</sys:String>
+    <sys:String x:Key="Help.Policy.NotifyOn.ProviderDegraded">The version check failed three times in a row; the app is still tried each run (the owners always hear about it).</sys:String>
+    <sys:String x:Key="Help.Policy.NotifyOn.Downgrade">The vendor offers a version lower than the one recorded (a rollback). Sent once per reported version.</sys:String>
+    <sys:String x:Key="Help.Policy.NotifyOn.EvaluationReminder">A version is still Pending or In progress after the reminder days. The reminder goes to its evaluators, or to the addresses below when nobody has taken it.</sys:String>
+    <sys:String x:Key="Help.Policy.NotifyTo">E-mail addresses told about this app's events, one per line.</sys:String>
+    <sys:String x:Key="Help.Policy.AssignTo">Technicians (as name@domain) asked to evaluate each new version, one per line. They get the New version mail; once one of them takes the version, reminders go to them only.</sys:String>
+    <sys:String x:Key="Help.Policy.ReminderDays">Days after the New version mail (or the last reminder) before a reminder is sent for a version still Pending or In progress. 0 turns reminders off.</sys:String>
+    <sys:String x:Key="Help.Policy.EvaluationSteps">What the evaluator does with a new version, one step per line, e.g. "Install on a test device", "Open a document". Goes into the New version mail as a checklist.</sys:String>
+    <sys:String x:Key="Help.Policy.RemoveOnReject">When a version is rejected, remove its Intune app. Recorded now, acted on in a later version of AlwaysBlue: today a rejected version stays in Intune until you take it back with AlwaysBlueService undo-publish.</sys:String>
+
+    <!-- ===================== Evaluation dialog ===================== -->
+    <sys:String x:Key="Help.Evaluate.Status">Where the version stands. Pending: nobody has taken it. In progress: being evaluated. Approved or Rejected: the verdict. Assigning a Pending version moves it to In progress unless you choose another status.</sys:String>
+    <sys:String x:Key="Help.Evaluate.AssignTo">Who is evaluating the version, one per line as name@domain (or "me" for yourself). Replaces the current list; leave it as it is to keep them. Reminders go to these people.</sys:String>
+    <sys:String x:Key="Help.Evaluate.AssignMe">Add yourself (the account AlwaysBlue runs under) to the evaluators.</sys:String>
+    <sys:String x:Key="Help.Evaluate.Notes">What you found. Appended to the version's notes with the time and your name; earlier notes stay.</sys:String>
+
+    <!-- ===================== Bundles ===================== -->
+    <sys:String x:Key="Help.Bundles.Overview"># [icon:box24] Bundles
+
+Look inside a Wrapp bundle - a template you made in the Wrapp GUI, or one AlwaysBlue prepared - and preview what the next version would change in it. Nothing here writes to a bundle.
+
+## What it shows
+
+- **What the bundle is**: a template with placeholders, a bundle AlwaysBlue prepared (with the version, installer and hash it recorded), or a finished bundle AlwaysBlue upgrades the way Wrapp's Upgrade Installer does.
+- **Names with an old version**: package or assignment names that still carry an older version number, which a release would not update. Fix them once in the bundle.
+- **Placeholders** still in Config.json and the scripts, and who fills them: Wrapp ({{Version}}, {{MSIFile}}...), AlwaysBlue ({{InstallArgs}}, {{EvalGroup}}...), or a custom one you give a value in the app policy.
+- **The installer folder** (B\ for Appease, Files\ for PSADT).
+
+## How releases are built
+
+A release copies its whole bundle (the template, or the last version's bundle), places the new installer, runs the app policy's Prepare steps, then fills the version and the placeholders in Config.json, the scripts in `Script\` and `Invoke-AppDeployToolkit.ps1`. Files in subfolders are copied unchanged. Apps > the app > **Bundle and package** > [icon:info24] has the full story.
+## Preview the next version
+
+Type a version (and the installer's file name) and press [btn:Preview]. The same changes a release makes are applied to a temporary copy of Config.json and the scripts, and every changed field and line is listed.
+
+The **Known bundles** list holds every template an app policy names and the bundles recent runs prepared.</sys:String>
+    <sys:String x:Key="Help.Bundles.Refresh">List the template bundles your app policies name and the recently prepared bundles again.</sys:String>
+    <sys:String x:Key="Help.Bundles.Known">Every template bundle an app policy names, and the last three bundles prepared for each app.</sys:String>
+    <sys:String x:Key="Help.Bundles.Path">The bundle folder: the one that holds Script\Config.json.</sys:String>
+    <sys:String x:Key="Help.Bundles.Browse">Pick a bundle folder (the one that holds Script\Config.json) and inspect it.</sys:String>
+    <sys:String x:Key="Help.Bundles.Inspect">Read the bundle: framework, placeholders, installer folder, and AlwaysBlue's record when it prepared it.</sys:String>
+    <sys:String x:Key="Help.Bundles.OpenFolder">Open the bundle folder in Explorer.</sys:String>
+    <sys:String x:Key="Help.Bundles.Placeholders">{{Name}} tokens still in Config.json and the scripts. Wrapp's and AlwaysBlue's own are filled every release. A custom one needs a value: in Apps press Open file and add it under Packaging, Placeholders (e.g. "Placeholders": { "Ring": "Pilot" }). Without one it stays as written.</sys:String>
+    <sys:String x:Key="Help.Bundles.Preview">Apply the next version to a temporary copy of the bundle's Config.json and scripts and list what changes. The bundle itself is not touched.</sys:String>
+    <sys:String x:Key="Help.Bundles.PreviewVersion">The version to preview, as the vendor writes it, e.g. 157.0.8103.6.</sys:String>
+    <sys:String x:Key="Help.Bundles.PreviewInstaller">The new installer's file name, as it would land in the installer folder. Filled from the bundle when it names one.</sys:String>
+
+    <!-- ===================== Runs ===================== -->
+    <sys:String x:Key="Help.Runs.Overview"># [icon:playcircle24] Runs
+
+A **run** takes apps through these stages. Each app gets its own card:
+
+| Stage | What happens |
+|-------|--------------|
+| **Discover** | Ask Evergreen (or the custom app) for the latest version, then apply the app's filter and update rules. |
+| **Acquire** | Download the installer and check it: hash, signature and, when asked, a Defender scan. |
+| **Prepare** | Build the new version's Wrapp bundle from the template or the last version's bundle, and run the Prepare steps. |
+| **Package** | Build the Intune package (.intunewin). |
+| **Publish** | Upload to Intune and assign - only for apps with **Publish** on, and only when publishing is on in alwaysblue.json. |
+| **Notify** | Mail the app's evaluators that a version was published (or packaged and waiting), when a mail server is set up in alwaysblue.json. Failures, quarantines, rollbacks, reminders and the run summary are mailed as they happen. |
+
+A paused app only goes through Discover: nothing is downloaded, packaged or published.
+
+## Buttons
+
+- [btn:Run scheduled apps now] runs every enabled app whose next check is due, through every stage.
+- The arrow beside it runs every enabled app, whatever its schedule: **Run every app now** redoes every stage for the current version after asking you to confirm; **Download latest for all apps** stops after the download and its checks, so nothing is packaged or published.
+- [btn:More] holds **Health check**, which checks the configuration, the data folder, the catalog and the modules AlwaysBlue needs (one line per check), and **Demo run (test only)**, a pretend run that shows what a card looks like and changes nothing.
+- [btn:Clear completed] removes finished cards; running ones stay.
+
+When the window is narrow, the buttons show only their icons; point at one to see what it does.
+
+To run one app, open it in **Apps** and press [btn:Run now] or [btn:Build package (no publish)].
+
+Only one run at a time: while a run is going, the run buttons here and in Apps are greyed out.
+
+## Reading a card
+
+A card shows its status - [badge:Running:blue] [badge:Succeeded:green] [badge:Failed:red] [badge:Stopped:gray] - how long it took and, for an app, a **Details** list with one line per stage. **Stop** stops that job.
+
+The list also holds this session's other background jobs: catalog loads, apps added, health checks.
+
+## When something goes wrong
+
+- A version whose Prepare, Package or Publish failed or was held back is picked up again at the next scheduled check.
+- Network errors while checking or downloading are retried twice before the app fails.
+- A download that fails its hash or signature check is set aside (quarantined) and not retried by the schedule. Fix the cause, then press [btn:Run now] in Apps to try again.
+- The error code on a failed card (for example AB2003) identifies the problem; **Logs** has the full details.</sys:String>
+    <sys:String x:Key="Help.Activity.Overview"># [icon:datahistogram24] Activity
+
+What the runs did, in one place. Every run, scheduled or started by hand, on this PC or by the service, shows here once it ends.
+
+## The numbers
+
+The tiles at the top count the period chosen at the right (24 hours to all the history kept):
+
+| Tile | Counts |
+|------|--------|
+| **Runs**, **App checks** | Runs, and how many times an app was checked (an app in three runs counts three). |
+| **Versions found** | Versions the sources reported for the first time. |
+| **Downloaded** | Versions downloaded and verified: an app was updated. |
+| **Bundled**, **Packaged** | Versions whose Wrapp bundle, then .intunewin, was built. |
+| **Published** | Versions published to Intune. |
+| **Failures** | Steps that failed, and runs that could not start. |
+
+Press a tile to see what it counts.
+
+## Apps
+
+One row per app policy: its status, the version it is on, when that version was downloaded (**Updated**), and a newer version found but not taken yet. Select a row for the rest: when the app was last checked, its last failure, its pins, and every version it found.
+
+The **Steps** squares are the current version's five steps - found, downloaded, bundled, packaged, published:
+
+- green: done
+- red: failed
+- outlined: not set up for this app (no packaging, no publishing) or skipped
+- grey: not reached yet
+
+Point at a square for its date. The side pane lists every version the selected app found, newest first, with the same steps written out.
+
+A version marked [badge:Passed over:amber] was found, never downloaded, and a newer version was taken after it, usually because two releases came out between checks or the earlier one failed. [badge:Pinned:amber] means a pin holds it back.
+
+## Timeline and Runs
+
+**Timeline** lists every step of every version in the period, newest first. **Runs** lists every run with how many apps it checked, how many new versions it took, which failed and how long it took.
+
+The search box matches every word against every column of the list shown.</sys:String>
+    <sys:String x:Key="Help.Activity.AppsTab">Every app: its version, when it was updated, the newest version found, and how far each version went.</sys:String>
+    <sys:String x:Key="Help.Activity.TimelineTab">Every step of every version in the period - found, downloaded, bundled, packaged, published, failed - newest first.</sys:String>
+    <sys:String x:Key="Help.Activity.RunsTab">Every run in the period: when, how many apps it checked, what it took, what failed, how long it took.</sys:String>
+    <sys:String x:Key="Help.Activity.Period">The period the tiles, the timeline and the runs cover. AlwaysBlue remembers the choice. Run records are kept as long as the logs (Logging.RetentionDays).</sys:String>
+    <sys:String x:Key="Help.Activity.Search">Type to narrow the list shown: every word must appear in some column.</sys:String>
+    <sys:String x:Key="Help.Activity.Refresh">Read the run state again now. It is read again after every run and each time you open Activity.</sys:String>
+    <sys:String x:Key="Help.Activity.Status">Up to date, New version (a newer version was found and not taken yet), Pinned, Failed (the last run of this app failed), Never run, or Disabled.</sys:String>
+    <sys:String x:Key="Help.Activity.Track">The current version's steps: found, downloaded, bundled, packaged, published. Green is done, red failed, outlined not set up for this app, grey not reached. Point at a square for its date.</sys:String>
+    <sys:String x:Key="Help.Activity.Skipped">Versions found but never downloaded while a newer one was taken: two releases came out between checks, or the earlier one failed and the next check found a newer one.</sys:String>
+    <sys:String x:Key="Help.Activity.Versions">Every version this app found, newest first, with the date of each step. Current is the version the app is on.</sys:String>
+    <sys:String x:Key="Help.Activity.OpenInApps">Open this app in Apps: its settings, its files and the ways to run it again.</sys:String>
+    <sys:String x:Key="Help.Activity.ClearStep">Show every step again, not only the one the tile you pressed counts.</sys:String>
+    <sys:String x:Key="Help.Runs.RunVariants">Other ways to run every enabled app, whatever its schedule: through every stage again, or only up to the download.</sys:String>
+    <sys:String x:Key="Help.Runs.More">More for runs: the health check, and a demo run that shows what a card looks like.</sys:String>
+    <sys:String x:Key="Help.Runs.Demo">Play a pretend run through Discover, Acquire, Prepare, Package, Publish and Notify, so you can see what a card looks like. It downloads, builds and publishes nothing; Stop on its card stops it.</sys:String>
+    <sys:String x:Key="Help.Runs.ClearCompleted">Remove finished jobs from the list. Running jobs stay.</sys:String>
+    <sys:String x:Key="Help.Runs.ClearHistory">Remove every line of the run history. The apps' versions, downloads and bundles stay; Forget in an app's More menu removes those.</sys:String>
+    <sys:String x:Key="Help.Runs.RunNow">Run every enabled app whose next check is due, through every stage: check, download and verify, prepare, package, and publish for apps with Publish on. One card per app; Stop on a card stops that app. If a run is going, this one waits its turn.</sys:String>
+    <sys:String x:Key="Help.Runs.Acquire">Run every enabled app now, ignoring schedules, and stop after the download: the version is checked, the installer downloaded and its hash and signature verified. Nothing is packaged or published.</sys:String>
+    <sys:String x:Key="Help.Runs.RunAll">Run every enabled app now, ignoring schedules and redoing every stage for the current version (the same as AlwaysBlueService run --force): check, download and verify, prepare, package, and publish for apps with Publish on. You are told how many apps will run and asked to confirm; a run that publishes asks you to sign in first.</sys:String>
+    <sys:String x:Key="Help.Runs.Session">This session's background jobs, one card each.</sys:String>
+    <sys:String x:Key="Help.Runs.History">Every app run that took a new version, failed or was stopped, from this PC and the service, newest first. Runs with nothing new are not listed.</sys:String>
+    <sys:String x:Key="Help.Runs.Health">Check the configuration, the data folder, the catalog, Evergreen's cache, the AlwaysBlue and Wrapp modules and PowerShell. One line per check on the card.</sys:String>
+
+    <!-- ===================== Logs ===================== -->
+    <sys:String x:Key="Help.Logs.Overview"># [icon:documentbulletlist24] Logs
+
+Everything AlwaysBlue writes to its log, in this session and earlier ones: startup, catalog loads, runs, warnings and errors.
+
+## Reading it
+
+| Colour | Level |
+|--------|-------|
+| Grey | `INFO` - normal operation. |
+| Amber | `WARN` - something to know about; AlwaysBlue carried on (a manifest that could not be read, a missing folder). |
+| Red | `ERROR` - something failed; the message says what, and technical details usually follow. |
+
+Each line starts with the time it was written.
+
+## Toolbar
+
+- **Search logs** shows only the lines that contain what you type; the ✕ clears it.
+- [btn:Clear] empties the view; the file on disk keeps everything.
+- The **folder** button opens the log folder in Explorer; the path beside it is the current log file.
+
+## Privacy
+
+Passwords, tokens and client secrets are masked **before** a line reaches the file or this view.
+
+## Files
+
+The log lives in your app data folder:
+
+    %LOCALAPPDATA%\AlwaysBlue\logs\app.log
+
+When it passes 1 MB it is renamed `app.1.log` and a new one starts; up to five old files are kept. A second AlwaysBlue window writes to its own `app.pid&lt;N&gt;.log`; those are cleaned up after a week.
+
+## When something fails
+
+Start with the job's card in **Runs** (or the background jobs button in the status bar): a failed card carries the error. The log has the same, with the technical details around it.</sys:String>
+    <sys:String x:Key="Help.Logs.Search">Show only the lines that contain this text (message or level). Case does not matter.</sys:String>
+    <sys:String x:Key="Help.Logs.Clear">Clear the visible log list. The file on disk keeps everything.</sys:String>
+
+    <!-- ===================== Settings ===================== -->
+    <sys:String x:Key="Help.Settings.Overview"># [icon:settings24] Settings
+
+| Card | What lives there |
+|------|------------------|
+| **Appearance** | The theme: Dark, Light, or a custom theme dropped into the Themes folder. AlwaysBlue reads the same `.wrapptheme.json` files as Wrapp and Unwrapped. |
+| **Pipeline configuration** | Read-only: the configuration file in use, the data folder (downloads, bundles, packages and run history), the policies folder, whether publishing, dry run and notifications are on, the mail server, where secrets come from, the proxy, script signing, what is kept, and Wrapp's PSADT template folder. |
+| **Tenants** | The Intune tenants: id, name, how each signs in (your account, a device code, or app-only), its sign-in status, Wrapp's per-tenant defaults. Add, Remove, Test connection, Sign out, and **Add a tenant by signing in**. |
+| **ConfigMgr sites** | The Configuration Manager sites: site code, SMS provider, application folder, distribution point groups, evaluation collections. |
+| **Domains** | The domains bundles resolve paths through: FQDN, distribution share, application and tag folders. |
+| **Logging** | How much the log records (read-only here), and whether clicks and navigation are traced. |
+
+## Where tenants come from
+
+The same three places Wrapp uses, seen as one list:
+
+- **alwaysblue.json** (`Tenants`, `Sites`, `Domains`): the saved list. Editable here; the CLI (`AlwaysBlueService run`, `check`, `publish`) and the Windows service read the same file, so a tenant added here is there for them too. When there is no file yet, [btn:Save tenants, sites and domains] creates one (next to the solution in development, else under `%ProgramData%\AlwaysBlue`) and says where.
+- **Each app's bundle** (`Script\Config.json`: `IntuneTenant.&lt;id&gt;`, `SCCMSite.&lt;code&gt;`, `Domain.&lt;fqdn&gt;`): what Wrapp wrote into the template or the last prepared bundle. Listed here marked *from bundle of &lt;App&gt;*, read-only until [btn:Add to settings] copies it into alwaysblue.json (Wrapp's "sync add"). A run of that app signs in to those tenants whether or not alwaysblue.json has them.
+- **A sign-in**: [btn:Add a tenant by signing in] (here and in the account button's flyout) signs in with any account, no tenant fixed, and adds the tenant that account belongs to, named after its organisation, set to sign in with your account. When the account button finds you signed in to a tenant the settings lack, it offers *Add this tenant to settings*.
+
+App-only tenants (a secret reference, a certificate, or a managed identity) need nothing from you: they sign in on their own during a run. A secret is only ever a `secret:&lt;name&gt;` reference here, resolved through `Secrets.Provider` when the run starts.
+
+## Saving
+
+Theme and **Verbose UI trace** are kept when you click [btn:Save Settings]; unsaved tenants, sites and domains go to alwaysblue.json with the same click, or with [btn:Save tenants, sites and domains] on their own card. Save checks the entries first (a tenant needs an id; an app-only tenant its client id and secret reference or certificate thumbprint) and says what to fix. The theme changes at once as a preview.
+
+## Changing the pipeline configuration
+
+The pipeline reads **alwaysblue.json** (the path is on the card). Edit it in a text editor and restart AlwaysBlue:
+
+| Setting in alwaysblue.json | What it changes |
+|----------------------------|-----------------|
+| `Paths.DataRoot` | The data folder. Point this window and the Windows service at the same folder so they share apps and run history. |
+| `Paths.CatalogPath` | The policies folder (catalog\&lt;Name&gt;.json). |
+| `Features.Publish` | Publishing on or off for every app, whatever the app policy says. |
+| `Features.DryRun` | Dry run: publishing signs in and checks everything but uploads nothing. |
+| `Features.Notify` | E-mail on or off for every app. |
+| `Smtp.Host`, `Smtp.Port`, `Smtp.From`, `Smtp.Credential` | The mail server. Without `Smtp.Host`, no mail is sent. `AlwaysBlueService notify-test --to you@domain` sends a test mail. |
+| `Notifications.Owners`, `Notifications.Security`, `Notifications.RunSummary` | Who always hears about failures and quarantines, and whether runs mail a summary. |
+| `Secrets.Provider`, `Secrets.Vault` | Where `secret:&lt;name&gt;` references are resolved (SecretManagement, Dpapi, CredMan or Environment). |
+| `Proxy.Url`, `Proxy.Bypass` | The proxy for downloads and vendor APIs; empty uses the system proxy. |
+| `Features.SignScripts`, `Signing.CertThumbprint` | Sign the scripts AlwaysBlue generates with this certificate. |
+| `Retention.KeepVersions`, `Retention.QuarantineDays` | How many versions' files to keep per app, and how long quarantined downloads stay. |
+| `Paths.WrappPsadtFrameworkPath` | Wrapp's psadt-template folder, which the psadt-v4 built-in template needs. |
+
+## Files
+
+Your settings are kept in:
+
+    %LOCALAPPDATA%\AlwaysBlue\settings.json
+
+The log lives beside it, under `logs`.</sys:String>
+    <sys:String x:Key="Help.Settings.Updates">The version of AlwaysBlue running here, and newer releases from its GitHub page (badhostname/AlwaysBlue). AlwaysBlue checks once when you open Settings and never updates without you.</sys:String>
+    <sys:String x:Key="Help.Settings.CheckUpdates">Look for a newer release now.</sys:String>
+    <sys:String x:Key="Help.Settings.ApplyUpdate">Stop the AlwaysBlue service, download and install the new version, restart AlwaysBlue on it and start the service again. A run in progress is stopped; it is picked up again at the next check.</sys:String>
+    <sys:String x:Key="Help.Settings.Theme">Colour theme: Dark, Light, or a custom theme from a .wrapptheme.json file in the Themes folder. Changes at once as a preview; kept when you Save.</sys:String>
+    <sys:String x:Key="Help.Settings.ConfigFile">The alwaysblue.json this window reads. None found: built-in defaults are in use. Edit the file and restart AlwaysBlue to change anything on this card.</sys:String>
+    <sys:String x:Key="Help.Settings.DataRoot">Where the pipeline keeps downloads, bundles, packages and run history. Set by Paths.DataRoot in alwaysblue.json. The Windows service and this window share apps and history only when both use the same folder.</sys:String>
+    <sys:String x:Key="Help.Settings.CatalogFolder">Where the app policies (catalog\&lt;Name&gt;.json) are. Set by Paths.CatalogPath in alwaysblue.json.</sys:String>
+    <sys:String x:Key="Help.Settings.Publish">Publishing switch for every app (Features.Publish in alwaysblue.json). Off: no app is published, whatever its app policy says. On: apps with Publish on are published.</sys:String>
+    <sys:String x:Key="Help.Settings.DryRun">Dry run (Features.DryRun in alwaysblue.json). On: publishing signs in and checks everything but uploads nothing.</sys:String>
+    <sys:String x:Key="Help.Settings.Notifications">E-mail switch for every app (Features.Notify in alwaysblue.json). Off: no app sends mail, whatever its app policy says. On: each app mails the events in its Notify on list, once a mail server is set up.</sys:String>
+    <sys:String x:Key="Help.Settings.Smtp">The mail server (Smtp in alwaysblue.json): host, port, STARTTLS, the From address and the sign-in reference, plus the owner addresses (Notifications.Owners) and whether runs mail a summary. Not configured: nothing is sent. Test it with AlwaysBlueService notify-test --to you@domain.</sys:String>
+    <sys:String x:Key="Help.Settings.Secrets">Where secret:&lt;name&gt; references in alwaysblue.json (client secrets, the mail sign-in) are resolved: SecretManagement (with its vault), Dpapi, CredMan or Environment. Set by Secrets.Provider and Secrets.Vault.</sys:String>
+    <sys:String x:Key="Help.Settings.Proxy">The proxy for downloads and vendor APIs (Proxy.Url and Proxy.Bypass in alwaysblue.json). Empty: the system proxy.</sys:String>
+    <sys:String x:Key="Help.Settings.Signing">Whether the scripts AlwaysBlue generates are signed (Features.SignScripts), and with which certificate (Signing.CertThumbprint, Signing.TimestampServer).</sys:String>
+    <sys:String x:Key="Help.Settings.Retention">What the work folders keep (Retention in alwaysblue.json): how many versions' downloads, bundles and packages per app (the current version always counts), and how many days a quarantined download stays for inspection.</sys:String>
+    <sys:String x:Key="Help.Settings.PsadtFramework">Wrapp's PSADT v4 scaffold folder (psadt-template), which the psadt-v4 built-in template copies its framework from. Found beside Wrapp's appease-template, or set by Paths.WrappPsadtFrameworkPath in alwaysblue.json.</sys:String>
+    <sys:String x:Key="Help.Settings.OpenConfig">Show the configuration file in Explorer.</sys:String>
+    <sys:String x:Key="Help.Settings.OpenDataRoot">Open the data folder in Explorer.</sys:String>
+    <sys:String x:Key="Help.Settings.Toasts">Show a notification on this PC when a run ends with a new version or a failure, the service's runs included. Clicking it opens the app in Apps.</sys:String>
+    <sys:String x:Key="Help.Settings.ToastSources">Notify about apps from these sources; untick one to mute it.</sys:String>
+    <sys:String x:Key="Help.Settings.LogLevel">How much app.log records: Debug everything, Error only failures. Set by LogLevel in appsettings.json next to AlwaysBlue.exe (or the ALWAYSBLUE_LOG_LEVEL environment variable, which wins). Takes effect at the next start.</sys:String>
+    <sys:String x:Key="Help.Settings.VerboseUiTrace">Write every navigation, click and dialog to the log as [TRACE] lines. Off by default; turn it on to help track down a freeze.</sys:String>
+    <sys:String x:Key="Help.Settings.MsalCache">Where your sign-ins are kept: a file protected with Windows data protection, readable by this Windows account on this computer only. It never holds a password. Delete it to forget every account. Set ALWAYSBLUE_MSAL_CACHE_PATH, or MsalCachePath in appsettings.json, to move it.</sys:String>
+    <sys:String x:Key="Help.Settings.SaveSettings">Keep the theme and the trace setting in settings.json. Unsaved tenants, sites and domains are written to alwaysblue.json with the same click.</sys:String>
+
+    <!-- Tenants, ConfigMgr sites and domains (alwaysblue.json, plus what the bundles carry) -->
+    <sys:String x:Key="Help.Settings.Tenants">The Intune tenants AlwaysBlue publishes to. The ones in alwaysblue.json (Tenants) are editable here; a tenant that only an app's Wrapp bundle names (its Script\Config.json, IntuneTenant section) is listed too, marked "from bundle of &lt;App&gt;", read-only until you add it. Apps publish to the tenants their app policy lists, else to every tenant their bundle names, else to every tenant here. The CLI and the Windows service read the same alwaysblue.json.</sys:String>
+    <sys:String x:Key="Help.Settings.Tenants.List">Every known tenant: alwaysblue.json's first, then the ones found only in bundles. Pick one to see and edit it.</sys:String>
+    <sys:String x:Key="Help.Settings.Tenants.Add">Add a tenant by hand: fill in the tenant id (Key), a name and how it signs in. Save writes it to alwaysblue.json.</sys:String>
+    <sys:String x:Key="Help.Settings.Tenants.AddFromSignIn">Add a tenant the way Wrapp does: sign in with any account (no tenant fixed), and the tenant that account belongs to is added with its organisation name, set to sign in with your account, and saved. If the tenant is already here, you are just signed in to it.</sys:String>
+    <sys:String x:Key="Help.Settings.Tenants.AddToSettings">Copy this bundle's tenant into alwaysblue.json (Wrapp's "sync add"), so it can be edited here, signed in to from the account button, and published to by every app. Save writes it.</sys:String>
+    <sys:String x:Key="Help.Settings.Tenants.Remove">Remove this tenant from alwaysblue.json (asks first). Apps that publish to it cannot until it is back. A tenant a bundle also names stays listed as the bundle's own. Save writes the change.</sys:String>
+    <sys:String x:Key="Help.Settings.Tenants.TestConnection">Sign in to this tenant now, fixed to this tenant id, to prove the account can reach it: silently when a cached account allows it, else with the Windows account dialog, the browser, or a device code. The status line shows who you are signed in as and until when.</sys:String>
+    <sys:String x:Key="Help.Settings.Tenants.SignOut">Drop this tenant's sign-in. The account stays cached for a quick re-sign-in; the account button's list can forget it entirely.</sys:String>
+    <sys:String x:Key="Help.Settings.Tenants.Status">Where this tenant's sign-in stands: signed in as whom and for how long, not signed in, run out (sign in again), or app-only (no sign-in needed). It also says when the tenant has not granted a permission publishing needs. A run that publishes to a tenant you are not signed in to asks you first.</sys:String>
+    <sys:String x:Key="Help.Settings.Tenants.Source">Where this tenant was found: alwaysblue.json, a bundle, or both. A bundle-only tenant is read-only here; its values come from that bundle's Script\Config.json.</sys:String>
+    <sys:String x:Key="Help.Settings.Tenants.Key">The tenant id (a GUID), the same key Wrapp uses for the IntuneTenant section. Required.</sys:String>
+    <sys:String x:Key="Help.Settings.Tenants.Name">A name for lists and the account button, like Dev or Contoso. Filled with the organisation's name when the tenant is added by signing in.</sys:String>
+    <sys:String x:Key="Help.Settings.Tenants.AuthFlow">How this tenant signs in (AuthFlow in alwaysblue.json). Sign in with your account (Interactive) and Sign in with a device code (DeviceCode) use your sign-in from this window. The app-only flows sign in on their own during a run and need nothing from you: a secret reference (ClientSecret), a certificate (ClientCert), or the machine's managed identity (ManagedIdentity).</sys:String>
+    <sys:String x:Key="Help.Settings.Tenants.ClientId">The app registration's application (client) id. Required for the app-only flows; leave empty to sign in with Wrapp's well-known public client.</sys:String>
+    <sys:String x:Key="Help.Settings.Tenants.ClientSecret">A reference to the client secret, secret:&lt;name&gt;, resolved through Secrets.Provider when a run starts. Never the secret itself: alwaysblue.json holds no secret values.</sys:String>
+    <sys:String x:Key="Help.Settings.Tenants.CertThumbprint">The 40-character thumbprint of the app registration's certificate, in the CurrentUser\My or LocalMachine\My store of the account that runs AlwaysBlue.</sys:String>
+    <sys:String x:Key="Help.Settings.Tenants.Domain">The domain this tenant's bundles resolve paths through (a key of the Domains card), as in Wrapp's tenant entry. Optional.</sys:String>
+    <sys:String x:Key="Help.Settings.Tenants.Architecture">Wrapp's default architecture for new apps in this tenant: x64, x86, arm64 or x64_x86. Empty keeps Wrapp's default.</sys:String>
+    <sys:String x:Key="Help.Settings.Tenants.MinWindows">Wrapp's minimum supported Windows release for new apps in this tenant, like W10_21H2. Empty keeps Wrapp's default.</sys:String>
+    <sys:String x:Key="Help.Settings.Tenants.IntuneWinPath">The folder Wrapp writes this tenant's .intunewin files under when a bundle names no output folder (Company\Name\Version inside it). AlwaysBlue's own packages go to the data folder's Work\Output, and bundles AlwaysBlue prepares name that folder, so this matters only for bundles packaged outside AlwaysBlue. Optional.</sys:String>
+    <sys:String x:Key="Help.Settings.Tenants.ScopeTags">Intune scope tags given to every app published to this tenant, one per line. Optional.</sys:String>
+    <sys:String x:Key="Help.Settings.Sites">The Configuration Manager sites (Sites in alwaysblue.json, Wrapp's SCCMSite section). Sites a bundle carries are listed too, read-only until added. Only needed when apps are deployed through ConfigMgr.</sys:String>
+    <sys:String x:Key="Help.Settings.Sites.List">Every known site: alwaysblue.json's first, then the ones found only in bundles. Pick one to see and edit it.</sys:String>
+    <sys:String x:Key="Help.Settings.Sites.Add">Add a site by hand: site code, SMS provider, application folder, distribution point groups. Save writes it to alwaysblue.json.</sys:String>
+    <sys:String x:Key="Help.Settings.Sites.AddToSettings">Copy this bundle's site into alwaysblue.json so it can be edited here. Save writes it.</sys:String>
+    <sys:String x:Key="Help.Settings.Sites.Remove">Remove this site from alwaysblue.json (asks first). Save writes the change.</sys:String>
+    <sys:String x:Key="Help.Settings.Sites.Key">The three-letter site code, the same key Wrapp uses for the SCCMSite section. Required.</sys:String>
+    <sys:String x:Key="Help.Settings.Sites.SmsProvider">The SMS provider (the site server) the ConfigMgr cmdlets connect to. Optional when the console's connection is used.</sys:String>
+    <sys:String x:Key="Help.Settings.Sites.AppFolder">The console folder new applications are created in, like Applications\AlwaysBlue.</sys:String>
+    <sys:String x:Key="Help.Settings.Sites.DeploymentGroups">The distribution point groups the content goes to, one per line. Wrapp needs at least one.</sys:String>
+    <sys:String x:Key="Help.Settings.Sites.EvaluationCollections">The collections a new version is deployed to for evaluation, one per line. Optional.</sys:String>
+    <sys:String x:Key="Help.Settings.Domains">The domains bundles resolve paths through (Domains in alwaysblue.json, Wrapp's Domain section): the distribution share and the application and tag folders Wrapp's placeholders fill in. Domains a bundle carries are listed too, read-only until added.</sys:String>
+    <sys:String x:Key="Help.Settings.Domains.List">Every known domain: alwaysblue.json's first, then the ones found only in bundles. Pick one to see and edit it.</sys:String>
+    <sys:String x:Key="Help.Settings.Domains.Add">Add a domain by hand: its FQDN, the distribution share, the application and tag folders. Save writes it to alwaysblue.json.</sys:String>
+    <sys:String x:Key="Help.Settings.Domains.AddToSettings">Copy this bundle's domain into alwaysblue.json so it can be edited here. Save writes it.</sys:String>
+    <sys:String x:Key="Help.Settings.Domains.Remove">Remove this domain from alwaysblue.json (asks first). Save writes the change.</sys:String>
+    <sys:String x:Key="Help.Settings.Domains.Key">The domain's FQDN, like corp.contoso.com, the same key Wrapp uses for the Domain section. Required.</sys:String>
+    <sys:String x:Key="Help.Settings.Domains.IsDistPath">The distribution share for this domain (Wrapp's IsDistPath), a UNC path.</sys:String>
+    <sys:String x:Key="Help.Settings.Domains.AppFolder">The application folder on that share (Wrapp's AppFolder).</sys:String>
+    <sys:String x:Key="Help.Settings.Domains.TagFolder">The tag folder on that share (Wrapp's TagFolder).</sys:String>
+    <sys:String x:Key="Help.Settings.Environment.File">The alwaysblue.json the tenants, sites and domains are written to: the one in use, or, when there is none yet, a new one next to the solution (in development) or under %ProgramData%\AlwaysBlue. The CLI (AlwaysBlueService run, check, publish) and the Windows service read the same file.</sys:String>
+    <sys:String x:Key="Help.Settings.Environment.Save">Check the entries (a tenant needs an id; an app-only tenant its client id and secret reference or certificate thumbprint) and write them to alwaysblue.json. A running pipeline sees the new lists at once.</sys:String>
+    <sys:String x:Key="Help.Settings.Environment.Discard">Throw away the unsaved changes to tenants, sites and domains and list them again as they are in alwaysblue.json and the bundles.</sys:String>
+
+    <!-- ===================== About ===================== -->
+    <sys:String x:Key="Help.About.Overview">**AlwaysBlue** keeps your applications up to date: it finds new versions, downloads and verifies them, packages them with Wrapp, publishes them to Intune and, with a mail server set up, mails the technicians who evaluate them. Publishing to ConfigMgr comes later.
+
+It is the sister application to **Wrapp** (the packaging tool) and **Unwrapped** (the Intune and Entra explorer) and shares their look, theming and logging.</sys:String>
+
+</ResourceDictionary>

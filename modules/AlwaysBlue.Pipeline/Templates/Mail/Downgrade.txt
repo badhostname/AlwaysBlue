@@ -1,0 +1,20 @@
+{{DisplayName}}: the vendor now reports {{ReportedVersion}}, lower than the recorded {{CurrentVersion}}.
+
+Nothing was taken and nothing changed in Intune. Vendors pull a release when it has a problem; if
+{{CurrentVersion}} is the pulled one, it may be in your evaluation ring right now.
+
+{{Reason}}
+
+App               {{DisplayName}} ({{App}}), {{Company}}
+Recorded version  {{CurrentVersion}}
+Vendor reports    {{ReportedVersion}}
+Provider          {{Provider}} {{SourceApp}}
+
+What to do
+  - Check the vendor's release notes for {{CurrentVersion}}.
+  - If it was pulled, reject it:
+      AlwaysBlueService evaluate --name {{App}} --version {{CurrentVersion}} --status Rejected --notes "pulled by vendor"
+  - A mistaken filter (a lower channel or architecture matching first) shows the same way:
+    check Source.Select in catalog\{{App}}.json.
+
+Run {{RunId}} on {{Host}}, {{Now}}. Sent by AlwaysBlue.

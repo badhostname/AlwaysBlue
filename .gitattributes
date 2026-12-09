@@ -1,0 +1,10 @@
+# Line endings: git stores LF; the working tree is LF too (see .editorconfig).
+# Shell hooks must stay LF or sh cannot run them.
+* text=auto eol=lf
+.githooks/* text eol=lf
+*.sh text eol=lf
+
+# Binary assets
+*.png binary
+*.ico binary
+*.intunewin binary

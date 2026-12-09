@@ -1,0 +1,1 @@
+[AlwaysBlue] Reminder: {{DisplayName}} {{Version}} has waited {{DaysPending}} days for evaluation ({{EvaluationStatus}})

@@ -1,0 +1,106 @@
+{
+  "$schema": "../schemas/catalog-entry.schema.json",
+  "Name": "AdobeAcrobat",
+  "DisplayName": "Adobe Acrobat updates",
+  "Company": "",
+  "AlwaysBlueId": "4a4b021d-fdc1-4914-b58f-6179b2fd6da6",
+  "Enabled": true,
+  "Priority": 100,
+  "Source": {
+    "Provider": "Evergreen",
+    "App": "AdobeAcrobat",
+    "Select": {
+      "Architecture": "x86",
+      "Language": "Neutral",
+      "Track": "DC",
+      "Product": "Acrobat"
+    },
+    "AllowFragile": false,
+    "AppParams": {},
+    "MinReleaseAgeDays": 0
+  },
+  "Version": {
+    "Scheme": "SystemVersion",
+    "Pattern": null,
+    "Policy": "Any",
+    "Max": null,
+    "Ignore": []
+  },
+  "Integrity": {
+    "Sha256": "IfProvided",
+    "KnownSha256": null,
+    "Authenticode": "Required",
+    "SignerSubjects": [],
+    "SignerThumbprints": [],
+    "ScanWithDefender": false,
+    "InstallerVersion": "Default",
+    "Checks": []
+  },
+  "Schedule": {
+    "Frequency": "Interval",
+    "Every": "P1D",
+    "At": "02:00",
+    "Days": [],
+    "Grace": null,
+    "ConfiguredAt": "2026-11-02T17:25:00+00:00",
+    "Jitter": "PT30M",
+    "Blackout": [],
+    "MaintenanceWindow": null,
+    "Paused": false
+  },
+  "Packaging": {
+    "Enabled": false,
+    "Source": "TemplateBundle",
+    "TemplateBundle": null,
+    "UpgradeFrom": "PreviousVersion",
+    "BundleRoot": null,
+    "Prepare": {
+      "PlaceInstaller": true,
+      "Keep": [
+        "*.mst"
+      ],
+      "SetupFile": null,
+      "Steps": []
+    },
+    "Template": "appease-msi",
+    "InstallArgs": "",
+    "Sign": false,
+    "Detection": {
+      "Mode": "FromTemplate",
+      "DisplayNamePattern": null,
+      "Path": null
+    },
+    "Placeholders": {}
+  },
+  "Publish": {
+    "Enabled": false,
+    "Intune": {
+      "Tenants": [],
+      "Mode": "NewVersion",
+      "Supersede": true
+    },
+    "ConfigMgr": {
+      "Sites": [],
+      "Distribute": true
+    }
+  },
+  "Assignment": {
+    "EvaluationGroup": null,
+    "Intent": "available",
+    "SelfServiceGroup": null
+  },
+  "Notify": {
+    "On": [
+      "NewVersion",
+      "Failure"
+    ],
+    "To": [],
+    "AssignTo": [],
+    "ReminderDays": 7
+  },
+  "Evaluation": {
+    "Steps": [],
+    "RemoveOnReject": false
+  },
+  "Comment": ""
+}

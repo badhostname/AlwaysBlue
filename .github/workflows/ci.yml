@@ -1,0 +1,83 @@
+# Builds the solution, runs the xUnit suites (Core and the off-screen GUI
+# renders) and both Pester suites with their analyzers. Wrapp.Packager is
+# not installed on the runner: the tests that need it skip
+# themselves, and the real wrap/publish paths are exercised on a runner that
+# has it (see README, "Build and test").
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Fetch the reference repositories (Evergreen module and apps cache)
+        shell: pwsh
+        run: ./scripts/Get-ReferenceRepos.ps1
+
+      - name: Install Pester 5 and PSScriptAnalyzer
+        shell: powershell
+        run: |
+          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+          Install-Module -Name Pester -MinimumVersion 5.5.0 -MaximumVersion 5.99.99 -Scope CurrentUser -Force -SkipPublisherCheck
+          Install-Module -Name PSScriptAnalyzer -MinimumVersion 1.22.0 -Scope CurrentUser -Force
+
+      - name: Build
+        run: dotnet build AlwaysBlue.slnx -c Release
+
+      - name: Formatting (.editorconfig; ported Unwrapped/Wrapp files excluded)
+        shell: powershell
+        run: ./scripts/Invoke-Format.ps1 -Check
+
+      - name: Script self-tests
+        shell: powershell
+        run: ./scripts/Find-HelpTextIssues.ps1 -SelfTest
+
+      - name: xUnit (Core and GUI, off-screen)
+        run: dotnet test AlwaysBlue.slnx -c Release --no-build --logger "trx;LogFileName=xunit.trx" --results-directory TestResults
+
+      - name: Pester, AlwaysBlue.Apps (Windows PowerShell 5.1)
+        shell: powershell
+        run: ./tests/AlwaysBlue.Apps.Tests/Invoke-Tests.ps1
+
+      - name: Pester, AlwaysBlue.Pipeline (Windows PowerShell 5.1)
+        shell: powershell
+        run: ./tests/AlwaysBlue.Pipeline.Tests/Invoke-Tests.ps1
+
+      - name: Pester, AlwaysBlue.Pipeline (PowerShell 7)
+        shell: pwsh
+        run: ./tests/AlwaysBlue.Pipeline.Tests/Invoke-Tests.ps1 -SkipAnalyzer
+
+      - name: Pester, AlwaysBlue.Sources.* (winget, Chocolatey; Windows PowerShell 5.1)
+        shell: powershell
+        run: ./tests/AlwaysBlue.Sources.Tests/Invoke-Tests.ps1
+
+      - name: Pester, AlwaysBlue.Sources.* (winget, Chocolatey; PowerShell 7)
+        shell: pwsh
+        run: ./tests/AlwaysBlue.Sources.Tests/Invoke-Tests.ps1 -SkipAnalyzer
+
+      - name: Health check with the example configuration
+        shell: pwsh
+        run: |
+          Copy-Item alwaysblue.example.json alwaysblue.json
+          dotnet run --project src/AlwaysBlue.Host -c Release --no-build -- health
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: |
+            TestResults/**
+            tests/AlwaysBlue.GUI.Tests/bin/Release/**/renders/*.png
+          if-no-files-found: ignore

@@ -1,0 +1,30 @@
+{{DisplayName}} {{Version}} is in Intune and waiting for evaluation.
+
+{{Company}} published {{Version}} (previous: {{PreviousVersion}}). It is assigned to {{EvaluationGroup}} as {{Intent}}.
+
+App               {{DisplayName}} ({{App}})
+Vendor            {{Company}}
+Version           {{Version}} (was {{PreviousVersion}})
+Found by          {{Provider}} {{SourceApp}}, {{DiscoveredUtc}}
+SHA256            {{Sha256}}
+Signer            {{Signer}}
+Bundle            {{BundlePath}}
+Package           {{PackagePath}}
+Evaluation group  {{EvaluationGroup}} ({{Intent}})
+Assigned to       {{AssignedTo}}
+
+In the Intune admin center
+{{#each IntuneApps}}  {{Name}} (tenant {{Tenant}}, app id {{Id}})
+  {{Url}}
+{{/each}}
+Evaluation checklist
+{{#each Steps}}  [ ] {{.}}
+{{/each}}
+Take it:
+  {{AssignCommand}}
+
+When you are done:
+  AlwaysBlueService evaluate --name {{App}} --version {{Version}} --status Approved
+  AlwaysBlueService evaluate --name {{App}} --version {{Version}} --status Rejected --notes "why"
+
+Run {{RunId}} on {{Host}}, {{Now}}. Sent by AlwaysBlue.

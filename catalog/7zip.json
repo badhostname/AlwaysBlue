@@ -1,0 +1,104 @@
+{
+  "$schema": "../schemas/catalog-entry.schema.json",
+  "Name": "7zip",
+  "DisplayName": "7-Zip",
+  "Company": "",
+  "AlwaysBlueId": "b65129f6-4a9a-472e-b2f4-3d35e7d173e7",
+  "Enabled": true,
+  "Priority": 100,
+  "Source": {
+    "Provider": "Evergreen",
+    "App": "7zip",
+    "Select": {
+      "Architecture": "x64",
+      "Type": "msi"
+    },
+    "AllowFragile": false,
+    "AppParams": {},
+    "MinReleaseAgeDays": 0
+  },
+  "Version": {
+    "Scheme": "SystemVersion",
+    "Pattern": null,
+    "Policy": "Any",
+    "Max": null,
+    "Ignore": []
+  },
+  "Integrity": {
+    "Sha256": "IfProvided",
+    "KnownSha256": null,
+    "Authenticode": "Preferred",
+    "SignerSubjects": [],
+    "SignerThumbprints": [],
+    "ScanWithDefender": false,
+    "InstallerVersion": "Default",
+    "Checks": []
+  },
+  "Schedule": {
+    "Frequency": "Interval",
+    "Every": "P1D",
+    "At": "02:00",
+    "Days": [],
+    "Grace": null,
+    "ConfiguredAt": "2026-12-09T15:45:18+00:00",
+    "Jitter": "PT30M",
+    "Blackout": [],
+    "MaintenanceWindow": null,
+    "Paused": false
+  },
+  "Packaging": {
+    "Enabled": false,
+    "Source": "TemplateBundle",
+    "TemplateBundle": null,
+    "UpgradeFrom": "PreviousVersion",
+    "BundleRoot": null,
+    "Prepare": {
+      "PlaceInstaller": true,
+      "Keep": [
+        "*.mst"
+      ],
+      "SetupFile": null,
+      "Steps": []
+    },
+    "Template": "appease-msi",
+    "InstallArgs": "",
+    "Sign": false,
+    "Detection": {
+      "Mode": "FromTemplate",
+      "DisplayNamePattern": null,
+      "Path": null
+    },
+    "Placeholders": {}
+  },
+  "Publish": {
+    "Enabled": false,
+    "Intune": {
+      "Tenants": [],
+      "Mode": "NewVersion",
+      "Supersede": true
+    },
+    "ConfigMgr": {
+      "Sites": [],
+      "Distribute": true
+    }
+  },
+  "Assignment": {
+    "EvaluationGroup": null,
+    "Intent": "available",
+    "SelfServiceGroup": null
+  },
+  "Notify": {
+    "On": [
+      "NewVersion",
+      "Failure"
+    ],
+    "To": [],
+    "AssignTo": [],
+    "ReminderDays": 7
+  },
+  "Evaluation": {
+    "Steps": [],
+    "RemoveOnReject": false
+  },
+  "Comment": ""
+}

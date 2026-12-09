@@ -1,0 +1,8 @@
+{
+  "Name": "appease-exe",
+  "Description": "Appease bundle that runs one EXE installer with the policy's InstallArgs (its silent switch) and uninstalls through the uninstall entry Appease finds by name. Detection must be chosen in the policy: FileVersion or RegistryDisplayVersion.",
+  "Framework": "Appease",
+  "FrameworkFiles": [ "Appease.ps1", "DetectScript.ps1" ],
+  "Installer": "exe",
+  "DefaultDetection": null
+}

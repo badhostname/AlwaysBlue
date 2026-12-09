@@ -1,0 +1,63 @@
+<!-- Ported from Unwrapped: src/Unwrapped.GUI/Foundation/Controls/ViewHeader.xaml - keep near-verbatim; port fixes by diff.
+     AlwaysBlue departure (candidate back-port): HeaderPanel instead of a Grid,
+     so the right content is measured with the width it really has and a
+     long title trims instead of eclipsing the toolbar; a Subtitle line
+     under the title (counts with **bold** numbers, the last check); and the
+     info button sits in the title's row, right after the title, so a longer
+     or shorter subtitle never moves it. -->
+<UserControl x:Class="AlwaysBlue.Controls.ViewHeader"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="clr-namespace:AlwaysBlue.Controls"
+             x:Name="Root">
+
+    <Border Padding="16,12,16,10"
+            BorderBrush="{DynamicResource AppBorderBrush}"
+            BorderThickness="0,0,0,1">
+        <!-- Fixed content height: RightContent buttons are taller than the
+             title, so without it a header with buttons (Git History, Logs)
+             grows past one without (General) and the titles sit at
+             different baselines across views.
+             Layout priority: the right content keeps its width first (it may
+             adapt itself - see AdaptiveToolbar); the title takes what is
+             left, down to TitleMinWidth, and trims with a tooltip. -->
+        <ctrl:HeaderPanel MinHeight="32" TitleMinWidth="150">
+            <!-- Row 0: the title and, right after it, the info button. Row 1: the
+                 subtitle across the whole block (it trims; it never moves the button). -->
+            <Grid x:Name="TitleBlock" VerticalAlignment="Center" Margin="0,0,16,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TextBlock x:Name="TitleText" Grid.Column="0"
+                           FontSize="18" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimaryBrush}"
+                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                           ToolTip="{Binding Title, ElementName=Root}"
+                           ToolTipService.IsEnabled="{Binding IsTextTrimmed, RelativeSource={RelativeSource Self}}"/>
+                <Button x:Name="InfoButton" Grid.Column="1"
+                        Click="InfoButton_Click"
+                        Background="Transparent" BorderThickness="0"
+                        Padding="4,0"
+                        Margin="6,0,0,0"
+                        Cursor="Hand" VerticalAlignment="Center"
+                        AutomationProperties.AutomationId="ViewInfo"
+                        ToolTip="Click for help on this view">
+                    <TextBlock Text="&#xE946;" FontFamily="Segoe MDL2 Assets"
+                               FontSize="14" Foreground="{DynamicResource TextMutedBrush}"/>
+                </Button>
+                <TextBlock x:Name="SubtitleText" Grid.Row="1" Grid.ColumnSpan="3" FontSize="11.5" Margin="0,1,0,0"
+                           Foreground="{DynamicResource TextSecondaryBrush}"
+                           TextTrimming="CharacterEllipsis" Visibility="Collapsed"
+                           AutomationProperties.AutomationId="ViewSubtitle"/>
+            </Grid>
+            <ContentPresenter Content="{Binding RightContent, ElementName=Root}"
+                              VerticalAlignment="Center"/>
+        </ctrl:HeaderPanel>
+    </Border>
+</UserControl>

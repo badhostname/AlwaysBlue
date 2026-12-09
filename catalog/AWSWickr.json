@@ -1,0 +1,103 @@
+{
+  "$schema": "../schemas/catalog-entry.schema.json",
+  "Name": "AWSWickr",
+  "DisplayName": "AWS Wickr",
+  "Company": "",
+  "AlwaysBlueId": "f9e2e748-ccbf-49fe-b331-246f152921f9",
+  "Enabled": true,
+  "Priority": 100,
+  "Source": {
+    "Provider": "AlwaysBlue",
+    "App": "AWSWickr",
+    "Select": {
+      "Channel": "Pro"
+    },
+    "AllowFragile": false,
+    "AppParams": {},
+    "MinReleaseAgeDays": 0
+  },
+  "Version": {
+    "Scheme": "SystemVersion",
+    "Pattern": null,
+    "Policy": "Any",
+    "Max": null,
+    "Ignore": []
+  },
+  "Integrity": {
+    "Sha256": "IfProvided",
+    "KnownSha256": null,
+    "Authenticode": "Required",
+    "SignerSubjects": [],
+    "SignerThumbprints": [],
+    "ScanWithDefender": false,
+    "InstallerVersion": "Default",
+    "Checks": []
+  },
+  "Schedule": {
+    "Frequency": "Interval",
+    "Every": "P1D",
+    "At": "02:00",
+    "Days": [],
+    "Grace": null,
+    "ConfiguredAt": "2026-11-17T15:56:53+00:00",
+    "Jitter": "PT30M",
+    "Blackout": [],
+    "MaintenanceWindow": null,
+    "Paused": false
+  },
+  "Packaging": {
+    "Enabled": true,
+    "Source": "TemplateBundle",
+    "TemplateBundle": "C:\\HOC-CDC\\AlwaysBlue-Templates\\AWSWickr",
+    "UpgradeFrom": "PreviousVersion",
+    "BundleRoot": null,
+    "Prepare": {
+      "PlaceInstaller": true,
+      "Keep": [
+        "*.mst"
+      ],
+      "SetupFile": null,
+      "Steps": []
+    },
+    "Template": "appease-msi",
+    "InstallArgs": "",
+    "Sign": false,
+    "Detection": {
+      "Mode": "FromTemplate",
+      "DisplayNamePattern": null,
+      "Path": null
+    },
+    "Placeholders": {}
+  },
+  "Publish": {
+    "Enabled": false,
+    "Intune": {
+      "Tenants": [],
+      "Mode": "NewVersion",
+      "Supersede": true
+    },
+    "ConfigMgr": {
+      "Sites": [],
+      "Distribute": true
+    }
+  },
+  "Assignment": {
+    "EvaluationGroup": null,
+    "Intent": "available",
+    "SelfServiceGroup": null
+  },
+  "Notify": {
+    "On": [
+      "NewVersion",
+      "Failure"
+    ],
+    "To": [],
+    "AssignTo": [],
+    "ReminderDays": 7
+  },
+  "Evaluation": {
+    "Steps": [],
+    "RemoveOnReject": false
+  },
+  "Comment": ""
+}

@@ -1,0 +1,175 @@
+<!-- AlwaysBlue: the Runs section. Run scheduled apps now (its arrow: every app, download only), More (health check, demo run),
+     and the background-jobs history rendered with the same card as the status
+     bar's popup (Views/JobCards.xaml); a demo run shows a card end to end.
+     "History" switches to the operation history: every app run that took a
+     version, failed or stopped, from every host (State\History). -->
+<UserControl x:Class="AlwaysBlue.Views.RunsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:AlwaysBlue.Controls"
+             xmlns:local="clr-namespace:AlwaysBlue.Views"
+             xmlns:helpers="clr-namespace:AlwaysBlue.Helpers"
+             Background="{DynamicResource AppBgBrush}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/AlwaysBlue;component/Views/JobCards.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <controls:ViewHeader Grid.Row="0" Title="Runs" HelpKey="Help.Runs.Overview" Subtitle="{Binding Subtitle}">
+            <controls:ViewHeader.RightContent>
+                <!-- Fits the width it has (AdaptiveToolbar): the words go first on Clear, then More, then the
+                     switch, the Run button's last. One accent action, Run scheduled apps now, with the other run
+                     modes under its arrow; the health check and the demo under More. -->
+                <controls:AdaptiveToolbar AutomationProperties.AutomationId="RunsToolbar">
+                    <Border Style="{StaticResource SegmentBar}" controls:AdaptiveToolbar.CompactOrder="3" AutomationProperties.AutomationId="RunsViewSwitch">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Style="{StaticResource Segment}" GroupName="RunsView" IsChecked="{Binding ShowSession, Mode=OneWay}" Command="{Binding ShowSessionViewCommand}"
+                                         ToolTip="{StaticResource Help.Runs.Session}" AutomationProperties.AutomationId="RunsSession" AutomationProperties.Name="This session">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE9D5;" Style="{StaticResource ToolbarIcon}"/>
+                                    <TextBlock Text="This session" Style="{StaticResource ToolbarLabel}"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource Segment}" GroupName="RunsView" IsChecked="{Binding ShowHistory, Mode=OneWay}" Command="{Binding ShowHistoryViewCommand}"
+                                         ToolTip="{StaticResource Help.Runs.History}" AutomationProperties.AutomationId="RunsHistory" AutomationProperties.Name="History">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE81C;" Style="{StaticResource ToolbarIcon}"/>
+                                    <TextBlock Text="History" Style="{StaticResource ToolbarLabel}"/>
+                                </StackPanel>
+                            </RadioButton>
+                        </StackPanel>
+                    </Border>
+                    <Button Command="{Binding ClearCompletedCommand}" Padding="10,4" controls:AdaptiveToolbar.CompactOrder="1"
+                            ToolTip="{StaticResource Help.Runs.ClearCompleted}"
+                            Visibility="{Binding ShowSession, Converter={StaticResource BoolToVis}}"
+                            AutomationProperties.AutomationId="RunsClearCompleted" AutomationProperties.Name="Clear completed">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE894;" Style="{StaticResource ToolbarIcon}"/>
+                            <TextBlock Text="Clear completed" Style="{StaticResource ToolbarLabel}"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding ClearHistoryCommand}" Padding="10,4" controls:AdaptiveToolbar.CompactOrder="1"
+                            ToolTip="{StaticResource Help.Runs.ClearHistory}"
+                            Visibility="{Binding ShowHistory, Converter={StaticResource BoolToVis}}"
+                            AutomationProperties.AutomationId="RunsClearHistory" AutomationProperties.Name="Clear history">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE894;" Style="{StaticResource ToolbarIcon}"/>
+                            <TextBlock Text="Clear history…" Style="{StaticResource ToolbarLabel}"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Padding="10,4" helpers:MenuButton.OpensMenu="True" controls:AdaptiveToolbar.CompactOrder="2"
+                            ToolTip="{StaticResource Help.Runs.More}"
+                            AutomationProperties.AutomationId="RunsMore" AutomationProperties.Name="More">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE712;" Style="{StaticResource ToolbarIcon}"/>
+                            <TextBlock Text="More" Style="{StaticResource ToolbarLabel}"/>
+                        </StackPanel>
+                        <Button.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Health check" Command="{Binding RunHealthCheckCommand}" ToolTip="{StaticResource Help.Runs.Health}"
+                                          AutomationProperties.AutomationId="RunsHealth"/>
+                                <Separator/>
+                                <MenuItem Header="Demo run (test only)" Command="{Binding RunDemoJobCommand}" ToolTip="{StaticResource Help.Runs.Demo}"
+                                          AutomationProperties.AutomationId="RunsDemo"/>
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                    </Button>
+                    <!-- The main action and its variants, the Apps editor's Run now pattern. -->
+                    <StackPanel Orientation="Horizontal" controls:AdaptiveToolbar.CompactOrder="4" AutomationProperties.AutomationId="RunsMainAction">
+                        <Button Command="{Binding RunDueAppsCommand}"
+                                Style="{StaticResource AccentButtonStyle}" Padding="12,5"
+                                ToolTip="{StaticResource Help.Runs.RunNow}"
+                                ToolTipService.ShowOnDisabled="True"
+                                AutomationProperties.AutomationId="RunsRunNow" AutomationProperties.Name="Run scheduled apps now">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE768;" Style="{StaticResource ToolbarIcon}" FontSize="11"/>
+                                <TextBlock Text="Run scheduled apps now" Style="{StaticResource ToolbarLabel}"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource AccentButtonStyle}" Padding="7,5" Margin="1,0,0,0" helpers:MenuButton.OpensMenu="True"
+                                ToolTip="{StaticResource Help.Runs.RunVariants}" ToolTipService.ShowOnDisabled="True"
+                                AutomationProperties.AutomationId="RunsRunVariants" AutomationProperties.Name="Other ways to run">
+                            <TextBlock Text="&#xE70D;" FontFamily="Segoe MDL2 Assets" FontSize="10" VerticalAlignment="Center"/>
+                            <Button.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Run every app now…" Command="{Binding RunAllAppsCommand}" ToolTip="{StaticResource Help.Runs.RunAll}"
+                                              AutomationProperties.AutomationId="RunsRunAll"/>
+                                    <MenuItem Header="Download latest for all apps" Command="{Binding RunAcquireOnlyCommand}" ToolTip="{StaticResource Help.Runs.Acquire}"
+                                              AutomationProperties.AutomationId="RunsAcquire"/>
+                                </ContextMenu>
+                            </Button.ContextMenu>
+                        </Button>
+                    </StackPanel>
+                </controls:AdaptiveToolbar>
+            </controls:ViewHeader.RightContent>
+        </controls:ViewHeader>
+
+        <!-- The operation history -->
+        <Grid Grid.Row="1" Margin="16,12,16,12" Visibility="{Binding ShowHistory, Converter={StaticResource BoolToVis}}">
+            <DataGrid ItemsSource="{Binding History}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" RowHeight="34"
+                      CanUserAddRows="False" CanUserDeleteRows="False" GridLinesVisibility="None" SelectionMode="Single"
+                      EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True"
+                      AutomationProperties.AutomationId="RunsHistoryGrid">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="When" Binding="{Binding WhenText}" Width="110" MinWidth="110"/>
+                    <DataGridTextColumn Header="App" Binding="{Binding App}" Width="1.2*" MinWidth="130"/>
+                    <DataGridTemplateColumn Header="Outcome" Width="110" MinWidth="110" SortMemberPath="OutcomeText">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <local:StatusBadge Text="{Binding OutcomeText}"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Version" Binding="{Binding VersionText}" Width="1.2*" MinWidth="130"/>
+                    <DataGridTextColumn Header="Stage" Binding="{Binding Stage}" Width="80" MinWidth="80"/>
+                    <DataGridTextColumn Header="What happened" Binding="{Binding SummaryText}" Width="2.5*" MinWidth="200"/>
+                    <DataGridTextColumn Header="How" Binding="{Binding HowText}" Width="1.4*" MinWidth="160"/>
+                </DataGrid.Columns>
+            </DataGrid>
+            <ProgressBar IsIndeterminate="True" Height="3" VerticalAlignment="Top" Visibility="{Binding IsLoadingHistory, Converter={StaticResource BoolToVis}}"/>
+        </Grid>
+
+        <!-- The jobs, one card each -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="16,12,16,0" Visibility="{Binding ShowSession, Converter={StaticResource BoolToVis}}">
+            <ItemsControl ItemsSource="{Binding JobTracker.Jobs}"
+                          ItemTemplate="{StaticResource JobCardTemplate}"
+                          MaxWidth="820" HorizontalAlignment="Left"
+                          helpers:JobClock.Tracker="{Binding JobTracker}"
+                          AutomationProperties.AutomationId="RunsList"/>
+        </ScrollViewer>
+
+        <!-- Empty state -->
+        <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="440">
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding JobTracker.Jobs.Count}" Value="0"/>
+                                <Condition Binding="{Binding ShowHistory}" Value="False"/>
+                            </MultiDataTrigger.Conditions>
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </MultiDataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+            <TextBlock Text="&#xE9D5;" FontFamily="Segoe MDL2 Assets" FontSize="40"
+                       Foreground="{DynamicResource EmptyStateFgBrush}" HorizontalAlignment="Center" Margin="0,0,0,12"/>
+            <TextBlock Text="No runs yet" FontSize="15" FontWeight="SemiBold"
+                       Foreground="{DynamicResource EmptyStateFgBrush}" HorizontalAlignment="Center"/>
+            <TextBlock Text="A run checks your apps for new versions, downloads and verifies them, builds bundles and packages, and publishes the apps that have Publish on. Nothing has run in this session yet. Press Run scheduled apps now to run the apps that are due, or open an app in Apps and press Run now."
+                       FontSize="12.5" TextWrapping="Wrap" TextAlignment="Center"
+                       Foreground="{DynamicResource EmptyStateTextBrush}" Margin="0,6,0,0"/>
+        </StackPanel>
+    </Grid>
+</UserControl>

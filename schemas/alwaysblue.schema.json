@@ -1,0 +1,202 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alwaysblue.local/schemas/alwaysblue.schema.json",
+  "title": "AlwaysBlue runner configuration (alwaysblue.json)",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "_comment": { "type": ["string", "array"], "items": { "type": "string" } },
+    "Paths": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "DataRoot": { "type": ["string", "null"], "description": "Root for State/, Work/ and Logs/. A service needs a shared folder outside any user profile." },
+        "CatalogPath": { "type": ["string", "null"] },
+        "TemplatesPath": { "type": ["string", "null"] },
+        "EvergreenModulePath": { "type": ["string", "null"], "description": "Folder holding Evergreen.psd1, or null to import by name" },
+        "EvergreenAppsPath": { "type": ["string", "null"], "description": "Evergreen apps cache; exported as EVERGREEN_APPS_PATH" },
+        "AlwaysBlueAppsModulePath": { "type": ["string", "null"] },
+        "AlwaysBluePipelineModulePath": { "type": ["string", "null"] },
+        "AlwaysBlueWinGetModulePath": { "type": ["string", "null"] },
+        "AlwaysBlueChocolateyModulePath": { "type": ["string", "null"] },
+        "AlwaysBlueStoreModulePath": { "type": ["string", "null"] },
+        "WrappPackagerModulePath": { "type": ["string", "null"] },
+        "WrappFrameworkPath": { "type": ["string", "null"], "description": "Wrapp's appease-template folder (Appease.ps1, DetectScript.ps1) for the appease-* built-in templates" },
+        "WrappPsadtFrameworkPath": { "type": ["string", "null"], "description": "Wrapp's psadt-template folder for the psadt-v4 built-in template" },
+        "MailTemplatesPath": { "type": ["string", "null"], "description": "Mail templates that override the module's own (<Event>.html and .txt)" }
+      }
+    },
+    "Wrapp": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "EndpointTagFolder": { "type": "string", "description": "Wrapp's {{TagFolder}} on the endpoint", "default": "C:\\Wrapp\\Tag" },
+        "EndpointLocalAppFolder": { "type": "string", "description": "Wrapp's {{LocalAppFolder}} on the endpoint", "default": "C:\\Wrapp\\Apps" }
+      }
+    },
+    "Proxy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Url": { "type": ["string", "null"], "description": "http://proxy:8080, exported as HTTPS_PROXY and HTTP_PROXY; null = the system proxy" },
+        "Bypass": { "type": "array", "items": { "type": "string" }, "description": "Exported as NO_PROXY" }
+      }
+    },
+    "Metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Where the Catalog's descriptions, icons and winget package list come from. Nothing here affects runs.",
+      "properties": {
+        "Enabled": { "type": "boolean", "default": true, "description": "False = no downloads: no winget rows in the Catalog, no icons, no descriptions" },
+        "WinGetIndexUrl": { "type": "string", "default": "https://cdn.winget.microsoft.com/cache/source2.msix", "description": "winget's pre-built package index (the one winget itself reads)" },
+        "IconDatabaseUrl": { "type": "string", "default": "", "description": "An icon list to download (http(s) or a file share, in the screenshot-database-v2.json format) for apps whose winget manifest has no icon. Empty: the catalog folder's own _icons.json is read, and nothing is downloaded" },
+        "RefreshHours": { "type": "integer", "minimum": 1, "default": 24, "description": "Hours before the index and the icon database are checked again" },
+        "MetadataDays": { "type": "integer", "minimum": 1, "default": 7, "description": "Days before an app's description and icon are read again" }
+      }
+    },
+    "Retention": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "KeepVersions": { "type": "integer", "minimum": 1, "default": 3, "description": "Downloads, bundles and packages kept per app (the current version always counts)" },
+        "QuarantineDays": { "type": "integer", "minimum": 1, "default": 30 },
+        "MinFreeSpaceGB": { "type": "integer", "minimum": 0, "default": 5, "description": "A download is not started when it would leave the data root's drive with less than this; the health check warns below it. 0 = no check" }
+      }
+    },
+    "Signing": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "CertThumbprint": { "type": ["string", "null"], "description": "Code-signing certificate (CurrentUser\\My or LocalMachine\\My) used when Features.SignScripts is on" },
+        "TimestampServer": { "type": ["string", "null"], "default": "http://timestamp.digicert.com" }
+      }
+    },
+    "Features": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Publish": { "type": "boolean", "default": true },
+        "Notify": { "type": "boolean", "default": true },
+        "DryRun": { "type": "boolean", "default": false },
+        "ParallelDiscovery": { "type": "integer", "minimum": 1, "maximum": 32, "default": 4 },
+        "SignScripts": { "type": "boolean", "default": false }
+      }
+    },
+    "Scheduling": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "TickEvery": { "type": "string", "pattern": "^P", "default": "PT1M", "description": "How often the service looks for due apps; a run starts only when one is due" },
+        "MinReleaseAgeDays": { "type": "integer", "minimum": 0, "maximum": 365, "default": 0, "description": "Days a release must be out before any app takes it; an app's own Source.MinReleaseAgeDays wins when larger" },
+        "MaxAppsPerRun": { "type": "integer", "minimum": 1, "default": 200 },
+        "MaxRuntimeMinutes": { "type": "integer", "minimum": 1, "default": 180, "description": "The service stops a run longer than this; its lock counts as stale for the next run" },
+        "StageTimeoutMinutes": { "type": "integer", "minimum": 1, "default": 60, "description": "One stage of one app longer than this is stopped and counts as a transient failure, so the slot retries it" },
+        "ProviderSyncEvery": { "type": "string", "pattern": "^P", "default": "P7D" }
+      }
+    },
+    "Tenants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["Key"],
+        "additionalProperties": false,
+        "properties": {
+          "Key": { "type": "string", "description": "Tenant id (GUID)" },
+          "Name": { "type": "string" },
+          "AuthFlow": { "type": "string", "enum": ["Interactive", "DeviceCode", "ClientSecret", "ClientCert", "ManagedIdentity"], "default": "ClientCert" },
+          "ClientId": { "type": ["string", "null"] },
+          "CertThumbprint": { "type": ["string", "null"] },
+          "ClientSecret": { "type": ["string", "null"], "pattern": "^secret:", "description": "A secret reference, never a value" },
+          "Domain": { "type": ["string", "null"] },
+          "IntuneWinPath": { "type": ["string", "null"], "description": "The folder Wrapp writes this tenant's .intunewin files under (Company\\Name\\Version inside it) when a bundle names no output folder; not the IntuneWinAppUtil tool. AlwaysBlue's own packages go to the data folder's Work\\Output, and bundles AlwaysBlue prepares name that folder." },
+          "Architecture": { "type": ["string", "null"], "description": "Wrapp tenant default for new apps (x64, x86, arm64, x64_x86, ...)" },
+          "MinimumSupportedWindowsRelease": { "type": ["string", "null"] },
+          "ScopeTags": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "Sites": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["Key"],
+        "additionalProperties": false,
+        "properties": {
+          "Key": { "type": "string", "description": "Site code" },
+          "SmsProvider": { "type": ["string", "null"] },
+          "AppFolder": { "type": "string" },
+          "DeploymentGroups": { "type": "array", "items": { "type": "string" }, "description": "Distribution point groups; Wrapp requires at least one" },
+          "EvaluationCollections": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "Domains": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["Key"],
+        "additionalProperties": false,
+        "properties": {
+          "Key": { "type": "string" },
+          "IsDistPath": { "type": "string" },
+          "AppFolder": { "type": "string" },
+          "TagFolder": { "type": "string" }
+        }
+      }
+    },
+    "Rings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["Name"],
+        "additionalProperties": false,
+        "properties": {
+          "Name": { "type": "string" },
+          "IntuneGroup": { "type": ["string", "null"] },
+          "ConfigMgrCollection": { "type": ["string", "null"] },
+          "Intent": { "type": "string", "default": "required" }
+        }
+      }
+    },
+    "Smtp": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Host": { "type": ["string", "null"] },
+        "Port": { "type": "integer", "default": 25 },
+        "UseStartTls": { "type": "boolean", "default": true },
+        "From": { "type": ["string", "null"] },
+        "Credential": { "type": ["string", "null"], "pattern": "^secret:" }
+      }
+    },
+    "Secrets": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Provider": { "type": "string", "enum": ["SecretManagement", "Dpapi", "CredMan", "Environment"], "default": "SecretManagement" },
+        "Vault": { "type": ["string", "null"] }
+      }
+    },
+    "Logging": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Level": { "type": "string", "enum": ["Verbose", "Info", "Warn", "Error"], "default": "Info" },
+        "RetentionDays": { "type": "integer", "minimum": 1, "default": 30 },
+        "SensitivePatterns": { "type": "array", "items": { "type": "string" } },
+        "EventLog": { "type": "boolean", "default": false, "description": "Write run boundaries, warnings and errors to AlwaysBlue's own Event Viewer log (docs/runbooks/watch-the-event-log.md); the installer creates it" }
+      }
+    },
+    "Notifications": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Owners": { "type": "array", "items": { "type": "string" } },
+        "Security": { "type": "array", "items": { "type": "string" } },
+        "RunSummary": { "type": "boolean", "default": true }
+      }
+    },
+    "GitHubToken": { "type": ["string", "null"], "pattern": "^secret:" }
+  }
+}

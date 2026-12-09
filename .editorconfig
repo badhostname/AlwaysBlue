@@ -1,0 +1,41 @@
+# AlwaysBlue code style. scripts/Invoke-Format.ps1 applies the whitespace rules
+# and CI checks them (see AGENTS.md, "Formatting"). The C# rules describe the
+# style the code is already written in, so the formatter does not fight it:
+# short initializers and single-line blocks stay on one line.
+root = true
+
+[*]
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{json,yml,yaml}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.{xaml,csproj,props,slnx,xml}]
+indent_size = 4
+
+[*.cs]
+# Layout
+csharp_new_line_before_open_brace = all
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+csharp_new_line_before_members_in_object_initializers = false
+csharp_new_line_before_members_in_anonymous_types = false
+csharp_new_line_between_query_expression_clauses = false
+csharp_preserve_single_line_blocks = true
+csharp_preserve_single_line_statements = true
+csharp_indent_case_contents = true
+csharp_indent_switch_labels = true
+
+# Language preferences (suggestions, not build errors)
+csharp_style_namespace_declarations = file_scoped:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_prefer_braces = when_multiline:suggestion
+dotnet_sort_system_directives_first = true

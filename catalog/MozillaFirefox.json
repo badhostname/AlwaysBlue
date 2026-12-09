@@ -1,0 +1,105 @@
+{
+  "$schema": "../schemas/catalog-entry.schema.json",
+  "Name": "MozillaFirefox",
+  "DisplayName": "Mozilla Firefox",
+  "Company": "",
+  "AlwaysBlueId": "f9d99ad1-b5ad-4316-9a8b-570239a76f32",
+  "Enabled": true,
+  "Priority": 100,
+  "Source": {
+    "Provider": "Evergreen",
+    "App": "MozillaFirefox",
+    "Select": {
+      "Type": "msi",
+      "Architecture": "x64",
+      "Channel": "Current"
+    },
+    "AllowFragile": false,
+    "AppParams": {},
+    "MinReleaseAgeDays": 0
+  },
+  "Version": {
+    "Scheme": "SystemVersion",
+    "Pattern": null,
+    "Policy": "Any",
+    "Max": null,
+    "Ignore": []
+  },
+  "Integrity": {
+    "Sha256": "IfProvided",
+    "KnownSha256": null,
+    "Authenticode": "Required",
+    "SignerSubjects": [],
+    "SignerThumbprints": [],
+    "ScanWithDefender": false,
+    "InstallerVersion": "Default",
+    "Checks": []
+  },
+  "Schedule": {
+    "Frequency": "Interval",
+    "Every": "P1D",
+    "At": "02:00",
+    "Days": [],
+    "Grace": null,
+    "ConfiguredAt": "2026-11-09T15:41:28+00:00",
+    "Jitter": "PT30M",
+    "Blackout": [],
+    "MaintenanceWindow": null,
+    "Paused": false
+  },
+  "Packaging": {
+    "Enabled": false,
+    "Source": "TemplateBundle",
+    "TemplateBundle": null,
+    "UpgradeFrom": "PreviousVersion",
+    "BundleRoot": null,
+    "Prepare": {
+      "PlaceInstaller": true,
+      "Keep": [
+        "*.mst"
+      ],
+      "SetupFile": null,
+      "Steps": []
+    },
+    "Template": "appease-msi",
+    "InstallArgs": "",
+    "Sign": false,
+    "Detection": {
+      "Mode": "FromTemplate",
+      "DisplayNamePattern": null,
+      "Path": null
+    },
+    "Placeholders": {}
+  },
+  "Publish": {
+    "Enabled": false,
+    "Intune": {
+      "Tenants": [],
+      "Mode": "NewVersion",
+      "Supersede": true
+    },
+    "ConfigMgr": {
+      "Sites": [],
+      "Distribute": true
+    }
+  },
+  "Assignment": {
+    "EvaluationGroup": null,
+    "Intent": "available",
+    "SelfServiceGroup": null
+  },
+  "Notify": {
+    "On": [
+      "NewVersion",
+      "Failure"
+    ],
+    "To": [],
+    "AssignTo": [],
+    "ReminderDays": 7
+  },
+  "Evaluation": {
+    "Steps": [],
+    "RemoveOnReject": false
+  },
+  "Comment": ""
+}

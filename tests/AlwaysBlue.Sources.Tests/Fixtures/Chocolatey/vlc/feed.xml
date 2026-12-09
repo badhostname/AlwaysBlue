@@ -1,0 +1,493 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<feed xml:base="https://community.chocolatey.org/api/v2/" xmlns:d="http://schemas.microsoft.com/ado/2007/08/dataservices" xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata" xmlns="http://www.w3.org/2005/Atom">
+  <title type="text">FindPackagesById</title>
+  <id>https://community.chocolatey.org/api/v2/FindPackagesById</id>
+  <updated>2026-10-28T01:45:07Z</updated>
+  <link rel="self" title="FindPackagesById" href="FindPackagesById" />
+  <entry>
+    <id>https://community.chocolatey.org/api/v2/Packages(Id='vlc',Version='3.0.24')</id>
+    <title type="text">vlc</title>
+    <summary type="text">VLC Media Player</summary>
+    <updated>2026-09-23T03:15:35Z</updated>
+    <author>
+      <name>VideoLAN Organization</name>
+    </author>
+    <link rel="edit-media" title="V2FeedPackage" href="Packages(Id='vlc',Version='3.0.24')/$value" />
+    <link rel="edit" title="V2FeedPackage" href="Packages(Id='vlc',Version='3.0.24')" />
+    <category term="CCR.Website.V2FeedPackage" scheme="http://schemas.microsoft.com/ado/2007/08/dataservices/scheme" />
+    <content type="application/zip" src="https://community.chocolatey.org/api/v2/package/vlc/3.0.24" />
+    <m:properties xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata" xmlns:d="http://schemas.microsoft.com/ado/2007/08/dataservices">
+      <d:Version>3.0.24</d:Version>
+      <d:Title>VLC media player</d:Title>
+      <d:Description>VLC is a free and open source cross-platform multimedia player and framework that plays most multimedia files as well as DVD, Audio CD, VCD, and various streaming protocols.
+
+![Screenshot](https://github.com/chocolatey-community/chocolatey-coreteampackages/blob/master/automatic/vlc/screenshot.png?raw=true)
+
+## Features
+
+- Plays Files, Discs, Webcams, Devices and Streams.
+- Fast - Hardware Decoding.
+- Plays most codecs with no codec packs needed - MPEG-2, MPEG-4, H.264, MKV, WebM, WMV, MP3...
+- Complete feature-set over the video, subtitle synchronisation, video and audio filters.
+- Runs on all platforms - Windows, Linux, Mac OS X, Unix, iOS, Android ...
+- Completely Free - no spyware, no ads and no user tracking.
+
+## Notes
+
+- Related packages: [vlc-skins](https://chocolatey.org/packages/vlc-skins) [vlc-nightly](https://chocolatey.org/packages/vlc-nightly)
+
+- **If the package is out of date please check [Version History](#versionhistory) for the latest submitted version. If you have a question, please ask it in [Chocolatey Community Package Discussions](https://github.com/chocolatey-community/chocolatey-packages/discussions) or raise an issue on the [Chocolatey Community Packages Repository](https://github.com/chocolatey-community/chocolatey-packages/issues) if you have problems with the package. Disqus comments will generally not be responded to.**</d:Description>
+      <d:Tags>vlc foss cross-platform multimedia audio video mp3 dvd avi media player admin</d:Tags>
+      <d:Copyright m:null="true"></d:Copyright>
+      <d:Created m:type="Edm.DateTime">2026-09-22T18:25:08.01</d:Created>
+      <d:Dependencies>vlc.install:[3.0.24]:</d:Dependencies>
+      <d:DownloadCount m:type="Edm.Int32">0</d:DownloadCount>
+      <d:VersionDownloadCount m:type="Edm.Int32">112</d:VersionDownloadCount>
+      <d:GalleryDetailsUrl>https://community.chocolatey.org/packages/vlc/3.0.24</d:GalleryDetailsUrl>
+      <d:ReportAbuseUrl>https://community.chocolatey.org/package/ReportAbuse/vlc/3.0.24</d:ReportAbuseUrl>
+      <d:IconUrl>https://cdn.jsdelivr.net/gh/chocolatey-community/chocolatey-packages@3952380efd0776bea6d964ed4e28efa979b434d2/icons/vlc.png</d:IconUrl>
+      <d:IsLatestVersion m:type="Edm.Boolean">true</d:IsLatestVersion>
+      <d:IsAbsoluteLatestVersion m:type="Edm.Boolean">true</d:IsAbsoluteLatestVersion>
+      <d:IsPrerelease m:type="Edm.Boolean">false</d:IsPrerelease>
+      <d:Language m:null="true"></d:Language>
+      <d:Published m:type="Edm.DateTime">2026-09-22T18:25:08.01</d:Published>
+      <d:LicenseUrl>http://www.videolan.org/legal.html</d:LicenseUrl>
+      <d:RequireLicenseAcceptance m:type="Edm.Boolean">false</d:RequireLicenseAcceptance>
+      <d:PackageHash>c/mirRIC/PfTe3EYjz9CUjz+1zwTsLN5Q2QRDZYguxLIX7FwTPJIzCVB5A9v6E+t3WyBlCLVYe69sjuGEUANcQ==</d:PackageHash>
+      <d:PackageHashAlgorithm>SHA512</d:PackageHashAlgorithm>
+      <d:PackageSize m:type="Edm.Int64">3370</d:PackageSize>
+      <d:ProjectUrl>http://www.videolan.org/vlc/</d:ProjectUrl>
+      <d:ReleaseNotes m:null="true"></d:ReleaseNotes>
+      <d:ProjectSourceUrl>http://www.videolan.org/vlc/download-sources.html</d:ProjectSourceUrl>
+      <d:PackageSourceUrl>https://github.com/chocolatey-community/chocolatey-packages/tree/master/automatic/vlc</d:PackageSourceUrl>
+      <d:DocsUrl>https://wiki.videolan.org/Documentation:Documentation/</d:DocsUrl>
+      <d:MailingListUrl>https://forum.videolan.org/</d:MailingListUrl>
+      <d:BugTrackerUrl>https://code.videolan.org/videolan/vlc/-/issues/</d:BugTrackerUrl>
+      <d:IsApproved m:type="Edm.Boolean">true</d:IsApproved>
+      <d:PackageStatus>Approved</d:PackageStatus>
+      <d:PackageSubmittedStatus>Ready</d:PackageSubmittedStatus>
+      <d:PackageTestResultUrl>https://gist.github.com/choco-bot/b33911d18bab960b8b91e3a4ee8e223f</d:PackageTestResultUrl>
+      <d:PackageTestResultStatus>Passing</d:PackageTestResultStatus>
+      <d:PackageTestResultStatusDate m:type="Edm.DateTime">2026-09-23T02:15:39.977</d:PackageTestResultStatusDate>
+      <d:PackageValidationResultStatus>Passing</d:PackageValidationResultStatus>
+      <d:PackageValidationResultDate m:type="Edm.DateTime">2026-09-23T02:04:56.353</d:PackageValidationResultDate>
+      <d:PackageCleanupResultDate m:type="Edm.DateTime" m:null="true"></d:PackageCleanupResultDate>
+      <d:PackageReviewedDate m:type="Edm.DateTime">2026-09-23T02:17:15.093</d:PackageReviewedDate>
+      <d:PackageApprovedDate m:type="Edm.DateTime">2026-09-23T02:17:15.093</d:PackageApprovedDate>
+      <d:PackageReviewer></d:PackageReviewer>
+      <d:IsDownloadCacheAvailable m:type="Edm.Boolean">false</d:IsDownloadCacheAvailable>
+      <d:DownloadCacheStatus>Checked</d:DownloadCacheStatus>
+      <d:DownloadCacheDate m:type="Edm.DateTime">2026-09-23T03:21:35.8508563Z</d:DownloadCacheDate>
+      <d:DownloadCache m:null="true"></d:DownloadCache>
+      <d:PackageScanStatus>NotFlagged</d:PackageScanStatus>
+      <d:PackageScanResultDate m:type="Edm.DateTime">2026-09-23T02:17:15.093</d:PackageScanResultDate>
+      <d:PackageScanFlagResult>None</d:PackageScanFlagResult>
+    </m:properties>
+  </entry>
+  <entry>
+    <id>https://community.chocolatey.org/api/v2/Packages(Id='vlc',Version='3.0.23')</id>
+    <title type="text">vlc</title>
+    <summary type="text">VLC Media Player</summary>
+    <updated>2026-01-08T17:05:09Z</updated>
+    <author>
+      <name>VideoLAN Organization</name>
+    </author>
+    <link rel="edit-media" title="V2FeedPackage" href="Packages(Id='vlc',Version='3.0.23')/$value" />
+    <link rel="edit" title="V2FeedPackage" href="Packages(Id='vlc',Version='3.0.23')" />
+    <category term="CCR.Website.V2FeedPackage" scheme="http://schemas.microsoft.com/ado/2007/08/dataservices/scheme" />
+    <content type="application/zip" src="https://community.chocolatey.org/api/v2/package/vlc/3.0.23" />
+    <m:properties xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata" xmlns:d="http://schemas.microsoft.com/ado/2007/08/dataservices">
+      <d:Version>3.0.23</d:Version>
+      <d:Title>VLC media player</d:Title>
+      <d:Description>VLC is a free and open source cross-platform multimedia player and framework that plays most multimedia files as well as DVD, Audio CD, VCD, and various streaming protocols.
+
+![Screenshot](https://github.com/chocolatey-community/chocolatey-coreteampackages/blob/master/automatic/vlc/screenshot.png?raw=true)
+
+## Features
+
+- Plays Files, Discs, Webcams, Devices and Streams.
+- Fast - Hardware Decoding.
+- Plays most codecs with no codec packs needed - MPEG-2, MPEG-4, H.264, MKV, WebM, WMV, MP3...
+- Complete feature-set over the video, subtitle synchronisation, video and audio filters.
+- Runs on all platforms - Windows, Linux, Mac OS X, Unix, iOS, Android ...
+- Completely Free - no spyware, no ads and no user tracking.
+
+## Notes
+
+- Related packages: [vlc-skins](https://chocolatey.org/packages/vlc-skins) [vlc-nightly](https://chocolatey.org/packages/vlc-nightly)
+
+- **If the package is out of date please check [Version History](#versionhistory) for the latest submitted version. If you have a question, please ask it in [Chocolatey Community Package Discussions](https://github.com/chocolatey-community/chocolatey-packages/discussions) or raise an issue on the [Chocolatey Community Packages Repository](https://github.com/chocolatey-community/chocolatey-packages/issues) if you have problems with the package. Disqus comments will generally not be responded to.**</d:Description>
+      <d:Tags>vlc foss cross-platform multimedia audio video mp3 dvd avi media player admin</d:Tags>
+      <d:Copyright m:null="true"></d:Copyright>
+      <d:Created m:type="Edm.DateTime">2026-01-08T12:23:16.477</d:Created>
+      <d:Dependencies>vlc.install:[3.0.23]:</d:Dependencies>
+      <d:DownloadCount m:type="Edm.Int32">0</d:DownloadCount>
+      <d:VersionDownloadCount m:type="Edm.Int32">22</d:VersionDownloadCount>
+      <d:GalleryDetailsUrl>https://community.chocolatey.org/packages/vlc/3.0.23</d:GalleryDetailsUrl>
+      <d:ReportAbuseUrl>https://community.chocolatey.org/package/ReportAbuse/vlc/3.0.23</d:ReportAbuseUrl>
+      <d:IconUrl>https://cdn.jsdelivr.net/gh/chocolatey-community/chocolatey-packages@3952380efd0776bea6d964ed4e28efa979b434d2/icons/vlc.png</d:IconUrl>
+      <d:IsLatestVersion m:type="Edm.Boolean">true</d:IsLatestVersion>
+      <d:IsAbsoluteLatestVersion m:type="Edm.Boolean">true</d:IsAbsoluteLatestVersion>
+      <d:IsPrerelease m:type="Edm.Boolean">false</d:IsPrerelease>
+      <d:Language m:null="true"></d:Language>
+      <d:Published m:type="Edm.DateTime">2026-01-08T12:23:16.477</d:Published>
+      <d:LicenseUrl>http://www.videolan.org/legal.html</d:LicenseUrl>
+      <d:RequireLicenseAcceptance m:type="Edm.Boolean">false</d:RequireLicenseAcceptance>
+      <d:PackageHash>FSCjKaU+CPqFSPpMRBx3RAIu8X1LaeZFvCpHgVz1AHNimG9WlT/izl7889/Hrazik7Ort5MjiZl48wE8FOSoKQ==</d:PackageHash>
+      <d:PackageHashAlgorithm>SHA512</d:PackageHashAlgorithm>
+      <d:PackageSize m:type="Edm.Int64">3367</d:PackageSize>
+      <d:ProjectUrl>http://www.videolan.org/vlc/</d:ProjectUrl>
+      <d:ReleaseNotes m:null="true"></d:ReleaseNotes>
+      <d:ProjectSourceUrl>http://www.videolan.org/vlc/download-sources.html</d:ProjectSourceUrl>
+      <d:PackageSourceUrl>https://github.com/chocolatey-community/chocolatey-packages/tree/master/automatic/vlc</d:PackageSourceUrl>
+      <d:DocsUrl>https://wiki.videolan.org/Documentation:Documentation/</d:DocsUrl>
+      <d:MailingListUrl>https://forum.videolan.org/</d:MailingListUrl>
+      <d:BugTrackerUrl>https://code.videolan.org/videolan/vlc/-/issues/</d:BugTrackerUrl>
+      <d:IsApproved m:type="Edm.Boolean">true</d:IsApproved>
+      <d:PackageStatus>Approved</d:PackageStatus>
+      <d:PackageSubmittedStatus>Ready</d:PackageSubmittedStatus>
+      <d:PackageTestResultUrl>https://gist.github.com/choco-bot/13d9618dc170e8d6ddff5e878ae2fa4f</d:PackageTestResultUrl>
+      <d:PackageTestResultStatus>Passing</d:PackageTestResultStatus>
+      <d:PackageTestResultStatusDate m:type="Edm.DateTime">2026-01-08T15:43:34.377</d:PackageTestResultStatusDate>
+      <d:PackageValidationResultStatus>Passing</d:PackageValidationResultStatus>
+      <d:PackageValidationResultDate m:type="Edm.DateTime">2026-01-08T15:39:29.02</d:PackageValidationResultDate>
+      <d:PackageCleanupResultDate m:type="Edm.DateTime" m:null="true"></d:PackageCleanupResultDate>
+      <d:PackageReviewedDate m:type="Edm.DateTime">2026-01-08T16:17:01.527</d:PackageReviewedDate>
+      <d:PackageApprovedDate m:type="Edm.DateTime">2026-01-08T16:17:01.527</d:PackageApprovedDate>
+      <d:PackageReviewer></d:PackageReviewer>
+      <d:IsDownloadCacheAvailable m:type="Edm.Boolean">false</d:IsDownloadCacheAvailable>
+      <d:DownloadCacheStatus>Checked</d:DownloadCacheStatus>
+      <d:DownloadCacheDate m:type="Edm.DateTime">2026-01-08T17:17:26.9699497Z</d:DownloadCacheDate>
+      <d:DownloadCache m:null="true"></d:DownloadCache>
+      <d:PackageScanStatus>NotFlagged</d:PackageScanStatus>
+      <d:PackageScanResultDate m:type="Edm.DateTime">2026-01-08T16:17:01.527</d:PackageScanResultDate>
+      <d:PackageScanFlagResult>None</d:PackageScanFlagResult>
+    </m:properties>
+  </entry>
+  <entry>
+    <id>https://community.chocolatey.org/api/v2/Packages(Id='vlc',Version='3.0.21')</id>
+    <title type="text">vlc</title>
+    <summary type="text">VLC Media Player</summary>
+    <updated>2025-12-02T16:50:22Z</updated>
+    <author>
+      <name>VideoLAN Organization</name>
+    </author>
+    <link rel="edit-media" title="V2FeedPackage" href="Packages(Id='vlc',Version='3.0.21')/$value" />
+    <link rel="edit" title="V2FeedPackage" href="Packages(Id='vlc',Version='3.0.21')" />
+    <category term="CCR.Website.V2FeedPackage" scheme="http://schemas.microsoft.com/ado/2007/08/dataservices/scheme" />
+    <content type="application/zip" src="https://community.chocolatey.org/api/v2/package/vlc/3.0.21" />
+    <m:properties xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata" xmlns:d="http://schemas.microsoft.com/ado/2007/08/dataservices">
+      <d:Version>3.0.21</d:Version>
+      <d:Title>VLC media player</d:Title>
+      <d:Description>VLC is a free and open source cross-platform multimedia player and framework that plays most multimedia files as well as DVD, Audio CD, VCD, and various streaming protocols.
+
+![Screenshot](https://github.com/chocolatey-community/chocolatey-coreteampackages/blob/master/automatic/vlc/screenshot.png?raw=true)
+
+## Features
+
+- Plays Files, Discs, Webcams, Devices and Streams.
+- Fast - Hardware Decoding.
+- Plays most codecs with no codec packs needed - MPEG-2, MPEG-4, H.264, MKV, WebM, WMV, MP3...
+- Complete feature-set over the video, subtitle synchronisation, video and audio filters.
+- Runs on all platforms - Windows, Linux, Mac OS X, Unix, iOS, Android ...
+- Completely Free - no spyware, no ads and no user tracking.
+
+## Notes
+
+- Related packages: [vlc-skins](https://chocolatey.org/packages/vlc-skins) [vlc-nightly](https://chocolatey.org/packages/vlc-nightly)
+
+- **If the package is out of date please check [Version History](#versionhistory) for the latest submitted version. If you have a question, please ask it in [Chocolatey Community Package Discussions](https://github.com/chocolatey-community/chocolatey-packages/discussions) or raise an issue on the [Chocolatey Community Packages Repository](https://github.com/chocolatey-community/chocolatey-packages/issues) if you have problems with the package. Disqus comments will generally not be responded to.**</d:Description>
+      <d:Tags>vlc foss cross-platform multimedia audio video mp3 dvd avi media player admin</d:Tags>
+      <d:Copyright></d:Copyright>
+      <d:Created m:type="Edm.DateTime">2024-06-09T12:17:29.16</d:Created>
+      <d:Dependencies>vlc.install:[3.0.21]:</d:Dependencies>
+      <d:DownloadCount m:type="Edm.Int32">17285014</d:DownloadCount>
+      <d:VersionDownloadCount m:type="Edm.Int32">4857324</d:VersionDownloadCount>
+      <d:GalleryDetailsUrl>https://community.chocolatey.org/packages/vlc/3.0.21</d:GalleryDetailsUrl>
+      <d:ReportAbuseUrl>https://community.chocolatey.org/package/ReportAbuse/vlc/3.0.21</d:ReportAbuseUrl>
+      <d:IconUrl>https://cdn.jsdelivr.net/gh/chocolatey-community/chocolatey-packages@3952380efd0776bea6d964ed4e28efa979b434d2/icons/vlc.png</d:IconUrl>
+      <d:IsLatestVersion m:type="Edm.Boolean">true</d:IsLatestVersion>
+      <d:IsAbsoluteLatestVersion m:type="Edm.Boolean">true</d:IsAbsoluteLatestVersion>
+      <d:IsPrerelease m:type="Edm.Boolean">false</d:IsPrerelease>
+      <d:Language></d:Language>
+      <d:Published m:type="Edm.DateTime">2024-06-09T12:17:29.16</d:Published>
+      <d:LicenseUrl>http://www.videolan.org/legal.html</d:LicenseUrl>
+      <d:RequireLicenseAcceptance m:type="Edm.Boolean">false</d:RequireLicenseAcceptance>
+      <d:PackageHash>KnO4QkiE6ulvj7z3YOqOMAs52KU3WEijQq5po7+BZXM+Pcr0TGIS6Y4TaAdqobC6wpAbHpMeo3MU9+mIrSHQqQ==</d:PackageHash>
+      <d:PackageHashAlgorithm>SHA512</d:PackageHashAlgorithm>
+      <d:PackageSize m:type="Edm.Int64">387173</d:PackageSize>
+      <d:ProjectUrl>http://www.videolan.org/vlc/</d:ProjectUrl>
+      <d:ReleaseNotes></d:ReleaseNotes>
+      <d:ProjectSourceUrl>http://www.videolan.org/vlc/download-sources.html</d:ProjectSourceUrl>
+      <d:PackageSourceUrl>https://github.com/chocolatey-community/chocolatey-packages/tree/master/automatic/vlc</d:PackageSourceUrl>
+      <d:DocsUrl>https://wiki.videolan.org/Documentation:Documentation/</d:DocsUrl>
+      <d:MailingListUrl>https://forum.videolan.org/</d:MailingListUrl>
+      <d:BugTrackerUrl>https://code.videolan.org/videolan/vlc/-/issues/</d:BugTrackerUrl>
+      <d:IsApproved m:type="Edm.Boolean">true</d:IsApproved>
+      <d:PackageStatus>Approved</d:PackageStatus>
+      <d:PackageSubmittedStatus>Ready</d:PackageSubmittedStatus>
+      <d:PackageTestResultUrl>https://gist.github.com/choco-bot/84bd00b4c726012595774e860d25125b</d:PackageTestResultUrl>
+      <d:PackageTestResultStatus>Passing</d:PackageTestResultStatus>
+      <d:PackageTestResultStatusDate m:type="Edm.DateTime">2025-12-02T16:53:43.2865148Z</d:PackageTestResultStatusDate>
+      <d:PackageValidationResultStatus>Passing</d:PackageValidationResultStatus>
+      <d:PackageValidationResultDate m:type="Edm.DateTime">2024-06-09T12:53:00.44</d:PackageValidationResultDate>
+      <d:PackageCleanupResultDate m:type="Edm.DateTime" m:null="true"></d:PackageCleanupResultDate>
+      <d:PackageReviewedDate m:type="Edm.DateTime">2025-01-23T23:09:56.347</d:PackageReviewedDate>
+      <d:PackageApprovedDate m:type="Edm.DateTime">2024-06-09T13:38:10.18</d:PackageApprovedDate>
+      <d:PackageReviewer></d:PackageReviewer>
+      <d:IsDownloadCacheAvailable m:type="Edm.Boolean">false</d:IsDownloadCacheAvailable>
+      <d:DownloadCacheStatus>Checked</d:DownloadCacheStatus>
+      <d:DownloadCacheDate m:type="Edm.DateTime">2024-06-09T14:38:51.79</d:DownloadCacheDate>
+      <d:DownloadCache></d:DownloadCache>
+      <d:PackageScanStatus>NotFlagged</d:PackageScanStatus>
+      <d:PackageScanResultDate m:type="Edm.DateTime">2024-06-09T13:38:10.18</d:PackageScanResultDate>
+      <d:PackageScanFlagResult>None</d:PackageScanFlagResult>
+    </m:properties>
+  </entry>
+  <entry>
+    <id>https://community.chocolatey.org/api/v2/Packages(Id='vlc',Version='3.0.20')</id>
+    <title type="text">vlc</title>
+    <summary type="text">VLC Media Player</summary>
+    <updated>2025-09-28T16:04:55Z</updated>
+    <author>
+      <name>VideoLAN Organization</name>
+    </author>
+    <link rel="edit-media" title="V2FeedPackage" href="Packages(Id='vlc',Version='3.0.20')/$value" />
+    <link rel="edit" title="V2FeedPackage" href="Packages(Id='vlc',Version='3.0.20')" />
+    <category term="CCR.Website.V2FeedPackage" scheme="http://schemas.microsoft.com/ado/2007/08/dataservices/scheme" />
+    <content type="application/zip" src="https://community.chocolatey.org/api/v2/package/vlc/3.0.20" />
+    <m:properties xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata" xmlns:d="http://schemas.microsoft.com/ado/2007/08/dataservices">
+      <d:Version>3.0.20</d:Version>
+      <d:Title>VLC media player</d:Title>
+      <d:Description>VLC is a free and open source cross-platform multimedia player and framework that plays most multimedia files as well as DVD, Audio CD, VCD, and various streaming protocols.
+
+![Screenshot](https://github.com/chocolatey-community/chocolatey-coreteampackages/blob/master/automatic/vlc/screenshot.png?raw=true)
+
+## Features
+
+- Plays Files, Discs, Webcams, Devices and Streams.
+- Fast - Hardware Decoding.
+- Plays most codecs with no codec packs needed - MPEG-2, MPEG-4, H.264, MKV, WebM, WMV, MP3...
+- Complete feature-set over the video, subtitle synchronisation, video and audio filters.
+- Runs on all platforms - Windows, Linux, Mac OS X, Unix, iOS, Android ...
+- Completely Free - no spyware, no ads and no user tracking.
+
+## Notes
+
+- Related packages: [vlc-skins](https://chocolatey.org/packages/vlc-skins) [vlc-nightly](https://chocolatey.org/packages/vlc-nightly)
+
+- **If the package is out of date please check [Version History](#versionhistory) for the latest submitted version. If you have a question, please ask it in [Chocolatey Community Package Discussions](https://github.com/chocolatey-community/chocolatey-packages/discussions) or raise an issue on the [Chocolatey Community Packages Repository](https://github.com/chocolatey-community/chocolatey-packages/issues) if you have problems with the package. Disqus comments will generally not be responded to.**</d:Description>
+      <d:Tags>vlc foss cross-platform multimedia audio video mp3 dvd avi media player admin</d:Tags>
+      <d:Copyright></d:Copyright>
+      <d:Created m:type="Edm.DateTime">2023-11-02T00:13:17.17</d:Created>
+      <d:Dependencies>vlc.install:[3.0.20]:</d:Dependencies>
+      <d:DownloadCount m:type="Edm.Int32">17285014</d:DownloadCount>
+      <d:VersionDownloadCount m:type="Edm.Int32">1208708</d:VersionDownloadCount>
+      <d:GalleryDetailsUrl>https://community.chocolatey.org/packages/vlc/3.0.20</d:GalleryDetailsUrl>
+      <d:ReportAbuseUrl>https://community.chocolatey.org/package/ReportAbuse/vlc/3.0.20</d:ReportAbuseUrl>
+      <d:IconUrl>https://cdn.jsdelivr.net/gh/chocolatey-community/chocolatey-packages@3952380efd0776bea6d964ed4e28efa979b434d2/icons/vlc.png</d:IconUrl>
+      <d:IsLatestVersion m:type="Edm.Boolean">false</d:IsLatestVersion>
+      <d:IsAbsoluteLatestVersion m:type="Edm.Boolean">false</d:IsAbsoluteLatestVersion>
+      <d:IsPrerelease m:type="Edm.Boolean">false</d:IsPrerelease>
+      <d:Language></d:Language>
+      <d:Published m:type="Edm.DateTime">2023-11-02T00:13:17.17</d:Published>
+      <d:LicenseUrl>http://www.videolan.org/legal.html</d:LicenseUrl>
+      <d:RequireLicenseAcceptance m:type="Edm.Boolean">false</d:RequireLicenseAcceptance>
+      <d:PackageHash>AMUl+Q4ManaxWG8rU2qD7s7G65Cw8bLEpenmZLsoW+ZsOL8VgVjjykRDGiikxQ08kvKQHQ0MohvhlZh7nuuqhw==</d:PackageHash>
+      <d:PackageHashAlgorithm>SHA512</d:PackageHashAlgorithm>
+      <d:PackageSize m:type="Edm.Int64">387166</d:PackageSize>
+      <d:ProjectUrl>http://www.videolan.org/vlc/</d:ProjectUrl>
+      <d:ReleaseNotes></d:ReleaseNotes>
+      <d:ProjectSourceUrl>http://www.videolan.org/vlc/download-sources.html</d:ProjectSourceUrl>
+      <d:PackageSourceUrl>https://github.com/chocolatey-community/chocolatey-packages/tree/master/automatic/vlc</d:PackageSourceUrl>
+      <d:DocsUrl>https://wiki.videolan.org/Documentation:Documentation/</d:DocsUrl>
+      <d:MailingListUrl>https://forum.videolan.org/</d:MailingListUrl>
+      <d:BugTrackerUrl>https://code.videolan.org/videolan/vlc/-/issues/</d:BugTrackerUrl>
+      <d:IsApproved m:type="Edm.Boolean">true</d:IsApproved>
+      <d:PackageStatus>Approved</d:PackageStatus>
+      <d:PackageSubmittedStatus>Waiting</d:PackageSubmittedStatus>
+      <d:PackageTestResultUrl>https://gist.github.com/choco-bot/0108bb1d1d6286e38685c6a4ad745a36</d:PackageTestResultUrl>
+      <d:PackageTestResultStatus>Passing</d:PackageTestResultStatus>
+      <d:PackageTestResultStatusDate m:type="Edm.DateTime">2024-05-19T12:31:07.337</d:PackageTestResultStatusDate>
+      <d:PackageValidationResultStatus>Passing</d:PackageValidationResultStatus>
+      <d:PackageValidationResultDate m:type="Edm.DateTime">2023-11-02T00:50:31.093</d:PackageValidationResultDate>
+      <d:PackageCleanupResultDate m:type="Edm.DateTime" m:null="true"></d:PackageCleanupResultDate>
+      <d:PackageReviewedDate m:type="Edm.DateTime">2024-05-19T12:31:07.49</d:PackageReviewedDate>
+      <d:PackageApprovedDate m:type="Edm.DateTime">2023-11-03T16:57:35.647</d:PackageApprovedDate>
+      <d:PackageReviewer>Pauby</d:PackageReviewer>
+      <d:IsDownloadCacheAvailable m:type="Edm.Boolean">false</d:IsDownloadCacheAvailable>
+      <d:DownloadCacheStatus>Checked</d:DownloadCacheStatus>
+      <d:DownloadCacheDate m:type="Edm.DateTime">2023-11-03T17:58:38.16</d:DownloadCacheDate>
+      <d:DownloadCache></d:DownloadCache>
+      <d:PackageScanStatus>NotFlagged</d:PackageScanStatus>
+      <d:PackageScanResultDate m:type="Edm.DateTime">2023-11-03T16:57:35.647</d:PackageScanResultDate>
+      <d:PackageScanFlagResult>None</d:PackageScanFlagResult>
+    </m:properties>
+  </entry>
+  <entry>
+    <id>https://community.chocolatey.org/api/v2/Packages(Id='vlc',Version='3.0.16')</id>
+    <title type="text">vlc</title>
+    <summary type="text">VLC Media Player</summary>
+    <updated>2025-09-28T09:34:50Z</updated>
+    <author>
+      <name>VideoLAN Organization</name>
+    </author>
+    <link rel="edit-media" title="V2FeedPackage" href="Packages(Id='vlc',Version='3.0.16')/$value" />
+    <link rel="edit" title="V2FeedPackage" href="Packages(Id='vlc',Version='3.0.16')" />
+    <category term="CCR.Website.V2FeedPackage" scheme="http://schemas.microsoft.com/ado/2007/08/dataservices/scheme" />
+    <content type="application/zip" src="https://community.chocolatey.org/api/v2/package/vlc/3.0.16" />
+    <m:properties xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata" xmlns:d="http://schemas.microsoft.com/ado/2007/08/dataservices">
+      <d:Version>3.0.16</d:Version>
+      <d:Title>VLC media player</d:Title>
+      <d:Description>VLC is a free and open source cross-platform multimedia player and framework that plays most multimedia files as well as DVD, Audio CD, VCD, and various streaming protocols.
+
+![Screenshot](https://i.imgur.com/DEG19Fs.png)
+
+## Features
+
+- Plays Files, Discs, Webcams, Devices and Streams.
+- Fast - Hardware Decoding.
+- Plays most codecs with no codec packs needed - MPEG-2, MPEG-4, H.264, MKV, WebM, WMV, MP3...
+- Complete feature-set over the video, subtitle synchronisation, video and audio filters.
+- Runs on all platforms - Windows, Linux, Mac OS X, Unix, iOS, Android ...
+- Completely Free - no spyware, no ads and no user tracking.
+
+## Package parameters
+
+- `/Language:en` - Two letter language code: nl, en, fr ...
+
+
+Example: `choco install --params "/Language:fr"` *Will set the language of VLC to french*
+
+## Notes
+
+- Related packages: [vlc-skins](https://chocolatey.org/packages/vlc-skins) [vlc-nightly](https://chocolatey.org/packages/vlc-nightly)</d:Description>
+      <d:Tags>vlc foss cross-platform multimedia audio video mp3 dvd avi media player admin</d:Tags>
+      <d:Copyright></d:Copyright>
+      <d:Created m:type="Edm.DateTime">2021-06-23T12:12:48.13</d:Created>
+      <d:Dependencies>chocolatey-core.extension:1.3.3:</d:Dependencies>
+      <d:DownloadCount m:type="Edm.Int32">17285014</d:DownloadCount>
+      <d:VersionDownloadCount m:type="Edm.Int32">1476205</d:VersionDownloadCount>
+      <d:GalleryDetailsUrl>https://community.chocolatey.org/packages/vlc/3.0.16</d:GalleryDetailsUrl>
+      <d:ReportAbuseUrl>https://community.chocolatey.org/package/ReportAbuse/vlc/3.0.16</d:ReportAbuseUrl>
+      <d:IconUrl>https://cdn.jsdelivr.net/gh/chocolatey-community/chocolatey-coreteampackages@3952380efd0776bea6d964ed4e28efa979b434d2/icons/vlc.png</d:IconUrl>
+      <d:IsLatestVersion m:type="Edm.Boolean">false</d:IsLatestVersion>
+      <d:IsAbsoluteLatestVersion m:type="Edm.Boolean">false</d:IsAbsoluteLatestVersion>
+      <d:IsPrerelease m:type="Edm.Boolean">false</d:IsPrerelease>
+      <d:Language></d:Language>
+      <d:Published m:type="Edm.DateTime">2021-06-23T12:12:48.13</d:Published>
+      <d:LicenseUrl>http://www.videolan.org/legal.html</d:LicenseUrl>
+      <d:RequireLicenseAcceptance m:type="Edm.Boolean">false</d:RequireLicenseAcceptance>
+      <d:PackageHash>AKDAR7UjnNxOi65Xt8UtgB5lcd4ROi0UqM81iJJ3kEb97XYvnautsRXSj+lljDig6CjRL+OYkMy8tNcBplYZaA==</d:PackageHash>
+      <d:PackageHashAlgorithm>SHA512</d:PackageHashAlgorithm>
+      <d:PackageSize m:type="Edm.Int64">84032623</d:PackageSize>
+      <d:ProjectUrl>http://www.videolan.org/vlc/</d:ProjectUrl>
+      <d:ReleaseNotes></d:ReleaseNotes>
+      <d:ProjectSourceUrl>http://www.videolan.org/vlc/download-sources.html</d:ProjectSourceUrl>
+      <d:PackageSourceUrl>https://github.com/chocolatey-community/chocolatey-coreteampackages/tree/master/automatic/vlc</d:PackageSourceUrl>
+      <d:DocsUrl></d:DocsUrl>
+      <d:MailingListUrl></d:MailingListUrl>
+      <d:BugTrackerUrl></d:BugTrackerUrl>
+      <d:IsApproved m:type="Edm.Boolean">true</d:IsApproved>
+      <d:PackageStatus>Approved</d:PackageStatus>
+      <d:PackageSubmittedStatus>Ready</d:PackageSubmittedStatus>
+      <d:PackageTestResultUrl>https://gist.github.com/f054c620683d485dc02d1cca389f9913</d:PackageTestResultUrl>
+      <d:PackageTestResultStatus>Passing</d:PackageTestResultStatus>
+      <d:PackageTestResultStatusDate m:type="Edm.DateTime">2021-06-23T13:28:23.163</d:PackageTestResultStatusDate>
+      <d:PackageValidationResultStatus>Passing</d:PackageValidationResultStatus>
+      <d:PackageValidationResultDate m:type="Edm.DateTime">2021-06-23T12:46:36.83</d:PackageValidationResultDate>
+      <d:PackageCleanupResultDate m:type="Edm.DateTime" m:null="true"></d:PackageCleanupResultDate>
+      <d:PackageReviewedDate m:type="Edm.DateTime">2021-06-23T14:13:48.56</d:PackageReviewedDate>
+      <d:PackageApprovedDate m:type="Edm.DateTime">2021-06-23T14:13:48.56</d:PackageApprovedDate>
+      <d:PackageReviewer></d:PackageReviewer>
+      <d:IsDownloadCacheAvailable m:type="Edm.Boolean">false</d:IsDownloadCacheAvailable>
+      <d:DownloadCacheStatus>Checked</d:DownloadCacheStatus>
+      <d:DownloadCacheDate m:type="Edm.DateTime">2021-06-23T15:16:54.883</d:DownloadCacheDate>
+      <d:DownloadCache></d:DownloadCache>
+      <d:PackageScanStatus>NotFlagged</d:PackageScanStatus>
+      <d:PackageScanResultDate m:type="Edm.DateTime">2021-06-23T14:13:48.56</d:PackageScanResultDate>
+      <d:PackageScanFlagResult>None</d:PackageScanFlagResult>
+    </m:properties>
+  </entry>
+  <entry>
+    <id>https://community.chocolatey.org/api/v2/Packages(Id='vlc',Version='3.0.5')</id>
+    <title type="text">vlc</title>
+    <summary type="text">VLC Media Player</summary>
+    <updated>2025-09-28T00:34:47Z</updated>
+    <author>
+      <name>VideoLAN Organization</name>
+    </author>
+    <link rel="edit-media" title="V2FeedPackage" href="Packages(Id='vlc',Version='3.0.5')/$value" />
+    <link rel="edit" title="V2FeedPackage" href="Packages(Id='vlc',Version='3.0.5')" />
+    <category term="CCR.Website.V2FeedPackage" scheme="http://schemas.microsoft.com/ado/2007/08/dataservices/scheme" />
+    <content type="application/zip" src="https://community.chocolatey.org/api/v2/package/vlc/3.0.5" />
+    <m:properties xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata" xmlns:d="http://schemas.microsoft.com/ado/2007/08/dataservices">
+      <d:Version>3.0.5</d:Version>
+      <d:Title>VLC media player</d:Title>
+      <d:Description>VLC is a free and open source cross-platform multimedia player and framework that plays most multimedia files as well as DVD, Audio CD, VCD, and various streaming protocols.
+
+![Screenshot](https://i.imgur.com/DEG19Fs.png)
+
+## Features
+
+- Plays Files, Discs, Webcams, Devices and Streams.
+- Fast - Hardware Decoding.
+- Plays most codecs with no codec packs needed - MPEG-2, MPEG-4, H.264, MKV, WebM, WMV, MP3...
+- Complete feature-set over the video, subtitle synchronisation, video and audio filters.
+- Runs on all platforms - Windows, Linux, Mac OS X, Unix, iOS, Android ...
+- Completely Free - no spyware, no ads and no user tracking.
+
+## Package parameters
+
+- `/Language:en` - Two letter language code: nl, en, fr ...
+
+Example: `choco install --params "'/Language:fr'"` *Will set the language of VLC to french*</d:Description>
+      <d:Tags>vlc foss cross-platform multimedia audio video mp3 dvd avi media player admin</d:Tags>
+      <d:Copyright></d:Copyright>
+      <d:Created m:type="Edm.DateTime">2018-12-30T00:10:18.63</d:Created>
+      <d:Dependencies>chocolatey-core.extension:1.3.3:</d:Dependencies>
+      <d:DownloadCount m:type="Edm.Int32">17285014</d:DownloadCount>
+      <d:VersionDownloadCount m:type="Edm.Int32">84367</d:VersionDownloadCount>
+      <d:GalleryDetailsUrl>https://community.chocolatey.org/packages/vlc/3.0.5</d:GalleryDetailsUrl>
+      <d:ReportAbuseUrl>https://community.chocolatey.org/package/ReportAbuse/vlc/3.0.5</d:ReportAbuseUrl>
+      <d:IconUrl>https://cdn.jsdelivr.net/gh/chocolatey/chocolatey-coreteampackages@3952380efd0776bea6d964ed4e28efa979b434d2/icons/vlc.png</d:IconUrl>
+      <d:IsLatestVersion m:type="Edm.Boolean">false</d:IsLatestVersion>
+      <d:IsAbsoluteLatestVersion m:type="Edm.Boolean">false</d:IsAbsoluteLatestVersion>
+      <d:IsPrerelease m:type="Edm.Boolean">false</d:IsPrerelease>
+      <d:Language></d:Language>
+      <d:Published m:type="Edm.DateTime">2018-12-30T00:10:18.63</d:Published>
+      <d:LicenseUrl>http://www.videolan.org/legal.html</d:LicenseUrl>
+      <d:RequireLicenseAcceptance m:type="Edm.Boolean">false</d:RequireLicenseAcceptance>
+      <d:PackageHash>i/tFnWBFKx6FicppZYIAj6lijS7tlDiwfxykFAthD0jmNlYm/6oy82GeV/WIvPjTBWDVsM5l1AnT8KW4uDAycg==</d:PackageHash>
+      <d:PackageHashAlgorithm>SHA512</d:PackageHashAlgorithm>
+      <d:PackageSize m:type="Edm.Int64">82319550</d:PackageSize>
+      <d:ProjectUrl>http://www.videolan.org/vlc/</d:ProjectUrl>
+      <d:ReleaseNotes></d:ReleaseNotes>
+      <d:ProjectSourceUrl>http://www.videolan.org/vlc/download-sources.html</d:ProjectSourceUrl>
+      <d:PackageSourceUrl>https://github.com/chocolatey/chocolatey-coreteampackages/tree/master/automatic/vlc</d:PackageSourceUrl>
+      <d:DocsUrl></d:DocsUrl>
+      <d:MailingListUrl></d:MailingListUrl>
+      <d:BugTrackerUrl></d:BugTrackerUrl>
+      <d:IsApproved m:type="Edm.Boolean">true</d:IsApproved>
+      <d:PackageStatus>Approved</d:PackageStatus>
+      <d:PackageSubmittedStatus>Ready</d:PackageSubmittedStatus>
+      <d:PackageTestResultUrl>https://gist.github.com/0f08e796b3f831227fb5237540787216</d:PackageTestResultUrl>
+      <d:PackageTestResultStatus>Passing</d:PackageTestResultStatus>
+      <d:PackageTestResultStatusDate m:type="Edm.DateTime">2018-12-30T00:52:18.027</d:PackageTestResultStatusDate>
+      <d:PackageValidationResultStatus>Passing</d:PackageValidationResultStatus>
+      <d:PackageValidationResultDate m:type="Edm.DateTime">2018-12-30T00:41:37.493</d:PackageValidationResultDate>
+      <d:PackageCleanupResultDate m:type="Edm.DateTime" m:null="true"></d:PackageCleanupResultDate>
+      <d:PackageReviewedDate m:type="Edm.DateTime">2018-12-30T00:52:18.09</d:PackageReviewedDate>
+      <d:PackageApprovedDate m:type="Edm.DateTime">2018-12-30T00:52:18.09</d:PackageApprovedDate>
+      <d:PackageReviewer></d:PackageReviewer>
+      <d:IsDownloadCacheAvailable m:type="Edm.Boolean">false</d:IsDownloadCacheAvailable>
+      <d:DownloadCacheStatus>Checked</d:DownloadCacheStatus>
+      <d:DownloadCacheDate m:type="Edm.DateTime">2018-12-30T01:52:39.093</d:DownloadCacheDate>
+      <d:DownloadCache></d:DownloadCache>
+      <d:PackageScanStatus>NotFlagged</d:PackageScanStatus>
+      <d:PackageScanResultDate m:type="Edm.DateTime">2018-12-30T01:15:45.147</d:PackageScanResultDate>
+      <d:PackageScanFlagResult>Unknown</d:PackageScanFlagResult>
+    </m:properties>
+  </entry>
+  <link rel="next" href="https://community.chocolatey.org/api/v2/FindPackagesById?id='vlc'&amp;$orderby=Published%20desc&amp;$top=6&amp;$skiptoken='1759019687793','vlc','3.0.5'" />
+</feed>

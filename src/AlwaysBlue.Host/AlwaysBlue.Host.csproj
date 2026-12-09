@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>AlwaysBlue.Host</RootNamespace>
+    <!-- AlwaysBlueService.exe: the command line and the Windows service (serve). It shares the install folder with the
+         GUI's AlwaysBlue.exe, and Windows file names ignore case, so the two cannot both be called alwaysblue. -->
+    <AssemblyName>AlwaysBlueService</AssemblyName>
+    <!-- The same icon as the GUI (scripts\New-AlwaysBlueIcons.ps1 builds it), so the exe and the service show it too. -->
+    <ApplicationIcon>..\AlwaysBlue.GUI\Assets\alwaysblue.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AlwaysBlue.Core\AlwaysBlue.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="8.0.1" />
+  </ItemGroup>
+
+</Project>

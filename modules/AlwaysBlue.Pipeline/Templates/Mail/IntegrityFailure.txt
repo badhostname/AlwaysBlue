@@ -1,0 +1,23 @@
+SECURITY: {{DisplayName}} {{Version}} failed its integrity check. The download is quarantined.
+
+[{{ErrorCode}}] {{Error}}
+
+Nothing was packaged or published. AlwaysBlue will not fetch this version again on its own: a vendor
+change (new signing certificate, re-released installer) looks the same as a tampered download, so a
+person decides.
+
+App         {{DisplayName}} ({{App}}), {{Company}}
+Version     {{Version}} (current: {{PreviousVersion}})
+Source      {{Uri}}
+Found by    {{Provider}} {{SourceApp}}, {{DiscoveredUtc}}
+SHA256      {{Sha256}}
+Signer      {{Signer}}
+Quarantine  {{QuarantinePath}}
+Log         {{LogPath}}
+
+What to do
+  1. Check the vendor's download page and signing certificate against the quarantined file.
+  2. If the vendor changed, update Integrity in catalog\{{App}}.json (signer subject, thumbprint or pinned hash).
+  3. Then fetch it again: AlwaysBlueService run --name {{App}} --force. Leave it quarantined otherwise.
+
+Run {{RunId}} on {{Host}}, {{Now}}. Sent by AlwaysBlue.

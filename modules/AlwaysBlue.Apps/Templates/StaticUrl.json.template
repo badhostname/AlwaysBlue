@@ -1,0 +1,22 @@
+{
+    "Name": "{{Application}}",
+    "Source": "{{Source}}",
+    "Fragile": {{Fragile}},
+    "Get": {
+        "Download": {
+            "Uri": "{{Uri}}"
+        },
+        "MatchVersion": "{{MatchVersion}}"
+    },
+    "Install": {
+        "Setup": "",
+        "Physical": {
+            "Arguments": "",
+            "PostInstall": []
+        },
+        "Virtual": {
+            "Arguments": "",
+            "PostInstall": []
+        }
+    }
+}

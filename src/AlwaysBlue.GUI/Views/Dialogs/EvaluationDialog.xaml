@@ -1,0 +1,52 @@
+<!-- AlwaysBlue: Evaluation - record where a published version stands with the technician looking at it
+     (the same record `AlwaysBlueService evaluate` writes). The dialog owns the width; the form never sets one. -->
+<UserControl x:Class="AlwaysBlue.Views.Dialogs.EvaluationDialog"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:vm="clr-namespace:AlwaysBlue.ViewModels"
+             MinWidth="420">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="600">
+        <StackPanel Margin="0,0,8,0">
+            <TextBlock Text="{Binding Headline}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap"/>
+            <TextBlock Text="Where this version stands with the technician evaluating it. Nothing here changes the app policy or Intune; the record is kept in the run history and shown in Apps and on Home."
+                       FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" Margin="0,4,0,12"/>
+
+            <Border Background="{DynamicResource RunErrorBgBrush}" CornerRadius="4" Padding="10,6" Margin="0,0,0,12"
+                    Visibility="{Binding Error, Converter={StaticResource EmptyToVis}}">
+                <TextBlock Text="{Binding Error}" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}"/>
+            </Border>
+
+            <StackPanel Margin="0,0,0,10">
+                <TextBlock Text="Status" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Evaluate.Status}"/>
+                <ComboBox ItemsSource="{x:Static vm:EvaluationViewModel.StatusChoices}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                          SelectedValue="{Binding Status}" AutomationProperties.AutomationId="EvaluateStatus"/>
+            </StackPanel>
+
+            <StackPanel Margin="0,0,0,10">
+                <DockPanel Margin="0,0,0,4">
+                    <Button DockPanel.Dock="Right" Content="Add me" Command="{Binding AssignToMeCommand}" Padding="8,2" FontSize="11.5"
+                            ToolTip="{StaticResource Help.Evaluate.AssignMe}" AutomationProperties.AutomationId="EvaluateAssignMe"/>
+                    <TextBlock Text="Assign to (one technician per line, as name@domain)" Style="{StaticResource FieldLabel}" Margin="0" VerticalAlignment="Center"
+                               TextWrapping="Wrap" ToolTip="{StaticResource Help.Evaluate.AssignTo}"/>
+                </DockPanel>
+                <TextBox Text="{Binding AssignToText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="52" MaxHeight="120"
+                         VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12" AutomationProperties.AutomationId="EvaluateAssignTo"/>
+                <TextBlock Text="Leave it as it is to keep the current assignees. Assigning a Pending version moves it to In progress unless you pick another status."
+                           FontSize="11.5" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" Margin="0,3,0,0"/>
+            </StackPanel>
+
+            <StackPanel Margin="0,0,0,10" Visibility="{Binding HasNotesSoFar, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="Notes so far" Style="{StaticResource FieldLabel}"/>
+                <TextBox Text="{Binding NotesSoFar, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="140" VerticalScrollBarVisibility="Auto"
+                         FontSize="12"/>
+            </StackPanel>
+
+            <StackPanel>
+                <TextBlock Text="Add a note (stamped with the time and your name)" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Evaluate.Notes}"/>
+                <TextBox Text="{Binding NotesText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" MaxHeight="160"
+                         VerticalScrollBarVisibility="Auto" AutomationProperties.AutomationId="EvaluateNotes"/>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

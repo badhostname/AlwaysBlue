@@ -1,0 +1,38 @@
+# A made-up package for the tests: root-level defaults, per-installer overrides, scopes and platforms.
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.12.0.schema.json
+
+PackageIdentifier: Contoso.Tool
+PackageVersion: 2.10.0
+InstallerType: wix
+InstallerSwitches:
+  Silent: /qn
+  Log: /l*v "<LOGPATH>"
+MinimumOSVersion: 10.0.17763.0
+ReleaseDate: 2026-10-01
+Installers:
+- Architecture: x64
+  Scope: machine
+  InstallerUrl: https://download.contoso.example/tool/2.10.0/ContosoTool-x64.msi
+  InstallerSha256: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+  ProductCode: '{11111111-1111-1111-1111-111111111111}'
+  AppsAndFeaturesEntries:
+  - UpgradeCode: '{22222222-2222-2222-2222-222222222222}'
+- Architecture: x64
+  Scope: user
+  InstallerType: inno
+  InstallerUrl: https://download.contoso.example/tool/2.10.0/ContosoToolUser-x64.exe
+  InstallerSha256: BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+  InstallerSwitches:
+    Silent: /VERYSILENT
+- Architecture: arm64
+  Scope: machine
+  InstallerUrl: "https://download.contoso.example/get?file=arm64&v=2.10.0"
+  InstallerSha256: CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+- Architecture: x64
+  Platform:
+  - Windows.Universal
+  InstallerType: msix
+  InstallerUrl: https://download.contoso.example/tool/2.10.0/ContosoTool.msix
+  InstallerSha256: DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+ManifestType: installer
+ManifestVersion: 1.12.0

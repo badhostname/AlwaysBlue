@@ -1,0 +1,15 @@
+<!-- AlwaysBlue: an app's icon in a list row or a header - the picture when it has
+     loaded, else a package glyph. Binding Visual.Icon is what starts the load, so
+     a virtualized list only loads the rows on screen. -->
+<UserControl x:Class="AlwaysBlue.Views.AppIcon"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Root" Focusable="False" IsTabStop="False">
+    <Grid Width="{Binding Size, ElementName=Root}" Height="{Binding Size, ElementName=Root}">
+        <TextBlock Text="&#xE7B8;" FontFamily="Segoe MDL2 Assets" FontSize="{Binding GlyphSize, ElementName=Root}"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}"
+                   Visibility="{Binding Visual.HasIcon, ElementName=Root, Converter={StaticResource InverseBoolToVisibilityConverter}, FallbackValue=Visible}"/>
+        <Image Source="{Binding Visual.Icon, ElementName=Root}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"
+               Visibility="{Binding Visual.HasIcon, ElementName=Root, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"/>
+    </Grid>
+</UserControl>

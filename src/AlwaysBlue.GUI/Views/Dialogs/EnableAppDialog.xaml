@@ -1,0 +1,108 @@
+<!-- AlwaysBlue: Add to Apps - set up one catalog app as an app policy (catalog\<Name>.json). -->
+<UserControl x:Class="AlwaysBlue.Views.Dialogs.EnableAppDialog"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:dialogs="clr-namespace:AlwaysBlue.Views.Dialogs"
+             xmlns:vm="clr-namespace:AlwaysBlue.ViewModels"
+             MinWidth="420">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="600">
+        <StackPanel Margin="0,0,8,0">
+            <TextBlock Text="{Binding ProviderLine}" FontSize="12" TextWrapping="Wrap"
+                       Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,12"/>
+
+            <!-- What went wrong last time Create was pressed -->
+            <Border Background="{DynamicResource RunErrorBgBrush}" CornerRadius="4" Padding="10,6" Margin="0,0,0,12"
+                    Visibility="{Binding Error, Converter={StaticResource EmptyToVis}}">
+                <TextBlock Text="{Binding Error}" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}"/>
+            </Border>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <StackPanel Grid.Column="0" Grid.Row="0" Margin="0,0,0,10">
+                    <TextBlock Text="Policy name (file name)" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Enable.Name}"/>
+                    <ui:TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="EnableName"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Grid.Row="0" Margin="0,0,0,10">
+                    <TextBlock Text="Display name" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Enable.DisplayName}"/>
+                    <ui:TextBox Text="{Binding DisplayName, UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel>
+                <StackPanel Grid.Column="0" Grid.Row="1" Margin="0,0,0,10">
+                    <TextBlock Text="Company" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Enable.Company}"/>
+                    <ui:TextBox Text="{Binding Company, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Vendor, e.g. Google"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Grid.Row="1" Margin="0,0,0,10">
+                    <TextBlock Text="Template bundle" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Enable.TemplateBundle}"/>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Browse..." Command="{Binding BrowseTemplateCommand}" Margin="6,0,0,0" Padding="10,4"
+                                ToolTip="{StaticResource Help.Enable.Browse}"/>
+                        <ui:TextBox Text="{Binding TemplateBundle, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Optional: a Wrapp bundle folder"/>
+                    </DockPanel>
+                </StackPanel>
+            </Grid>
+
+            <!-- Versions and the filter -->
+            <Border Style="{StaticResource FormCard}" Padding="12" Margin="0,4,0,10">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,8">
+                        <Button DockPanel.Dock="Right" Command="{Binding CheckVersionsCommand}" Padding="12,4"
+                                ToolTip="{StaticResource Help.Enable.CheckVersions}" AutomationProperties.AutomationId="EnableCheckVersions">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock Text="Check versions" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Text="Which download to take" Style="{StaticResource FormCardHeader}" Margin="0" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <TextBlock Text="{Binding Status}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+                    <ProgressBar IsIndeterminate="True" Height="3" Margin="0,0,0,8"
+                                 Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"/>
+                    <dialogs:CandidatesGrid Visibility="{Binding Candidates.Count, Converter={StaticResource IntToVis}}" Margin="0,0,0,10"/>
+
+                    <TextBlock Text="Filter: which download" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Enable.Select}"/>
+                    <ItemsControl ItemsSource="{Binding SelectRows}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,0,0,4">
+                                    <Button DockPanel.Dock="Right" Padding="6,2" Margin="6,0,0,0" Background="Transparent" BorderThickness="0"
+                                            Command="{Binding DataContext.RemoveSelectRowCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}" ToolTip="{StaticResource Help.Filter.RemoveRow}">
+                                        <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"/>
+                                    </Button>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="160"/>
+                                            <ColumnDefinition Width="140"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <ui:TextBox Grid.Column="0" Text="{Binding Key, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Property"/>
+                                        <ComboBox Grid.Column="1" Margin="6,0" ItemsSource="{x:Static vm:FilterRow.Operators}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                                  SelectedValue="{Binding Op}" ToolTip="{StaticResource Help.Filter.Operator}" AutomationProperties.AutomationId="FilterOperator"/>
+                                        <ui:TextBox Grid.Column="2" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{Binding ValueHint}"
+                                                    Visibility="{Binding ShowValue, Converter={StaticResource BoolToVis}}"/>
+                                    </Grid>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Content="Add filter" Command="{Binding AddSelectRowCommand}" HorizontalAlignment="Left" Padding="10,3" Margin="0,4,0,0"
+                            ToolTip="{StaticResource Help.Enable.AddFilter}"/>
+                </StackPanel>
+            </Border>
+
+            <CheckBox IsChecked="{Binding EnableNow}" ToolTip="{StaticResource Help.Enable.EnableNow}">
+                <TextBlock TextWrapping="Wrap" Text="Turn on Enabled now: scheduled runs start checking it right away"/>
+            </CheckBox>
+            <TextBlock Text="Left off, the app is added switched off so you can review it in Apps first; turn on Enabled there when it's ready."
+                       TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,4,0,0"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

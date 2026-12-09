@@ -1,0 +1,1 @@
+[AlwaysBlue] {{DisplayName}} {{Version}} is packaged (not published)

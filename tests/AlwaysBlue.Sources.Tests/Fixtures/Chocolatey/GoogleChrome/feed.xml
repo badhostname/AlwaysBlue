@@ -1,0 +1,422 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<feed xml:base="https://community.chocolatey.org/api/v2/" xmlns:d="http://schemas.microsoft.com/ado/2007/08/dataservices" xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata" xmlns="http://www.w3.org/2005/Atom">
+  <title type="text">FindPackagesById</title>
+  <id>https://community.chocolatey.org/api/v2/FindPackagesById</id>
+  <updated>2026-10-28T01:44:00Z</updated>
+  <link rel="self" title="FindPackagesById" href="FindPackagesById" />
+  <entry>
+    <id>https://community.chocolatey.org/api/v2/Packages(Id='GoogleChrome',Version='157.0.8103.15')</id>
+    <title type="text">GoogleChrome</title>
+    <summary type="text"></summary>
+    <updated>2026-10-23T03:45:31Z</updated>
+    <author>
+      <name>Google LLC.</name>
+    </author>
+    <link rel="edit-media" title="V2FeedPackage" href="Packages(Id='GoogleChrome',Version='157.0.8103.15')/$value" />
+    <link rel="edit" title="V2FeedPackage" href="Packages(Id='GoogleChrome',Version='157.0.8103.15')" />
+    <category term="CCR.Website.V2FeedPackage" scheme="http://schemas.microsoft.com/ado/2007/08/dataservices/scheme" />
+    <content type="application/zip" src="https://community.chocolatey.org/api/v2/package/GoogleChrome/157.0.8103.15" />
+    <m:properties xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata" xmlns:d="http://schemas.microsoft.com/ado/2007/08/dataservices">
+      <d:Version>157.0.8103.15</d:Version>
+      <d:Title>Google Chrome</d:Title>
+      <d:Description>Chrome is a fast, simple, and secure web browser, built for the modern web.
+
+### Notes
+
+- This package uses Chrome's administrative MSI installer and installs the 32-bit on 32-bit OSes and the 64-bit version on 64-bit OSes. If this package is installed on a 64-bit OS and the 32-bit version of Chrome is already installed, the package keeps installing/updating the 32-bit version of Chrome.
+- This package always installs the latest version of Google Chrome, regardless of the version specified in the package. Google does not officially offer older versions of Chrome for download. Because of this you may get checksum mismatch between the time Google releases a new installer, and the package is automatically updated.
+- **If the package is out of date please check [Version History](#versionhistory) for the latest submitted version. If you have a question, please ask it in [Chocolatey Community Package Discussions](https://github.com/chocolatey-community/chocolatey-packages/discussions) or raise an issue on the [Chocolatey Community Packages Repository](https://github.com/chocolatey-community/chocolatey-packages/issues) if you have problems with the package. Disqus comments will generally not be responded to.**</d:Description>
+      <d:Tags>google chrome web internet browser admin</d:Tags>
+      <d:Copyright m:null="true"></d:Copyright>
+      <d:Created m:type="Edm.DateTime">2026-10-23T00:16:38.23</d:Created>
+      <d:Dependencies>chocolatey-core.extension:1.3.3:</d:Dependencies>
+      <d:DownloadCount m:type="Edm.Int32">0</d:DownloadCount>
+      <d:VersionDownloadCount m:type="Edm.Int32">120</d:VersionDownloadCount>
+      <d:GalleryDetailsUrl>https://community.chocolatey.org/packages/GoogleChrome/157.0.8103.15</d:GalleryDetailsUrl>
+      <d:ReportAbuseUrl>https://community.chocolatey.org/package/ReportAbuse/GoogleChrome/157.0.8103.15</d:ReportAbuseUrl>
+      <d:IconUrl>https://cdn.jsdelivr.net/gh/chocolatey-community/chocolatey-packages@edba4a5849ff756e767cba86641bea97ff5721fe/icons/chrome.svg</d:IconUrl>
+      <d:IsLatestVersion m:type="Edm.Boolean">true</d:IsLatestVersion>
+      <d:IsAbsoluteLatestVersion m:type="Edm.Boolean">true</d:IsAbsoluteLatestVersion>
+      <d:IsPrerelease m:type="Edm.Boolean">false</d:IsPrerelease>
+      <d:Language m:null="true"></d:Language>
+      <d:Published m:type="Edm.DateTime">2026-10-23T00:16:38.23</d:Published>
+      <d:LicenseUrl>https://www.google.it/intl/en/chrome/browser/privacy/eula_text.html</d:LicenseUrl>
+      <d:RequireLicenseAcceptance m:type="Edm.Boolean">false</d:RequireLicenseAcceptance>
+      <d:PackageHash>+GGba7OIiQoaEm7HLT5c9mWK/L5NNkQdChcgvSNUuz5aJynZahw6ynNjL2jzF7CBHwJkGmk6rA96vnZ/4MDrqQ==</d:PackageHash>
+      <d:PackageHashAlgorithm>SHA512</d:PackageHashAlgorithm>
+      <d:PackageSize m:type="Edm.Int64">4434</d:PackageSize>
+      <d:ProjectUrl>https://www.google.com/chrome/browser/</d:ProjectUrl>
+      <d:ReleaseNotes></d:ReleaseNotes>
+      <d:ProjectSourceUrl></d:ProjectSourceUrl>
+      <d:PackageSourceUrl>https://github.com/chocolatey-community/chocolatey-packages/tree/master/automatic/googlechrome</d:PackageSourceUrl>
+      <d:DocsUrl></d:DocsUrl>
+      <d:MailingListUrl></d:MailingListUrl>
+      <d:BugTrackerUrl></d:BugTrackerUrl>
+      <d:IsApproved m:type="Edm.Boolean">true</d:IsApproved>
+      <d:PackageStatus>Approved</d:PackageStatus>
+      <d:PackageSubmittedStatus>Ready</d:PackageSubmittedStatus>
+      <d:PackageTestResultUrl>https://gist.github.com/choco-bot/4db1ad342a6cf38070b5cd0753550328</d:PackageTestResultUrl>
+      <d:PackageTestResultStatus>Passing</d:PackageTestResultStatus>
+      <d:PackageTestResultStatusDate m:type="Edm.DateTime">2026-10-23T01:57:04.663</d:PackageTestResultStatusDate>
+      <d:PackageValidationResultStatus>Passing</d:PackageValidationResultStatus>
+      <d:PackageValidationResultDate m:type="Edm.DateTime">2026-10-23T00:56:04.687</d:PackageValidationResultDate>
+      <d:PackageCleanupResultDate m:type="Edm.DateTime" m:null="true"></d:PackageCleanupResultDate>
+      <d:PackageReviewedDate m:type="Edm.DateTime">2026-10-23T02:52:23.007</d:PackageReviewedDate>
+      <d:PackageApprovedDate m:type="Edm.DateTime">2026-10-23T02:52:23.007</d:PackageApprovedDate>
+      <d:PackageReviewer></d:PackageReviewer>
+      <d:IsDownloadCacheAvailable m:type="Edm.Boolean">true</d:IsDownloadCacheAvailable>
+      <d:DownloadCacheStatus>Available</d:DownloadCacheStatus>
+      <d:DownloadCacheDate m:type="Edm.DateTime">2026-10-23T03:55:22.8784883Z</d:DownloadCacheDate>
+      <d:DownloadCache>https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise64.msi^x64/googlechromestandaloneenterprise64.msi^C0FF57D539DDD4E2396FD71AA54572B04191955E79017F36B9A975F5C6145202200C8AFE477E6D80DC014658993F38C9DE5DC819ED22066F4206AC6214AEDA66|https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise.msi^x86/googlechromestandaloneenterprise.msi^44D74250BEC34A5B229E1C34AE7F5A721D9B1ECA06E4E43CD34C43C97F276AE73624657C0F51F176DBAE1B26E6C582904B45E945AFFC7945D28CB940CED29FD0</d:DownloadCache>
+      <d:PackageScanStatus>NotFlagged</d:PackageScanStatus>
+      <d:PackageScanResultDate m:type="Edm.DateTime">2026-10-23T02:52:23.007</d:PackageScanResultDate>
+      <d:PackageScanFlagResult>None</d:PackageScanFlagResult>
+    </m:properties>
+  </entry>
+  <entry>
+    <id>https://community.chocolatey.org/api/v2/Packages(Id='GoogleChrome',Version='156.0.8078.48')</id>
+    <title type="text">GoogleChrome</title>
+    <summary type="text"></summary>
+    <updated>2026-10-21T07:00:26Z</updated>
+    <author>
+      <name>Google LLC.</name>
+    </author>
+    <link rel="edit-media" title="V2FeedPackage" href="Packages(Id='GoogleChrome',Version='156.0.8078.48')/$value" />
+    <link rel="edit" title="V2FeedPackage" href="Packages(Id='GoogleChrome',Version='156.0.8078.48')" />
+    <category term="CCR.Website.V2FeedPackage" scheme="http://schemas.microsoft.com/ado/2007/08/dataservices/scheme" />
+    <content type="application/zip" src="https://community.chocolatey.org/api/v2/package/GoogleChrome/156.0.8078.48" />
+    <m:properties xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata" xmlns:d="http://schemas.microsoft.com/ado/2007/08/dataservices">
+      <d:Version>156.0.8078.48</d:Version>
+      <d:Title>Google Chrome</d:Title>
+      <d:Description>Chrome is a fast, simple, and secure web browser, built for the modern web.
+
+### Notes
+
+- This package uses Chrome's administrative MSI installer and installs the 32-bit on 32-bit OSes and the 64-bit version on 64-bit OSes. If this package is installed on a 64-bit OS and the 32-bit version of Chrome is already installed, the package keeps installing/updating the 32-bit version of Chrome.
+- This package always installs the latest version of Google Chrome, regardless of the version specified in the package. Google does not officially offer older versions of Chrome for download. Because of this you may get checksum mismatch between the time Google releases a new installer, and the package is automatically updated.
+- **If the package is out of date please check [Version History](#versionhistory) for the latest submitted version. If you have a question, please ask it in [Chocolatey Community Package Discussions](https://github.com/chocolatey-community/chocolatey-packages/discussions) or raise an issue on the [Chocolatey Community Packages Repository](https://github.com/chocolatey-community/chocolatey-packages/issues) if you have problems with the package. Disqus comments will generally not be responded to.**</d:Description>
+      <d:Tags>google chrome web internet browser admin</d:Tags>
+      <d:Copyright m:null="true"></d:Copyright>
+      <d:Created m:type="Edm.DateTime">2026-10-21T00:15:46.663</d:Created>
+      <d:Dependencies>chocolatey-core.extension:1.3.3:</d:Dependencies>
+      <d:DownloadCount m:type="Edm.Int32">0</d:DownloadCount>
+      <d:VersionDownloadCount m:type="Edm.Int32">147</d:VersionDownloadCount>
+      <d:GalleryDetailsUrl>https://community.chocolatey.org/packages/GoogleChrome/156.0.8078.48</d:GalleryDetailsUrl>
+      <d:ReportAbuseUrl>https://community.chocolatey.org/package/ReportAbuse/GoogleChrome/156.0.8078.48</d:ReportAbuseUrl>
+      <d:IconUrl>https://cdn.jsdelivr.net/gh/chocolatey-community/chocolatey-packages@edba4a5849ff756e767cba86641bea97ff5721fe/icons/chrome.svg</d:IconUrl>
+      <d:IsLatestVersion m:type="Edm.Boolean">true</d:IsLatestVersion>
+      <d:IsAbsoluteLatestVersion m:type="Edm.Boolean">true</d:IsAbsoluteLatestVersion>
+      <d:IsPrerelease m:type="Edm.Boolean">false</d:IsPrerelease>
+      <d:Language m:null="true"></d:Language>
+      <d:Published m:type="Edm.DateTime">2026-10-21T00:15:46.663</d:Published>
+      <d:LicenseUrl>https://www.google.it/intl/en/chrome/browser/privacy/eula_text.html</d:LicenseUrl>
+      <d:RequireLicenseAcceptance m:type="Edm.Boolean">false</d:RequireLicenseAcceptance>
+      <d:PackageHash>bJFBjy9CM/BurSL5W0cUvjM6j4PKEg0yApg3RIeds9/FiA6QYURhIOSS2yxTQHiOhvY8nViH7DsUGIVNxKz7Fw==</d:PackageHash>
+      <d:PackageHashAlgorithm>SHA512</d:PackageHashAlgorithm>
+      <d:PackageSize m:type="Edm.Int64">4433</d:PackageSize>
+      <d:ProjectUrl>https://www.google.com/chrome/browser/</d:ProjectUrl>
+      <d:ReleaseNotes></d:ReleaseNotes>
+      <d:ProjectSourceUrl></d:ProjectSourceUrl>
+      <d:PackageSourceUrl>https://github.com/chocolatey-community/chocolatey-packages/tree/master/automatic/googlechrome</d:PackageSourceUrl>
+      <d:DocsUrl></d:DocsUrl>
+      <d:MailingListUrl></d:MailingListUrl>
+      <d:BugTrackerUrl></d:BugTrackerUrl>
+      <d:IsApproved m:type="Edm.Boolean">true</d:IsApproved>
+      <d:PackageStatus>Approved</d:PackageStatus>
+      <d:PackageSubmittedStatus>Ready</d:PackageSubmittedStatus>
+      <d:PackageTestResultUrl>https://gist.github.com/choco-bot/ff4cfae3d15c00a05cec0f6a74809148</d:PackageTestResultUrl>
+      <d:PackageTestResultStatus>Passing</d:PackageTestResultStatus>
+      <d:PackageTestResultStatusDate m:type="Edm.DateTime">2026-10-21T01:20:16.41</d:PackageTestResultStatusDate>
+      <d:PackageValidationResultStatus>Passing</d:PackageValidationResultStatus>
+      <d:PackageValidationResultDate m:type="Edm.DateTime">2026-10-21T00:51:47.547</d:PackageValidationResultDate>
+      <d:PackageCleanupResultDate m:type="Edm.DateTime" m:null="true"></d:PackageCleanupResultDate>
+      <d:PackageReviewedDate m:type="Edm.DateTime">2026-10-21T05:59:17.783</d:PackageReviewedDate>
+      <d:PackageApprovedDate m:type="Edm.DateTime">2026-10-21T05:59:17.783</d:PackageApprovedDate>
+      <d:PackageReviewer></d:PackageReviewer>
+      <d:IsDownloadCacheAvailable m:type="Edm.Boolean">true</d:IsDownloadCacheAvailable>
+      <d:DownloadCacheStatus>Available</d:DownloadCacheStatus>
+      <d:DownloadCacheDate m:type="Edm.DateTime">2026-10-21T07:04:35.2859929Z</d:DownloadCacheDate>
+      <d:DownloadCache>https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise64.msi^x64/googlechromestandaloneenterprise64.msi^C0FF57D539DDD4E2396FD71AA54572B04191955E79017F36B9A975F5C6145202200C8AFE477E6D80DC014658993F38C9DE5DC819ED22066F4206AC6214AEDA66|https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise.msi^x86/googlechromestandaloneenterprise.msi^44D74250BEC34A5B229E1C34AE7F5A721D9B1ECA06E4E43CD34C43C97F276AE73624657C0F51F176DBAE1B26E6C582904B45E945AFFC7945D28CB940CED29FD0</d:DownloadCache>
+      <d:PackageScanStatus>NotFlagged</d:PackageScanStatus>
+      <d:PackageScanResultDate m:type="Edm.DateTime">2026-10-21T05:59:17.783</d:PackageScanResultDate>
+      <d:PackageScanFlagResult>None</d:PackageScanFlagResult>
+    </m:properties>
+  </entry>
+  <entry>
+    <id>https://community.chocolatey.org/api/v2/Packages(Id='GoogleChrome',Version='156.0.8078.36')</id>
+    <title type="text">GoogleChrome</title>
+    <summary type="text"></summary>
+    <updated>2026-10-15T08:45:35Z</updated>
+    <author>
+      <name>Google LLC.</name>
+    </author>
+    <link rel="edit-media" title="V2FeedPackage" href="Packages(Id='GoogleChrome',Version='156.0.8078.36')/$value" />
+    <link rel="edit" title="V2FeedPackage" href="Packages(Id='GoogleChrome',Version='156.0.8078.36')" />
+    <category term="CCR.Website.V2FeedPackage" scheme="http://schemas.microsoft.com/ado/2007/08/dataservices/scheme" />
+    <content type="application/zip" src="https://community.chocolatey.org/api/v2/package/GoogleChrome/156.0.8078.36" />
+    <m:properties xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata" xmlns:d="http://schemas.microsoft.com/ado/2007/08/dataservices">
+      <d:Version>156.0.8078.36</d:Version>
+      <d:Title>Google Chrome</d:Title>
+      <d:Description>Chrome is a fast, simple, and secure web browser, built for the modern web.
+
+### Notes
+
+- This package uses Chrome's administrative MSI installer and installs the 32-bit on 32-bit OSes and the 64-bit version on 64-bit OSes. If this package is installed on a 64-bit OS and the 32-bit version of Chrome is already installed, the package keeps installing/updating the 32-bit version of Chrome.
+- This package always installs the latest version of Google Chrome, regardless of the version specified in the package. Google does not officially offer older versions of Chrome for download. Because of this you may get checksum mismatch between the time Google releases a new installer, and the package is automatically updated.
+- **If the package is out of date please check [Version History](#versionhistory) for the latest submitted version. If you have a question, please ask it in [Chocolatey Community Package Discussions](https://github.com/chocolatey-community/chocolatey-packages/discussions) or raise an issue on the [Chocolatey Community Packages Repository](https://github.com/chocolatey-community/chocolatey-packages/issues) if you have problems with the package. Disqus comments will generally not be responded to.**</d:Description>
+      <d:Tags>google chrome web internet browser admin</d:Tags>
+      <d:Copyright m:null="true"></d:Copyright>
+      <d:Created m:type="Edm.DateTime">2026-10-15T00:14:52.253</d:Created>
+      <d:Dependencies>chocolatey-core.extension:1.3.3:</d:Dependencies>
+      <d:DownloadCount m:type="Edm.Int32">0</d:DownloadCount>
+      <d:VersionDownloadCount m:type="Edm.Int32">141</d:VersionDownloadCount>
+      <d:GalleryDetailsUrl>https://community.chocolatey.org/packages/GoogleChrome/156.0.8078.36</d:GalleryDetailsUrl>
+      <d:ReportAbuseUrl>https://community.chocolatey.org/package/ReportAbuse/GoogleChrome/156.0.8078.36</d:ReportAbuseUrl>
+      <d:IconUrl>https://cdn.jsdelivr.net/gh/chocolatey-community/chocolatey-packages@edba4a5849ff756e767cba86641bea97ff5721fe/icons/chrome.svg</d:IconUrl>
+      <d:IsLatestVersion m:type="Edm.Boolean">true</d:IsLatestVersion>
+      <d:IsAbsoluteLatestVersion m:type="Edm.Boolean">true</d:IsAbsoluteLatestVersion>
+      <d:IsPrerelease m:type="Edm.Boolean">false</d:IsPrerelease>
+      <d:Language m:null="true"></d:Language>
+      <d:Published m:type="Edm.DateTime">2026-10-15T00:14:52.253</d:Published>
+      <d:LicenseUrl>https://www.google.it/intl/en/chrome/browser/privacy/eula_text.html</d:LicenseUrl>
+      <d:RequireLicenseAcceptance m:type="Edm.Boolean">false</d:RequireLicenseAcceptance>
+      <d:PackageHash>hPTs0GqcMYqWwZh+nlAIvAoYI+eZ9q6WZB8Y0YMM3dpjt1xVl4ux8MvdSc2+8hC9GxJatqiLCHsE3RRO0kAhkw==</d:PackageHash>
+      <d:PackageHashAlgorithm>SHA512</d:PackageHashAlgorithm>
+      <d:PackageSize m:type="Edm.Int64">4435</d:PackageSize>
+      <d:ProjectUrl>https://www.google.com/chrome/browser/</d:ProjectUrl>
+      <d:ReleaseNotes></d:ReleaseNotes>
+      <d:ProjectSourceUrl></d:ProjectSourceUrl>
+      <d:PackageSourceUrl>https://github.com/chocolatey-community/chocolatey-packages/tree/master/automatic/googlechrome</d:PackageSourceUrl>
+      <d:DocsUrl></d:DocsUrl>
+      <d:MailingListUrl></d:MailingListUrl>
+      <d:BugTrackerUrl></d:BugTrackerUrl>
+      <d:IsApproved m:type="Edm.Boolean">true</d:IsApproved>
+      <d:PackageStatus>Approved</d:PackageStatus>
+      <d:PackageSubmittedStatus>Ready</d:PackageSubmittedStatus>
+      <d:PackageTestResultUrl>https://gist.github.com/choco-bot/7449a586de52938dfeb336b3ad9aefd6</d:PackageTestResultUrl>
+      <d:PackageTestResultStatus>Passing</d:PackageTestResultStatus>
+      <d:PackageTestResultStatusDate m:type="Edm.DateTime">2026-10-15T01:22:53.037</d:PackageTestResultStatusDate>
+      <d:PackageValidationResultStatus>Passing</d:PackageValidationResultStatus>
+      <d:PackageValidationResultDate m:type="Edm.DateTime">2026-10-15T00:50:36.693</d:PackageValidationResultDate>
+      <d:PackageCleanupResultDate m:type="Edm.DateTime" m:null="true"></d:PackageCleanupResultDate>
+      <d:PackageReviewedDate m:type="Edm.DateTime">2026-10-15T07:51:25.48</d:PackageReviewedDate>
+      <d:PackageApprovedDate m:type="Edm.DateTime">2026-10-15T07:51:25.48</d:PackageApprovedDate>
+      <d:PackageReviewer></d:PackageReviewer>
+      <d:IsDownloadCacheAvailable m:type="Edm.Boolean">true</d:IsDownloadCacheAvailable>
+      <d:DownloadCacheStatus>Available</d:DownloadCacheStatus>
+      <d:DownloadCacheDate m:type="Edm.DateTime">2026-10-15T08:53:28.0591084Z</d:DownloadCacheDate>
+      <d:DownloadCache>https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise64.msi^x64/googlechromestandaloneenterprise64.msi^0E6CF840871C069135DD8E83D9140E2A8F2FA06C404560392189750BAC6E1AE8E0E43AACB20F6994DC74ED0D9EF0DE8DCA834D90AC664DE26BE41B38D2466D52|https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise.msi^x86/googlechromestandaloneenterprise.msi^D70CE69851B1A0DBDBF8D6E416694DC44383D333760D72F495E73377A1156BD01B58EE6B457BA38D167486D4B6B1C6F2CA21148B28CE55F530B18836B63C0AB3</d:DownloadCache>
+      <d:PackageScanStatus>NotFlagged</d:PackageScanStatus>
+      <d:PackageScanResultDate m:type="Edm.DateTime">2026-10-15T07:51:25.48</d:PackageScanResultDate>
+      <d:PackageScanFlagResult>None</d:PackageScanFlagResult>
+    </m:properties>
+  </entry>
+  <entry>
+    <id>https://community.chocolatey.org/api/v2/Packages(Id='GoogleChrome',Version='156.0.8078.12')</id>
+    <title type="text">GoogleChrome</title>
+    <summary type="text"></summary>
+    <updated>2026-10-08T10:15:31Z</updated>
+    <author>
+      <name>Google LLC.</name>
+    </author>
+    <link rel="edit-media" title="V2FeedPackage" href="Packages(Id='GoogleChrome',Version='156.0.8078.12')/$value" />
+    <link rel="edit" title="V2FeedPackage" href="Packages(Id='GoogleChrome',Version='156.0.8078.12')" />
+    <category term="CCR.Website.V2FeedPackage" scheme="http://schemas.microsoft.com/ado/2007/08/dataservices/scheme" />
+    <content type="application/zip" src="https://community.chocolatey.org/api/v2/package/GoogleChrome/156.0.8078.12" />
+    <m:properties xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata" xmlns:d="http://schemas.microsoft.com/ado/2007/08/dataservices">
+      <d:Version>156.0.8078.12</d:Version>
+      <d:Title>Google Chrome</d:Title>
+      <d:Description>Chrome is a fast, simple, and secure web browser, built for the modern web.
+
+### Notes
+
+- This package uses Chrome's administrative MSI installer and installs the 32-bit on 32-bit OSes and the 64-bit version on 64-bit OSes. If this package is installed on a 64-bit OS and the 32-bit version of Chrome is already installed, the package keeps installing/updating the 32-bit version of Chrome.
+- This package always installs the latest version of Google Chrome, regardless of the version specified in the package. Google does not officially offer older versions of Chrome for download. Because of this you may get checksum mismatch between the time Google releases a new installer, and the package is automatically updated.
+- **If the package is out of date please check [Version History](#versionhistory) for the latest submitted version. If you have a question, please ask it in [Chocolatey Community Package Discussions](https://github.com/chocolatey-community/chocolatey-packages/discussions) or raise an issue on the [Chocolatey Community Packages Repository](https://github.com/chocolatey-community/chocolatey-packages/issues) if you have problems with the package. Disqus comments will generally not be responded to.**</d:Description>
+      <d:Tags>google chrome web internet browser admin</d:Tags>
+      <d:Copyright m:null="true"></d:Copyright>
+      <d:Created m:type="Edm.DateTime">2026-10-07T18:15:10.743</d:Created>
+      <d:Dependencies>chocolatey-core.extension:1.3.3:</d:Dependencies>
+      <d:DownloadCount m:type="Edm.Int32">0</d:DownloadCount>
+      <d:VersionDownloadCount m:type="Edm.Int32">117</d:VersionDownloadCount>
+      <d:GalleryDetailsUrl>https://community.chocolatey.org/packages/GoogleChrome/156.0.8078.12</d:GalleryDetailsUrl>
+      <d:ReportAbuseUrl>https://community.chocolatey.org/package/ReportAbuse/GoogleChrome/156.0.8078.12</d:ReportAbuseUrl>
+      <d:IconUrl>https://cdn.jsdelivr.net/gh/chocolatey-community/chocolatey-packages@edba4a5849ff756e767cba86641bea97ff5721fe/icons/chrome.svg</d:IconUrl>
+      <d:IsLatestVersion m:type="Edm.Boolean">true</d:IsLatestVersion>
+      <d:IsAbsoluteLatestVersion m:type="Edm.Boolean">true</d:IsAbsoluteLatestVersion>
+      <d:IsPrerelease m:type="Edm.Boolean">false</d:IsPrerelease>
+      <d:Language m:null="true"></d:Language>
+      <d:Published m:type="Edm.DateTime">2026-10-07T18:15:10.743</d:Published>
+      <d:LicenseUrl>https://www.google.it/intl/en/chrome/browser/privacy/eula_text.html</d:LicenseUrl>
+      <d:RequireLicenseAcceptance m:type="Edm.Boolean">false</d:RequireLicenseAcceptance>
+      <d:PackageHash>XTWXTngiHX21UGtchWKhLcPme00GHFi8D0E8sUdFY1d3atzdRCxIZAeCHSqneYcda0ONMGkq4kPWPDWYf33DAA==</d:PackageHash>
+      <d:PackageHashAlgorithm>SHA512</d:PackageHashAlgorithm>
+      <d:PackageSize m:type="Edm.Int64">4433</d:PackageSize>
+      <d:ProjectUrl>https://www.google.com/chrome/browser/</d:ProjectUrl>
+      <d:ReleaseNotes></d:ReleaseNotes>
+      <d:ProjectSourceUrl></d:ProjectSourceUrl>
+      <d:PackageSourceUrl>https://github.com/chocolatey-community/chocolatey-packages/tree/master/automatic/googlechrome</d:PackageSourceUrl>
+      <d:DocsUrl></d:DocsUrl>
+      <d:MailingListUrl></d:MailingListUrl>
+      <d:BugTrackerUrl></d:BugTrackerUrl>
+      <d:IsApproved m:type="Edm.Boolean">true</d:IsApproved>
+      <d:PackageStatus>Approved</d:PackageStatus>
+      <d:PackageSubmittedStatus>Ready</d:PackageSubmittedStatus>
+      <d:PackageTestResultUrl>https://gist.github.com/choco-bot/371ed1ae82b0451b68b11c8a329052d6</d:PackageTestResultUrl>
+      <d:PackageTestResultStatus>Passing</d:PackageTestResultStatus>
+      <d:PackageTestResultStatusDate m:type="Edm.DateTime">2026-10-08T08:20:41.057</d:PackageTestResultStatusDate>
+      <d:PackageValidationResultStatus>Passing</d:PackageValidationResultStatus>
+      <d:PackageValidationResultDate m:type="Edm.DateTime">2026-10-07T18:48:53.813</d:PackageValidationResultDate>
+      <d:PackageCleanupResultDate m:type="Edm.DateTime" m:null="true"></d:PackageCleanupResultDate>
+      <d:PackageReviewedDate m:type="Edm.DateTime">2026-10-08T09:22:05.49</d:PackageReviewedDate>
+      <d:PackageApprovedDate m:type="Edm.DateTime">2026-10-08T09:22:05.49</d:PackageApprovedDate>
+      <d:PackageReviewer></d:PackageReviewer>
+      <d:IsDownloadCacheAvailable m:type="Edm.Boolean">true</d:IsDownloadCacheAvailable>
+      <d:DownloadCacheStatus>Available</d:DownloadCacheStatus>
+      <d:DownloadCacheDate m:type="Edm.DateTime">2026-10-08T10:24:17.4130095Z</d:DownloadCacheDate>
+      <d:DownloadCache>https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise64.msi^x64/googlechromestandaloneenterprise64.msi^6F4A0220CDB33C040719F6F7E8F3297823F5E2950942B48F731C5F95884BC46AD3E0303036B9EFD44CEBB5BC41CE8CDF2555AE00647C56D024E40E3701810A2A|https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise.msi^x86/googlechromestandaloneenterprise.msi^CAC3CD5470775EFD3CCD68B42FD11679AEE9595FB787751D385F0B9855940BCDABE59D76754C9FFA33233EFE156BAF719DBBE8DDAFB44DC71B9F9B2A3D63C754</d:DownloadCache>
+      <d:PackageScanStatus>NotFlagged</d:PackageScanStatus>
+      <d:PackageScanResultDate m:type="Edm.DateTime">2026-10-08T09:22:05.49</d:PackageScanResultDate>
+      <d:PackageScanFlagResult>None</d:PackageScanFlagResult>
+    </m:properties>
+  </entry>
+  <entry>
+    <id>https://community.chocolatey.org/api/v2/Packages(Id='GoogleChrome',Version='155.0.8059.40')</id>
+    <title type="text">GoogleChrome</title>
+    <summary type="text"></summary>
+    <updated>2026-10-08T01:30:32Z</updated>
+    <author>
+      <name>Google LLC.</name>
+    </author>
+    <link rel="edit-media" title="V2FeedPackage" href="Packages(Id='GoogleChrome',Version='155.0.8059.40')/$value" />
+    <link rel="edit" title="V2FeedPackage" href="Packages(Id='GoogleChrome',Version='155.0.8059.40')" />
+    <category term="CCR.Website.V2FeedPackage" scheme="http://schemas.microsoft.com/ado/2007/08/dataservices/scheme" />
+    <content type="application/zip" src="https://community.chocolatey.org/api/v2/package/GoogleChrome/155.0.8059.40" />
+    <m:properties xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata" xmlns:d="http://schemas.microsoft.com/ado/2007/08/dataservices">
+      <d:Version>155.0.8059.40</d:Version>
+      <d:Title>Google Chrome</d:Title>
+      <d:Description>Chrome is a fast, simple, and secure web browser, built for the modern web.
+
+### Notes
+
+- This package uses Chrome's administrative MSI installer and installs the 32-bit on 32-bit OSes and the 64-bit version on 64-bit OSes. If this package is installed on a 64-bit OS and the 32-bit version of Chrome is already installed, the package keeps installing/updating the 32-bit version of Chrome.
+- This package always installs the latest version of Google Chrome, regardless of the version specified in the package. Google does not officially offer older versions of Chrome for download. Because of this you may get checksum mismatch between the time Google releases a new installer, and the package is automatically updated.
+- **If the package is out of date please check [Version History](#versionhistory) for the latest submitted version. If you have a question, please ask it in [Chocolatey Community Package Discussions](https://github.com/chocolatey-community/chocolatey-packages/discussions) or raise an issue on the [Chocolatey Community Packages Repository](https://github.com/chocolatey-community/chocolatey-packages/issues) if you have problems with the package. Disqus comments will generally not be responded to.**</d:Description>
+      <d:Tags>google chrome web internet browser admin</d:Tags>
+      <d:Copyright m:null="true"></d:Copyright>
+      <d:Created m:type="Edm.DateTime">2026-10-06T18:17:26.65</d:Created>
+      <d:Dependencies>chocolatey-core.extension:1.3.3:</d:Dependencies>
+      <d:DownloadCount m:type="Edm.Int32">0</d:DownloadCount>
+      <d:VersionDownloadCount m:type="Edm.Int32">187</d:VersionDownloadCount>
+      <d:GalleryDetailsUrl>https://community.chocolatey.org/packages/GoogleChrome/155.0.8059.40</d:GalleryDetailsUrl>
+      <d:ReportAbuseUrl>https://community.chocolatey.org/package/ReportAbuse/GoogleChrome/155.0.8059.40</d:ReportAbuseUrl>
+      <d:IconUrl>https://cdn.jsdelivr.net/gh/chocolatey-community/chocolatey-packages@edba4a5849ff756e767cba86641bea97ff5721fe/icons/chrome.svg</d:IconUrl>
+      <d:IsLatestVersion m:type="Edm.Boolean">true</d:IsLatestVersion>
+      <d:IsAbsoluteLatestVersion m:type="Edm.Boolean">true</d:IsAbsoluteLatestVersion>
+      <d:IsPrerelease m:type="Edm.Boolean">false</d:IsPrerelease>
+      <d:Language m:null="true"></d:Language>
+      <d:Published m:type="Edm.DateTime">2026-10-06T18:17:26.65</d:Published>
+      <d:LicenseUrl>https://www.google.it/intl/en/chrome/browser/privacy/eula_text.html</d:LicenseUrl>
+      <d:RequireLicenseAcceptance m:type="Edm.Boolean">false</d:RequireLicenseAcceptance>
+      <d:PackageHash>zWVFR2AQzmkV+r2szxoMjoTj76wnN/1UKID6+Tu6O5POPNgctsQFAgG/ZVdGTH3Lgu+iT3wpj8/qTZBN7PRpIA==</d:PackageHash>
+      <d:PackageHashAlgorithm>SHA512</d:PackageHashAlgorithm>
+      <d:PackageSize m:type="Edm.Int64">4432</d:PackageSize>
+      <d:ProjectUrl>https://www.google.com/chrome/browser/</d:ProjectUrl>
+      <d:ReleaseNotes></d:ReleaseNotes>
+      <d:ProjectSourceUrl></d:ProjectSourceUrl>
+      <d:PackageSourceUrl>https://github.com/chocolatey-community/chocolatey-packages/tree/master/automatic/googlechrome</d:PackageSourceUrl>
+      <d:DocsUrl></d:DocsUrl>
+      <d:MailingListUrl></d:MailingListUrl>
+      <d:BugTrackerUrl></d:BugTrackerUrl>
+      <d:IsApproved m:type="Edm.Boolean">true</d:IsApproved>
+      <d:PackageStatus>Approved</d:PackageStatus>
+      <d:PackageSubmittedStatus>Ready</d:PackageSubmittedStatus>
+      <d:PackageTestResultUrl>https://gist.github.com/choco-bot/f75e204a21726938f2d338368e1d1a81</d:PackageTestResultUrl>
+      <d:PackageTestResultStatus>Passing</d:PackageTestResultStatus>
+      <d:PackageTestResultStatusDate m:type="Edm.DateTime">2026-10-07T18:13:11.437</d:PackageTestResultStatusDate>
+      <d:PackageValidationResultStatus>Passing</d:PackageValidationResultStatus>
+      <d:PackageValidationResultDate m:type="Edm.DateTime">2026-10-06T18:49:03.273</d:PackageValidationResultDate>
+      <d:PackageCleanupResultDate m:type="Edm.DateTime" m:null="true"></d:PackageCleanupResultDate>
+      <d:PackageReviewedDate m:type="Edm.DateTime">2026-10-08T00:38:04.377</d:PackageReviewedDate>
+      <d:PackageApprovedDate m:type="Edm.DateTime">2026-10-08T00:38:04.377</d:PackageApprovedDate>
+      <d:PackageReviewer></d:PackageReviewer>
+      <d:IsDownloadCacheAvailable m:type="Edm.Boolean">true</d:IsDownloadCacheAvailable>
+      <d:DownloadCacheStatus>Available</d:DownloadCacheStatus>
+      <d:DownloadCacheDate m:type="Edm.DateTime">2026-10-08T01:39:00.6269896Z</d:DownloadCacheDate>
+      <d:DownloadCache>https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise64.msi^x64/googlechromestandaloneenterprise64.msi^6F4A0220CDB33C040719F6F7E8F3297823F5E2950942B48F731C5F95884BC46AD3E0303036B9EFD44CEBB5BC41CE8CDF2555AE00647C56D024E40E3701810A2A|https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise.msi^x86/googlechromestandaloneenterprise.msi^CAC3CD5470775EFD3CCD68B42FD11679AEE9595FB787751D385F0B9855940BCDABE59D76754C9FFA33233EFE156BAF719DBBE8DDAFB44DC71B9F9B2A3D63C754</d:DownloadCache>
+      <d:PackageScanStatus>NotFlagged</d:PackageScanStatus>
+      <d:PackageScanResultDate m:type="Edm.DateTime">2026-10-08T00:38:04.377</d:PackageScanResultDate>
+      <d:PackageScanFlagResult>None</d:PackageScanFlagResult>
+    </m:properties>
+  </entry>
+  <entry>
+    <id>https://community.chocolatey.org/api/v2/Packages(Id='GoogleChrome',Version='155.0.8059.12')</id>
+    <title type="text">GoogleChrome</title>
+    <summary type="text"></summary>
+    <updated>2026-09-24T03:30:30Z</updated>
+    <author>
+      <name>Google LLC.</name>
+    </author>
+    <link rel="edit-media" title="V2FeedPackage" href="Packages(Id='GoogleChrome',Version='155.0.8059.12')/$value" />
+    <link rel="edit" title="V2FeedPackage" href="Packages(Id='GoogleChrome',Version='155.0.8059.12')" />
+    <category term="CCR.Website.V2FeedPackage" scheme="http://schemas.microsoft.com/ado/2007/08/dataservices/scheme" />
+    <content type="application/zip" src="https://community.chocolatey.org/api/v2/package/GoogleChrome/155.0.8059.12" />
+    <m:properties xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata" xmlns:d="http://schemas.microsoft.com/ado/2007/08/dataservices">
+      <d:Version>155.0.8059.12</d:Version>
+      <d:Title>Google Chrome</d:Title>
+      <d:Description>Chrome is a fast, simple, and secure web browser, built for the modern web.
+
+### Notes
+
+- This package uses Chrome's administrative MSI installer and installs the 32-bit on 32-bit OSes and the 64-bit version on 64-bit OSes. If this package is installed on a 64-bit OS and the 32-bit version of Chrome is already installed, the package keeps installing/updating the 32-bit version of Chrome.
+- This package always installs the latest version of Google Chrome, regardless of the version specified in the package. Google does not officially offer older versions of Chrome for download. Because of this you may get checksum mismatch between the time Google releases a new installer, and the package is automatically updated.
+- **If the package is out of date please check [Version History](#versionhistory) for the latest submitted version. If you have a question, please ask it in [Chocolatey Community Package Discussions](https://github.com/chocolatey-community/chocolatey-packages/discussions) or raise an issue on the [Chocolatey Community Packages Repository](https://github.com/chocolatey-community/chocolatey-packages/issues) if you have problems with the package. Disqus comments will generally not be responded to.**</d:Description>
+      <d:Tags>google chrome web internet browser admin</d:Tags>
+      <d:Copyright m:null="true"></d:Copyright>
+      <d:Created m:type="Edm.DateTime">2026-09-24T00:15:33.423</d:Created>
+      <d:Dependencies>chocolatey-core.extension:1.3.3:</d:Dependencies>
+      <d:DownloadCount m:type="Edm.Int32">0</d:DownloadCount>
+      <d:VersionDownloadCount m:type="Edm.Int32">128</d:VersionDownloadCount>
+      <d:GalleryDetailsUrl>https://community.chocolatey.org/packages/GoogleChrome/155.0.8059.12</d:GalleryDetailsUrl>
+      <d:ReportAbuseUrl>https://community.chocolatey.org/package/ReportAbuse/GoogleChrome/155.0.8059.12</d:ReportAbuseUrl>
+      <d:IconUrl>https://cdn.jsdelivr.net/gh/chocolatey-community/chocolatey-packages@edba4a5849ff756e767cba86641bea97ff5721fe/icons/chrome.svg</d:IconUrl>
+      <d:IsLatestVersion m:type="Edm.Boolean">true</d:IsLatestVersion>
+      <d:IsAbsoluteLatestVersion m:type="Edm.Boolean">true</d:IsAbsoluteLatestVersion>
+      <d:IsPrerelease m:type="Edm.Boolean">false</d:IsPrerelease>
+      <d:Language m:null="true"></d:Language>
+      <d:Published m:type="Edm.DateTime">2026-09-24T00:15:33.423</d:Published>
+      <d:LicenseUrl>https://www.google.it/intl/en/chrome/browser/privacy/eula_text.html</d:LicenseUrl>
+      <d:RequireLicenseAcceptance m:type="Edm.Boolean">false</d:RequireLicenseAcceptance>
+      <d:PackageHash>5MXZFgGsyBVQjDt3m1FwKAq2lBf61YsyqrRG2ECYLa7gAp/LzfbO6XjKHjhkluT4BE4H7uCGGv+ccnr4JSurfg==</d:PackageHash>
+      <d:PackageHashAlgorithm>SHA512</d:PackageHashAlgorithm>
+      <d:PackageSize m:type="Edm.Int64">4435</d:PackageSize>
+      <d:ProjectUrl>https://www.google.com/chrome/browser/</d:ProjectUrl>
+      <d:ReleaseNotes></d:ReleaseNotes>
+      <d:ProjectSourceUrl></d:ProjectSourceUrl>
+      <d:PackageSourceUrl>https://github.com/chocolatey-community/chocolatey-packages/tree/master/automatic/googlechrome</d:PackageSourceUrl>
+      <d:DocsUrl></d:DocsUrl>
+      <d:MailingListUrl></d:MailingListUrl>
+      <d:BugTrackerUrl></d:BugTrackerUrl>
+      <d:IsApproved m:type="Edm.Boolean">true</d:IsApproved>
+      <d:PackageStatus>Approved</d:PackageStatus>
+      <d:PackageSubmittedStatus>Ready</d:PackageSubmittedStatus>
+      <d:PackageTestResultUrl>https://gist.github.com/choco-bot/46f65ed3fffe3300efe2bf7a140b29d2</d:PackageTestResultUrl>
+      <d:PackageTestResultStatus>Passing</d:PackageTestResultStatus>
+      <d:PackageTestResultStatusDate m:type="Edm.DateTime">2026-09-24T01:20:50.963</d:PackageTestResultStatusDate>
+      <d:PackageValidationResultStatus>Passing</d:PackageValidationResultStatus>
+      <d:PackageValidationResultDate m:type="Edm.DateTime">2026-09-24T00:51:32.227</d:PackageValidationResultDate>
+      <d:PackageCleanupResultDate m:type="Edm.DateTime" m:null="true"></d:PackageCleanupResultDate>
+      <d:PackageReviewedDate m:type="Edm.DateTime">2026-09-24T02:31:29.043</d:PackageReviewedDate>
+      <d:PackageApprovedDate m:type="Edm.DateTime">2026-09-24T02:31:29.043</d:PackageApprovedDate>
+      <d:PackageReviewer></d:PackageReviewer>
+      <d:IsDownloadCacheAvailable m:type="Edm.Boolean">true</d:IsDownloadCacheAvailable>
+      <d:DownloadCacheStatus>Available</d:DownloadCacheStatus>
+      <d:DownloadCacheDate m:type="Edm.DateTime">2026-09-24T03:36:24.8803942Z</d:DownloadCacheDate>
+      <d:DownloadCache>https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise64.msi^x64/googlechromestandaloneenterprise64.msi^A0895991E2AB2AD3AE8F48567CFC1B28E247FBD8E451781B5C5C13ADED065F6CE13914F3B8867E4239B042253C6D14BE6BACE550A8D38F4A5390E6F3E8F5F56B|https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise.msi^x86/googlechromestandaloneenterprise.msi^CBAECFB7FEA7F94B6BBB74E6F5ADF9F1A7E8713CC81C1306CA0C6F5B6D0EEB6DC8857B40CDAF91BA9F47C699D74CEF62BB1BADC98586704D4BE644E3872D0D37</d:DownloadCache>
+      <d:PackageScanStatus>NotFlagged</d:PackageScanStatus>
+      <d:PackageScanResultDate m:type="Edm.DateTime">2026-09-24T02:31:29.043</d:PackageScanResultDate>
+      <d:PackageScanFlagResult>None</d:PackageScanFlagResult>
+    </m:properties>
+  </entry>
+  <link rel="next" href="https://community.chocolatey.org/api/v2/FindPackagesById?id='GoogleChrome'&amp;$orderby=Published%20desc&amp;$top=6&amp;$skiptoken='1790220630913','googlechrome','155.0.8059.12'" />
+</feed>

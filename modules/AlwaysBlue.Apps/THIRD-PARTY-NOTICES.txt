@@ -1,0 +1,63 @@
+THIRD-PARTY NOTICES for AlwaysBlue.Apps
+=======================================
+
+Portions of this module are derived from the Evergreen PowerShell module
+(https://github.com/EUCPilots/evergreen-module), licensed under the MIT License.
+
+Derived files (each carries a "# Vendored from Evergreen" header comment):
+  - Every file under Private/ (helpers such as Invoke-AlwaysBlueRestMethod,
+    Invoke-AlwaysBlueWebRequest, Get-AlwaysBlueUserAgent, New-AlwaysBluePath,
+    Get-FunctionResource, Get-ModuleResource, Get-Architecture, Get-FileType,
+    Get-InstallerType, Get-Platform, Get-Symbol, Write-Message, ConvertTo-Hashtable,
+    ConvertTo-DateTime, Test-PSCore, Test-IsWindows, Set/Remove/Test-ProxyEnv,
+    Invoke-SystemNetRequest, Resolve-SystemNetWebRequest, Resolve-InvokeWebRequest,
+    Get-GitHubRateLimit, Get-FilteredData, Get-VersionItemSortData, ConvertFrom-Jwt,
+    ConvertFrom-IniFile, ConvertFrom-Base64String, Expand-CabArchive,
+    Expand-GzipArchive, Resolve-DnsNameWrapper, Save-File, Convert-Segment,
+    Get-ModuleVersion).
+  - Every file under Shared/ (Get-GitHubRepoRelease, Get-GitHubRepoTag,
+    Get-GitLabRepoRelease, Get-SourceForgeRepoRelease, Get-CodebergRepoRelease,
+    Resolve-MicrosoftFwLink, Get-AdoptiumTemurin, Get-AmazonCorretto, Get-AzulZulu,
+    Get-BellSoftLibericaJDK, Get-ElgatoApp, Get-HashicorpApp, Get-JetBrainsApp,
+    Get-OperaApp, Get-OracleJava).
+  - Public/Get-AlwaysBlueApp.ps1, Public/Find-AlwaysBlueApp.ps1,
+    Public/Save-AlwaysBlueApp.ps1, Public/Test-AlwaysBlueApp.ps1 and
+    Public/Export-AlwaysBlueManifest.ps1 are adapted from the corresponding
+    Evergreen public functions.
+  - AlwaysBlue.Apps.psm1 (module loader) and AlwaysBlue.Apps.json (module
+    resource strings) are adapted from Evergreen.psm1 and Evergreen.json.
+  - .rules/ (PSScriptAnalyzer settings and the LowercaseKeyword custom rule) is
+    copied from the evergreen-apps repository (https://github.com/EUCPilots/evergreen-apps).
+
+----------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2018 Aaron Parker
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--------------------------------------------------------------------------------
+Local modifications to the derived files
+--------------------------------------------------------------------------------
+
+Shared/Get-SourceForgeRepoRelease.ps1 (2026-10-21): the mirror lookup requests
+best_release.json's download URL over https instead of plain http, because
+networks that block unencrypted HTTP answer 403 and every SourceForge app
+fails. SourceForge redirects to the same mirror either way.

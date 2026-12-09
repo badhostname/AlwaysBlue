@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AlwaysBlue run {{RunId}}</title>
+</head>
+<body style="margin:0;padding:24px;background:#f4f6f8;font-family:'Segoe UI',Arial,sans-serif;font-size:14px;line-height:1.5;color:#1b1b1b;">
+<div style="max-width:720px;margin:0 auto;background:#ffffff;border:1px solid #d9dee3;border-radius:6px;padding:24px;">
+  <p style="margin:0 0 4px;font-size:12px;color:#5b6770;">AlwaysBlue &middot; run summary</p>
+  <h1 style="margin:0 0 16px;font-size:20px;">Run {{RunId}} on {{Host}}</h1>
+  <p style="margin:0 0 16px;"><strong>{{Succeeded}}</strong> updated, <strong>{{Failed}}</strong> failed, {{NothingNew}} already current, {{Skipped}} skipped or stopped, of {{Total}} app(s). Started {{StartedUtc}}, finished {{EndedUtc}} ({{Duration}}). Dry run: {{DryRun}}.</p>
+
+  <h2 style="margin:16px 0 8px;font-size:15px;">Updated</h2>
+  <table style="border-collapse:collapse;width:100%;margin:0 0 16px;">
+    <tr><th style="text-align:left;padding:6px 8px;border-bottom:2px solid #d9dee3;color:#5b6770;font-weight:600;">App</th><th style="text-align:left;padding:6px 8px;border-bottom:2px solid #d9dee3;color:#5b6770;font-weight:600;">Version</th><th style="text-align:left;padding:6px 8px;border-bottom:2px solid #d9dee3;color:#5b6770;font-weight:600;">Detail</th></tr>
+{{#each Updated}}    <tr><td style="padding:6px 8px;border-bottom:1px solid #e6e9ec;">{{Name}}</td><td style="padding:6px 8px;border-bottom:1px solid #e6e9ec;">{{Version}}</td><td style="padding:6px 8px;border-bottom:1px solid #e6e9ec;">{{Detail}}</td></tr>
+{{/each}}  </table>
+
+  <h2 style="margin:16px 0 8px;font-size:15px;">Failed</h2>
+  <table style="border-collapse:collapse;width:100%;margin:0 0 16px;">
+    <tr><th style="text-align:left;padding:6px 8px;border-bottom:2px solid #d9dee3;color:#5b6770;font-weight:600;">App</th><th style="text-align:left;padding:6px 8px;border-bottom:2px solid #d9dee3;color:#5b6770;font-weight:600;">Version</th><th style="text-align:left;padding:6px 8px;border-bottom:2px solid #d9dee3;color:#5b6770;font-weight:600;">Error</th></tr>
+{{#each Failures}}    <tr><td style="padding:6px 8px;border-bottom:1px solid #e6e9ec;">{{Name}}</td><td style="padding:6px 8px;border-bottom:1px solid #e6e9ec;">{{Version}}</td><td style="padding:6px 8px;border-bottom:1px solid #e6e9ec;color:#c50f1f;">{{Detail}}</td></tr>
+{{/each}}  </table>
+
+  <h2 style="margin:16px 0 8px;font-size:15px;">Every app in this run</h2>
+  <table style="border-collapse:collapse;width:100%;margin:0 0 16px;font-size:13px;">
+    <tr><th style="text-align:left;padding:4px 8px;border-bottom:2px solid #d9dee3;color:#5b6770;font-weight:600;">App</th><th style="text-align:left;padding:4px 8px;border-bottom:2px solid #d9dee3;color:#5b6770;font-weight:600;">Outcome</th><th style="text-align:left;padding:4px 8px;border-bottom:2px solid #d9dee3;color:#5b6770;font-weight:600;">Version</th><th style="text-align:left;padding:4px 8px;border-bottom:2px solid #d9dee3;color:#5b6770;font-weight:600;">Detail</th></tr>
+{{#each Apps}}    <tr><td style="padding:4px 8px;border-bottom:1px solid #e6e9ec;">{{Name}}</td><td style="padding:4px 8px;border-bottom:1px solid #e6e9ec;">{{Outcome}}</td><td style="padding:4px 8px;border-bottom:1px solid #e6e9ec;">{{Version}}</td><td style="padding:4px 8px;border-bottom:1px solid #e6e9ec;">{{Detail}}</td></tr>
+{{/each}}  </table>
+
+  <h2 style="margin:16px 0 8px;font-size:15px;">Notes</h2>
+  <ul style="margin:0 0 16px;padding-left:20px;">
+{{#each Notes}}    <li>{{.}}</li>
+{{/each}}  </ul>
+
+  <p style="margin:16px 0 0;font-size:12px;color:#5b6770;">{{Now}}. Sent by AlwaysBlue. Turn this mail off with Notifications.RunSummary = false.</p>
+</div>
+</body>
+</html>

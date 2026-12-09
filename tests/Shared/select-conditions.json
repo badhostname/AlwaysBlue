@@ -1,0 +1,33 @@
+{
+  "_comment": "One table, two readers: Select-AlwaysBlueCandidate (Pester, Pipeline suite) and SelectFilter.Matches (xUnit, Core suite) must keep the same candidates for every case. Expect lists the Versions kept, newest first as listed.",
+  "Candidates": [
+    { "Version": "2.0.1", "Architecture": "x64", "Type": "msi", "Channel": "Stable", "InstallerName": "DCDSetup2.0.1-X64", "Size": "120" },
+    { "Version": "1.10.0", "Architecture": "x64", "Type": "exe", "Channel": "Stable", "InstallerName": "DCDSetup1.10.0-X64", "Size": "95" },
+    { "Version": "1.9.3", "Architecture": "x86", "Type": "exe", "Channel": "Beta", "InstallerName": "DCDSetup1.9.3-X86", "Size": "90.5" },
+    { "Version": "1.6.4.6", "Architecture": "arm64", "Type": "msix", "InstallerName": "dcdsetup1.6.4.6-ARM64", "Size": "8" }
+  ],
+  "Cases": [
+    { "Name": "no filter keeps everything", "Expect": ["2.0.1", "1.10.0", "1.9.3", "1.6.4.6"] },
+    { "Name": "Select is exact and ignores case", "Select": { "Architecture": "X64" }, "Expect": ["2.0.1", "1.10.0"] },
+    { "Name": "an empty Select value is any", "Select": { "Architecture": "" }, "Expect": ["2.0.1", "1.10.0", "1.9.3", "1.6.4.6"] },
+    { "Name": "is not", "Where": [{ "Property": "Architecture", "Op": "ne", "Value": "x64" }], "Expect": ["1.9.3", "1.6.4.6"] },
+    { "Name": "is not keeps a candidate without the property", "Where": [{ "Property": "Channel", "Op": "ne", "Value": "Beta" }], "Expect": ["2.0.1", "1.10.0", "1.6.4.6"] },
+    { "Name": "is one of, from Values", "Where": [{ "Property": "Type", "Op": "in", "Values": ["MSI", "exe"] }], "Expect": ["2.0.1", "1.10.0", "1.9.3"] },
+    { "Name": "is one of, from a comma list", "Where": [{ "Property": "Type", "Op": "in", "Value": "msi, msix" }], "Expect": ["2.0.1", "1.6.4.6"] },
+    { "Name": "is none of", "Where": [{ "Property": "Type", "Op": "notIn", "Value": "msi;msix" }], "Expect": ["1.10.0", "1.9.3"] },
+    { "Name": "contains ignores case", "Where": [{ "Property": "InstallerName", "Op": "contains", "Value": "x64" }], "Expect": ["2.0.1", "1.10.0"] },
+    { "Name": "starts with", "Where": [{ "Property": "InstallerName", "Op": "startsWith", "Value": "dcdsetup1." }], "Expect": ["1.10.0", "1.9.3", "1.6.4.6"] },
+    { "Name": "ends with", "Where": [{ "Property": "InstallerName", "Op": "endsWith", "Value": "-x86" }], "Expect": ["1.9.3"] },
+    { "Name": "matches a regex", "Where": [{ "Property": "InstallerName", "Op": "matches", "Value": "^DCDSetup1\\.\\d+\\.\\d+-X(64|86)$" }], "Expect": ["1.10.0", "1.9.3"] },
+    { "Name": "a regex that does not compile matches nothing", "Where": [{ "Property": "InstallerName", "Op": "matches", "Value": "(" }], "Expect": [] },
+    { "Name": "less than compares versions part by part", "Where": [{ "Property": "Version", "Op": "lt", "Value": "2.0" }], "Expect": ["1.10.0", "1.9.3", "1.6.4.6"] },
+    { "Name": "at least: 1.10 is after 1.9", "Where": [{ "Property": "Version", "Op": "ge", "Value": "1.10" }], "Expect": ["2.0.1", "1.10.0"] },
+    { "Name": "greater than and at most together", "Where": [{ "Property": "Version", "Op": "gt", "Value": "1.6.4.6" }, { "Property": "Version", "Op": "le", "Value": "1.10.0" }], "Expect": ["1.10.0", "1.9.3"] },
+    { "Name": "numbers compare as numbers", "Where": [{ "Property": "Size", "Op": "gt", "Value": "90" }], "Expect": ["2.0.1", "1.10.0", "1.9.3"] },
+    { "Name": "has a value", "Where": [{ "Property": "Channel", "Op": "exists" }], "Expect": ["2.0.1", "1.10.0", "1.9.3"] },
+    { "Name": "is empty", "Where": [{ "Property": "Channel", "Op": "notExists" }], "Expect": ["1.6.4.6"] },
+    { "Name": "a missing property fails every comparison but is not", "Where": [{ "Property": "Nope", "Op": "contains", "Value": "a" }], "Expect": [] },
+    { "Name": "a condition with no value is any", "Where": [{ "Property": "Version", "Op": "lt", "Value": "" }], "Expect": ["2.0.1", "1.10.0", "1.9.3", "1.6.4.6"] },
+    { "Name": "Select and Where together", "Select": { "Channel": "Stable" }, "Where": [{ "Property": "Version", "Op": "lt", "Value": "2" }], "Expect": ["1.10.0"] }
+  ]
+}

@@ -1,0 +1,774 @@
+<!-- AlwaysBlue: the Catalog section. The header's subtitle counts the apps
+     (bold numbers) and says when the lists were read. Above the list, the
+     source bar (All, Evergreen, Custom, winget with the number of matches) and,
+     with conditions in force, the filter strip. The list is a table,
+     cards or tiles (footer: order and mode, remembered). The grid follows
+     Unwrapped's ExplorerView (recycling virtualization, pixel scrolling,
+     RowAltBrush / TableHeaderBgBrush / CellHoverBrush). The right pane shows the
+     selected app's details: identity header with pills, label-value rows
+     ("Not available" when missing), amber warnings, its winget package (the
+     crosswalk) and its manifest in a collapsible card. Typing in the list
+     goes to the search box; Enter or Ctrl+Enter runs Add to Apps / Open in Apps. -->
+<UserControl x:Class="AlwaysBlue.Views.CatalogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:controls="clr-namespace:AlwaysBlue.Controls"
+             xmlns:helpers="clr-namespace:AlwaysBlue.Helpers"
+             xmlns:local="clr-namespace:AlwaysBlue.Views"
+             xmlns:svc="clr-namespace:AlwaysBlue.Services"
+             Background="{DynamicResource AppBgBrush}">
+    <UserControl.InputBindings>
+        <KeyBinding Key="Enter" Modifiers="Control" Command="{Binding EnableSelectedCommand}"/>
+    </UserControl.InputBindings>
+    <UserControl.Resources>
+
+        <!-- A details row's label and value; "Not available" when the value is missing. -->
+        <Style x:Key="DetailLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="Margin" Value="0,0,12,6"/>
+        </Style>
+        <Style x:Key="DetailValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+        <Style x:Key="NotAvailable" TargetType="TextBlock">
+            <Setter Property="Text" Value="Not available"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontStyle" Value="Italic"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+
+        <!-- An amber warning in the details. -->
+        <Style x:Key="WarningCard" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource CardBgBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource StatusWarningBgBrush}"/>
+            <Setter Property="BorderThickness" Value="3,0,0,0"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+
+        <!-- The source as a small badge: glyph and Evergreen, Custom or winget. -->
+        <DataTemplate x:Key="SourceBadge">
+            <Border CornerRadius="3" Padding="5,1,6,1" HorizontalAlignment="Left" VerticalAlignment="Center"
+                    Background="{DynamicResource NavSelectedBrush}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding SourceGlyph}" FontFamily="Segoe MDL2 Assets" FontSize="9" VerticalAlignment="Center" Margin="0,0,4,0"
+                               Foreground="{DynamicResource NavSelectedFgBrush}"/>
+                    <TextBlock Text="{Binding SourceLabel}" FontSize="10.5" FontWeight="SemiBold" VerticalAlignment="Center"
+                               Foreground="{DynamicResource NavSelectedFgBrush}"/>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <!-- The icon with a corner badge when an app policy already uses the app. -->
+        <DataTemplate x:Key="BadgedIcon">
+            <Grid Width="{Binding Tag, RelativeSource={RelativeSource AncestorType=ContentPresenter}}"
+                  Height="{Binding Tag, RelativeSource={RelativeSource AncestorType=ContentPresenter}}">
+                <local:AppIcon Visual="{Binding Visual}" Size="{Binding Tag, RelativeSource={RelativeSource AncestorType=ContentPresenter}}"/>
+                <local:StatusBadge Compact="True" Tone="Success" Text="{Binding PolicyText}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                   Margin="0,0,-3,-3" Visibility="{Binding InCatalog, Converter={StaticResource BoolToVis}}"/>
+            </Grid>
+        </DataTemplate>
+
+        <!-- Quiet headers over the table-header fill. -->
+        <Style x:Key="CatalogHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+            <Setter Property="Background" Value="{DynamicResource TableHeaderBgBrush}"/>
+        </Style>
+
+        <!-- Cards and tiles draw their own hover and selection on the card, so the
+             container adds no padding or highlight of its own (WPF-UI's ListBoxItem
+             highlight sat off-centre around the card's margin). -->
+        <Style x:Key="CardContainer" TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- A card: a 1 px border, 2 px in the accent colour when selected (the padding gives the pixel back). -->
+        <Style x:Key="CardFace" TargetType="Border">
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="Background" Value="{DynamicResource CardBgBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource CellHoverBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource CellHoverBrush}"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                    <Setter Property="BorderThickness" Value="2"/>
+                    <Setter Property="Padding" Value="9,7"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <!-- A tile: no card until hovered or selected. -->
+        <Style x:Key="TileFace" TargetType="Border">
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="3,6"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource CellHoverBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource CellHoverBrush}"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                    <Setter Property="BorderThickness" Value="2"/>
+                    <Setter Property="Padding" Value="2,5"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- The source bar: one segment per source, the chosen one filled. -->
+        <Style x:Key="ScopeBar" TargetType="ListBox">
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBox">
+                        <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1"
+                                CornerRadius="6" Padding="3">
+                            <ItemsPresenter/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="ItemsPanel">
+                <Setter.Value>
+                    <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal"/>
+                    </ItemsPanelTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                        <Setter Property="Cursor" Value="Hand"/>
+                        <Setter Property="AutomationProperties.Name" Value="{Binding Label}"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border x:Name="Segment" CornerRadius="4" Padding="12,4" Background="Transparent">
+                                        <ContentPresenter x:Name="Text" TextElement.Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Segment" Property="Background" Value="{DynamicResource NavHoverBrush}"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="Segment" Property="Background" Value="{DynamicResource NavSelectedBrush}"/>
+                                            <Setter TargetName="Text" Property="TextElement.Foreground" Value="{DynamicResource NavSelectedFgBrush}"/>
+                                            <Setter TargetName="Text" Property="TextElement.FontWeight" Value="SemiBold"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- A view-mode button of the footer's segmented selector. -->
+        <Style x:Key="SegmentButton" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Root" Padding="8,3" CornerRadius="3" Background="Transparent">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Root" Property="Background" Value="{DynamicResource NavSelectedBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <controls:ViewHeader Grid.Row="0" Title="Catalog" HelpKey="Help.Catalog.Overview" Subtitle="{Binding Subtitle}">
+            <controls:ViewHeader.RightContent>
+                <!-- Fits the width it has (AdaptiveToolbar): the search box narrows first, then Refresh, New custom
+                     app and Filter show only their icons. -->
+                <controls:AdaptiveToolbar AutomationProperties.AutomationId="CatalogToolbar">
+                    <!-- The search box clears itself (WPF-UI's X while it has text and focus), as in Apps and Unwrapped. -->
+                    <ui:TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                PlaceholderText="Search catalog..."
+                                ToolTip="{StaticResource Help.Catalog.Search}"
+                                MinWidth="140" MaxWidth="280" controls:AdaptiveToolbar.Shrinks="True"
+                                FontSize="12" Padding="6,4"
+                                AutomationProperties.AutomationId="CatalogSearch"/>
+                    <!-- Filter (Unwrapped's): conditions on any column; the badge counts them and the
+                         dialog reopens on the ones in force. -->
+                    <Button Command="{Binding FilterByColumnCommand}" Padding="10,4" controls:AdaptiveToolbar.CompactOrder="3"
+                            ToolTip="{StaticResource Help.Filter.ByColumn}"
+                            AutomationProperties.AutomationId="CatalogFilter" AutomationProperties.Name="Filter">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE71C;" Style="{StaticResource ToolbarIcon}"/>
+                            <TextBlock Text="Filter" Style="{StaticResource ToolbarLabel}"/>
+                            <Border Style="{StaticResource CountBadge}" Background="{DynamicResource AccentBrush}" Margin="6,0,0,0"
+                                    Visibility="{Binding Filter.ByColumn.BadgeText, Converter={StaticResource EmptyToVis}}">
+                                <local:InkCenteredText Text="{Binding Filter.ByColumn.BadgeText}" Style="{StaticResource CountBadgeNumber}" Foreground="{DynamicResource AccentFgBrush}"/>
+                            </Border>
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding LoadCommand}" Padding="10,4" controls:AdaptiveToolbar.CompactOrder="1"
+                            ToolTip="{StaticResource Help.Catalog.Refresh}"
+                            AutomationProperties.AutomationId="CatalogRefresh" AutomationProperties.Name="Refresh">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE72C;" Style="{StaticResource ToolbarIcon}"/>
+                            <TextBlock Text="Refresh" Style="{StaticResource ToolbarLabel}"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding NewAppFunctionCommand}" Padding="10,4" controls:AdaptiveToolbar.CompactOrder="2"
+                            ToolTip="{StaticResource Help.Catalog.NewApp}"
+                            AutomationProperties.AutomationId="CatalogNewApp" AutomationProperties.Name="New custom app">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE710;" Style="{StaticResource ToolbarIcon}" FontSize="11"/>
+                            <TextBlock Text="New custom app…" Style="{StaticResource ToolbarLabel}"/>
+                        </StackPanel>
+                    </Button>
+                </controls:AdaptiveToolbar>
+            </controls:ViewHeader.RightContent>
+        </controls:ViewHeader>
+
+        <ProgressBar Grid.Row="1" IsIndeterminate="True" Height="3" VerticalAlignment="Top" Margin="0"
+                     Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}"
+                     AutomationProperties.AutomationId="CatalogLoading"/>
+
+        <Grid Grid.Row="1" Margin="16,12,16,12">
+            <!-- List | divider | details. Both sides are star columns so they share the
+                 window's room; the divider moves the share and is remembered. -->
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MinWidth="360"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*" MinWidth="360"/>
+            </Grid.ColumnDefinitions>
+
+            <Grid Grid.Column="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- The source bar: All, Evergreen, Custom, winget, each with how many apps match the search. -->
+                <StackPanel Grid.Column="1" Grid.Row="0">
+                <ListBox ItemsSource="{Binding ScopeOptions}" SelectedValuePath="Value"
+                         SelectedValue="{Binding Filter.Scope}" Style="{StaticResource ScopeBar}" Margin="0,0,0,8"
+                         ToolTip="{StaticResource Help.Catalog.Scope}" AutomationProperties.AutomationId="CatalogScope"
+                         AutomationProperties.Name="Source">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock FontSize="12.5">
+                                <Run Text="{Binding Label, Mode=OneWay}"/>
+                                <Run Text="{Binding Count, Mode=OneWay, StringFormat=N0}" Foreground="{DynamicResource TextMutedBrush}"/>
+                            </TextBlock>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <!-- Column conditions in force (Filter by column), with Edit and Clear -->
+                <local:ColumnFilterStrip DataContext="{Binding Filter.ByColumn}"
+                                         EditCommand="{Binding DataContext.FilterByColumnCommand, RelativeSource={RelativeSource AncestorType=UserControl, AncestorLevel=2}}"
+                                         ClearCommand="{Binding DataContext.ClearColumnFiltersCommand, RelativeSource={RelativeSource AncestorType=UserControl, AncestorLevel=2}}"/>
+                </StackPanel>
+
+
+                <!-- The table. Recycling virtualization + PIXEL scrolling, a fixed
+                     RowHeight so the scrollbar stays honest. The columns have minimum
+                     widths: a narrow list scrolls sideways instead of squeezing them. -->
+                <DataGrid Grid.Column="1" Grid.Row="1" x:Name="Grid"
+                          ItemsSource="{Binding Rows}"
+                          SelectedItem="{Binding SelectedEntry}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          SelectionMode="Single"
+                          SelectionUnit="FullRow"
+                          GridLinesVisibility="None"
+                          HeadersVisibility="Column"
+                          CanUserAddRows="False" CanUserDeleteRows="False"
+                          CanUserResizeRows="False"
+                          RowHeight="34"
+                          AlternatingRowBackground="{DynamicResource RowAltBrush}"
+                          ColumnHeaderStyle="{StaticResource CatalogHeader}"
+                          EnableRowVirtualization="True"
+                          EnableColumnVirtualization="False"
+                          VirtualizingPanel.VirtualizationMode="Recycling"
+                          ScrollViewer.CanContentScroll="True"
+                          helpers:TypeToSearch.Target="CatalogSearch"
+                          helpers:ColumnHeaderFilter.Command="{Binding FilterByColumnCommand}"
+                          helpers:ColumnHeaderFilter.ClearCommand="{Binding ClearColumnFiltersCommand}"
+                          helpers:ColumnHeaderFilter.IsActive="{Binding Filter.ByColumn.IsActive}"
+                          PreviewKeyDown="List_PreviewKeyDown"
+                          Visibility="{Binding IsListMode, Converter={StaticResource BoolToVis}}"
+                          AutomationProperties.AutomationId="CatalogGrid">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Width="32" MinWidth="32" CanUserResize="False" CanUserSort="False">
+                            <DataGridTemplateColumn.CellStyle>
+                                <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+                                    <Setter Property="Padding" Value="0"/>
+                                    <Setter Property="Margin" Value="0"/>
+                                </Style>
+                            </DataGridTemplateColumn.CellStyle>
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource BadgedIcon}" Tag="20"
+                                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Display name" Binding="{Binding Name}" Width="2*" MinWidth="140" SortMemberPath="Name" helpers:ColumnHeaderFilter.Key="name"/>
+                        <DataGridTemplateColumn Header="ID" Width="1.4*" MinWidth="110" SortMemberPath="Application" helpers:ColumnHeaderFilter.Key="id">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="&#xE8EC;" FontFamily="Segoe MDL2 Assets" FontSize="10" VerticalAlignment="Center" Margin="0,0,5,0"
+                                                   Foreground="{DynamicResource TextMutedBrush}"/>
+                                        <TextBlock Text="{Binding Application}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Source" Width="90" MinWidth="90" SortMemberPath="Source" helpers:ColumnHeaderFilter.Key="source">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource SourceBadge}" VerticalAlignment="Center"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="In Apps as" Width="1.2*" MinWidth="100" SortMemberPath="PolicyText" helpers:ColumnHeaderFilter.Key="inApps">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <local:StatusBadge Tone="Success" Text="{Binding PolicyText}" ToolTip="{StaticResource Help.Catalog.Policy}"
+                                                       Visibility="{Binding InCatalog, Converter={StaticResource BoolToVis}}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Link" Width="2*" MinWidth="90" SortMemberPath="Link" helpers:ColumnHeaderFilter.Key="link">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="{Binding Link}" Style="{StaticResource LinkButton}"
+                                            Click="Link_Click" ToolTip="{StaticResource Help.Catalog.Link}"
+                                            Visibility="{Binding Link, Converter={StaticResource EmptyToVis}}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Fragile" Width="68" MinWidth="68" SortMemberPath="Fragile" helpers:ColumnHeaderFilter.Key="fragile">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="&#xE7BA;" FontFamily="Segoe MDL2 Assets" FontSize="12"
+                                               Foreground="{DynamicResource StatusWarningBgBrush}" HorizontalAlignment="Center"
+                                               ToolTip="{StaticResource Help.Catalog.Fragile}"
+                                               Visibility="{Binding Fragile, Converter={StaticResource BoolToVis}}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <!-- Cards: 44 px icon, name, ID and source -->
+                <ListBox Grid.Column="1" Grid.Row="1" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedEntry}"
+                         ItemContainerStyle="{StaticResource CardContainer}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="True"
+                         VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                         BorderThickness="0" Background="Transparent"
+                         helpers:TypeToSearch.Target="CatalogSearch"
+                         PreviewKeyDown="List_PreviewKeyDown"
+                         Visibility="{Binding IsCardsMode, Converter={StaticResource BoolToVis}}"
+                         AutomationProperties.AutomationId="CatalogCards">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <ui:VirtualizingWrapPanel ItemSize="270,80" Orientation="Vertical" SpacingMode="Uniform" StretchItems="True"/>
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource CardFace}" Padding="10,8" Margin="3">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ContentPresenter Grid.Column="0" Content="{Binding}" ContentTemplate="{StaticResource BadgedIcon}" Tag="44"
+                                                      VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                        <TextBlock Text="{Binding Application}" FontSize="11" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,1,0,3"/>
+                                        <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource SourceBadge}" HorizontalAlignment="Left"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <!-- Tiles: 64 px icon with the name under it -->
+                <ListBox Grid.Column="1" Grid.Row="1" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedEntry}"
+                         ItemContainerStyle="{StaticResource CardContainer}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="True"
+                         VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                         BorderThickness="0" Background="Transparent"
+                         helpers:TypeToSearch.Target="CatalogSearch"
+                         PreviewKeyDown="List_PreviewKeyDown"
+                         Visibility="{Binding IsTilesMode, Converter={StaticResource BoolToVis}}"
+                         AutomationProperties.AutomationId="CatalogTiles">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <ui:VirtualizingWrapPanel ItemSize="116,122" Orientation="Vertical" SpacingMode="Uniform"/>
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource TileFace}" Width="110" Margin="3" Padding="3,6" ToolTip="{Binding Name}">
+                                <StackPanel>
+                                    <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource BadgedIcon}" Tag="64" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="{Binding Name}" FontSize="11.5" TextAlignment="Center" TextWrapping="Wrap" MaxHeight="32"
+                                               TextTrimming="CharacterEllipsis" Margin="0,6,0,0" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <!-- Footer: order and view mode, remembered -->
+                <Grid Grid.Column="1" Grid.Row="2" Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Order by" VerticalAlignment="Center" FontSize="12" Margin="0,0,8,0"
+                               Foreground="{DynamicResource TextMutedBrush}"/>
+                    <ComboBox Grid.Column="1" Width="110" ItemsSource="{Binding OrderChoices}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                              SelectedValue="{Binding OrderBy}" ToolTip="{StaticResource Help.Catalog.OrderBy}"
+                              AutomationProperties.AutomationId="CatalogOrderBy"/>
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" ToolTip="{StaticResource Help.Catalog.ViewMode}"
+                                AutomationProperties.AutomationId="CatalogViewMode">
+                        <RadioButton Style="{StaticResource SegmentButton}" GroupName="CatalogViewMode" IsChecked="{Binding IsListMode, Mode=OneWay}"
+                                     Click="ViewMode_Click" Tag="List" AutomationProperties.Name="List" ToolTip="{StaticResource Help.Catalog.ViewMode}">
+                            <TextBlock Text="&#xE8FD;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        </RadioButton>
+                        <RadioButton Style="{StaticResource SegmentButton}" GroupName="CatalogViewMode" IsChecked="{Binding IsCardsMode, Mode=OneWay}"
+                                     Click="ViewMode_Click" Tag="Cards" AutomationProperties.Name="Cards" ToolTip="{StaticResource Help.Catalog.ViewMode}">
+                            <TextBlock Text="&#xF0E2;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        </RadioButton>
+                        <RadioButton Style="{StaticResource SegmentButton}" GroupName="CatalogViewMode" IsChecked="{Binding IsTilesMode, Mode=OneWay}"
+                                     Click="ViewMode_Click" Tag="Tiles" AutomationProperties.Name="Tiles" ToolTip="{StaticResource Help.Catalog.ViewMode}">
+                            <TextBlock Text="&#xE80A;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        </RadioButton>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+
+            <GridSplitter Grid.Column="1" Style="{StaticResource PaneSplitter}" helpers:PaneSplit.Key="Catalog"
+                          AutomationProperties.AutomationId="CatalogSplitter"/>
+
+            <!-- Details pane: the selected app's details and its manifest. -->
+            <Border Grid.Column="2" Margin="0" Style="{StaticResource FormCard}"
+                    Padding="0">
+                <Grid>
+                    <!-- Nothing selected -->
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24"
+                                Visibility="{Binding HasSelection, Converter={StaticResource InverseBoolToVisibilityConverter}}">
+                        <TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="36"
+                                   Foreground="{DynamicResource EmptyStateFgBrush}" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                        <TextBlock Text="Select an app" FontSize="14" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource EmptyStateFgBrush}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Its description, links and manifest show here. Add to Apps sets it up with a schedule, a filter for the download it takes, and a bundle."
+                                   FontSize="12" TextWrapping="Wrap" TextAlignment="Center"
+                                   Foreground="{DynamicResource EmptyStateTextBrush}" Margin="0,6,0,0"/>
+                    </StackPanel>
+
+                    <!-- The selected app -->
+                    <Grid Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Identity: icon tile, name, source line, pills -->
+                        <Grid Grid.Row="0" Margin="16,12,16,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Width="56" Height="56" Margin="0,0,12,0" VerticalAlignment="Top" CornerRadius="8"
+                                    Background="{DynamicResource IconBoxBgBrush}" Padding="4">
+                                <Grid>
+                                    <local:AppIcon Visual="{Binding SelectedEntry.Visual}" Size="48"
+                                                   Visibility="{Binding Details.HasIcon, Converter={StaticResource InverseBoolToVisibilityConverter}, FallbackValue=Visible}"/>
+                                    <Image Source="{Binding Details.Icon}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"
+                                           Visibility="{Binding Details.HasIcon, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"
+                                           AutomationProperties.AutomationId="CatalogDetailsIcon"/>
+                                </Grid>
+                            </Border>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="{Binding SelectedEntry.Name}" FontSize="15" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0">
+                                    <Run Text="{Binding SelectedEntry.IdLabel, Mode=OneWay}"/><Run Text=":"/>
+                                    <Run Text="{Binding SelectedEntry.Application, Mode=OneWay}"/>
+                                    <Run Text="{Binding Details.Publisher, Mode=OneWay, StringFormat='  ·  {0}'}"/>
+                                </TextBlock>
+                                <WrapPanel Margin="0,5,0,0" AutomationProperties.AutomationId="CatalogPills">
+                                    <ContentPresenter Content="{Binding SelectedEntry}" ContentTemplate="{StaticResource SourceBadge}" Margin="0,0,6,2"/>
+                                    <local:StatusBadge Tone="Success" Text="{Binding SelectedEntry.PolicyText, StringFormat='In Apps as {0}'}" Margin="0,0,6,2"
+                                                       ToolTip="{StaticResource Help.Catalog.Policy}"
+                                                       Visibility="{Binding SelectedEntry.InCatalog, Converter={StaticResource BoolToVis}}"/>
+                                    <local:StatusBadge Tone="Warning" Text="Fragile" Margin="0,0,6,2" ToolTip="{StaticResource Help.Catalog.Fragile}"
+                                                       Visibility="{Binding SelectedEntry.Fragile, Converter={StaticResource BoolToVis}}"/>
+                                    <local:StatusBadge Tone="Info" Text="{Binding Details.LatestVersion, StringFormat='winget {0}'}" Margin="0,0,6,2"
+                                                       ToolTip="{StaticResource Help.Catalog.LatestVersion}"
+                                                       Visibility="{Binding Details.HasWinGetPackage, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"/>
+                                    <local:StatusBadge Tone="Neutral" Text="{Binding Details.ChosenText}" Margin="0,0,6,2"
+                                                       ToolTip="{StaticResource Help.Catalog.ChosenDetails}" AutomationProperties.AutomationId="CatalogChosenPill"
+                                                       Visibility="{Binding Details.HasChosen, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"/>
+                                </WrapPanel>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top"
+                                        Visibility="{Binding Metadata, Converter={StaticResource EmptyToVis}}">
+                                <Button Command="{Binding EditDetailsCommand}" Padding="6,4" Background="Transparent" BorderThickness="0"
+                                        ToolTip="{StaticResource Help.Catalog.EditDetails}" AutomationProperties.AutomationId="CatalogEditDetails"
+                                        AutomationProperties.Name="Edit details">
+                                    <TextBlock Text="&#xE70F;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
+                                </Button>
+                                <Button Command="{Binding RefreshDetailsCommand}" Padding="6,4" Background="Transparent" BorderThickness="0"
+                                        ToolTip="{StaticResource Help.Catalog.RefreshDetails}" AutomationProperties.AutomationId="CatalogRefreshDetails"
+                                        AutomationProperties.Name="Read the details again">
+                                    <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+
+                        <ProgressBar Grid.Row="1" IsIndeterminate="True" Height="3" Margin="16,0,16,4"
+                                     Visibility="{Binding IsLoadingDetails, Converter={StaticResource BoolToVis}}"
+                                     AutomationProperties.AutomationId="CatalogDetailsLoading"/>
+
+                        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="16,4,16,8"
+                                      AutomationProperties.AutomationId="CatalogDetails">
+                            <StackPanel>
+                                <Border Background="{DynamicResource RunErrorBgBrush}" CornerRadius="4" Padding="10,6" Margin="0,0,0,10"
+                                        Visibility="{Binding DetailsError, Converter={StaticResource EmptyToVis}}">
+                                    <TextBlock Text="{Binding DetailsError}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                </Border>
+
+                                <!-- Amber warnings -->
+                                <Border Style="{StaticResource WarningCard}" Visibility="{Binding SelectedEntry.Fragile, Converter={StaticResource BoolToVis}}"
+                                        AutomationProperties.AutomationId="CatalogFragileWarning">
+                                    <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}"
+                                               Text="The vendor's download feed breaks often: a failed version check now and then is expected. AlwaysBlue keeps trying on each run."/>
+                                </Border>
+                                <Border Style="{StaticResource WarningCard}" Visibility="{Binding Details.HasError, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"
+                                        AutomationProperties.AutomationId="CatalogMetadataWarning">
+                                    <TextBlock Text="{Binding Details.ErrorText}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                </Border>
+
+                                <!-- While the first read runs -->
+                                <StackPanel Visibility="{Binding ShowDetailsPlaceholder, Converter={StaticResource BoolToVis}}"
+                                            AutomationProperties.AutomationId="CatalogDetailsPlaceholder">
+                                    <TextBlock Text="Loading the description..." Style="{StaticResource NotAvailable}" Margin="0,0,0,12"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" MinWidth="104"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="Homepage" Style="{StaticResource DetailLabel}"/>
+                                            <TextBlock Text="Licence" Style="{StaticResource DetailLabel}"/>
+                                            <TextBlock Text="Release notes" Style="{StaticResource DetailLabel}"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="Loading..." Style="{StaticResource NotAvailable}"/>
+                                            <TextBlock Text="Loading..." Style="{StaticResource NotAvailable}"/>
+                                            <TextBlock Text="Loading..." Style="{StaticResource NotAvailable}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+
+                                <StackPanel Visibility="{Binding HasDetails, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="{Binding Details.DescriptionText}" TextWrapping="Wrap" FontSize="12.5" Margin="0,0,0,12"
+                                               AutomationProperties.AutomationId="CatalogDescription">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Details.HasDescription}" Value="False">
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
+                                                        <Setter Property="FontStyle" Value="Italic"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+
+                                    <Grid Margin="0,0,0,6" AutomationProperties.AutomationId="CatalogDetailRows">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" MinWidth="104"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+
+                                        <TextBlock Grid.Row="0" Text="Homepage" Style="{StaticResource DetailLabel}"/>
+                                        <Button Grid.Row="0" Grid.Column="1" Content="{Binding Details.Homepage}" Tag="{Binding Details.Homepage}" Style="{StaticResource LinkButton}"
+                                                Click="Link_Click" ToolTip="{StaticResource Help.Catalog.Homepage}" Margin="0,0,0,6"
+                                                Visibility="{Binding Details.HasHomepage, Converter={StaticResource BoolToVis}}"/>
+                                        <TextBlock Grid.Row="0" Grid.Column="1" Style="{StaticResource NotAvailable}"
+                                                   Visibility="{Binding Details.HasHomepage, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
+
+                                        <TextBlock Grid.Row="1" Text="Publisher" Style="{StaticResource DetailLabel}"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Details.Publisher}" Style="{StaticResource DetailValue}"
+                                                   Visibility="{Binding Details.HasPublisher, Converter={StaticResource BoolToVis}}"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource NotAvailable}"
+                                                   Visibility="{Binding Details.HasPublisher, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
+
+                                        <TextBlock Grid.Row="2" Text="Licence" Style="{StaticResource DetailLabel}"/>
+                                        <Grid Grid.Row="2" Grid.Column="1">
+                                            <TextBlock Text="{Binding Details.LicenseText}" Style="{StaticResource DetailValue}"
+                                                       Visibility="{Binding Details.ShowLicenseText, Converter={StaticResource BoolToVis}}"/>
+                                            <Button Content="{Binding Details.LicenseText}" Tag="{Binding Details.LicenseUrl}" Style="{StaticResource LinkButton}"
+                                                    Click="Link_Click" ToolTip="{StaticResource Help.Catalog.DetailLink}" Margin="0,0,0,6"
+                                                    Visibility="{Binding Details.HasLicenseUrl, Converter={StaticResource BoolToVis}}"/>
+                                            <TextBlock Style="{StaticResource NotAvailable}"
+                                                       Visibility="{Binding Details.HasLicense, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
+                                        </Grid>
+
+                                        <TextBlock Grid.Row="3" Text="Release notes" Style="{StaticResource DetailLabel}"/>
+                                        <Button Grid.Row="3" Grid.Column="1" Content="{Binding Details.ReleaseNotesUrl}" Tag="{Binding Details.ReleaseNotesUrl}" Style="{StaticResource LinkButton}"
+                                                Click="Link_Click" ToolTip="{StaticResource Help.Catalog.DetailLink}" Margin="0,0,0,6"
+                                                Visibility="{Binding Details.HasReleaseNotes, Converter={StaticResource BoolToVis}}"/>
+                                        <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource NotAvailable}"
+                                                   Visibility="{Binding Details.HasReleaseNotes, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
+
+                                        <TextBlock Grid.Row="4" Text="Latest in winget" Style="{StaticResource DetailLabel}"
+                                                   Visibility="{Binding Details.HasWinGetPackage, Converter={StaticResource BoolToVis}}"/>
+                                        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Details.LatestVersion}" Style="{StaticResource DetailValue}"
+                                                   ToolTip="{StaticResource Help.Catalog.LatestVersion}"
+                                                   Visibility="{Binding Details.HasWinGetPackage, Converter={StaticResource BoolToVis}}"/>
+
+                                        <TextBlock Grid.Row="5" Text="winget manifests" Style="{StaticResource DetailLabel}"
+                                                   Visibility="{Binding Details.ManifestUrl, Converter={StaticResource EmptyToVis}}"/>
+                                        <Button Grid.Row="5" Grid.Column="1" Content="{Binding Details.ManifestUrl}" Tag="{Binding Details.ManifestUrl}" Style="{StaticResource LinkButton}"
+                                                Click="Link_Click" ToolTip="{StaticResource Help.Catalog.ManifestLink}" Margin="0,0,0,6"
+                                                Visibility="{Binding Details.ManifestUrl, Converter={StaticResource EmptyToVis}}"/>
+                                    </Grid>
+
+                                    <!-- The crosswalk: which winget package this Evergreen or custom app is -->
+                                    <Border Padding="10,8" Margin="0,0,0,12" CornerRadius="4" BorderThickness="3,0,0,0"
+                                            Background="{DynamicResource CardBgBrush}"
+                                            Visibility="{Binding Details.ShowCrosswalk, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"
+                                            AutomationProperties.AutomationId="CatalogWinGetMatch">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="BorderBrush" Value="{DynamicResource StatusSuccessBgBrush}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Details.IsUnconfirmed}" Value="True">
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource StatusWarningBgBrush}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <StackPanel>
+                                            <TextBlock FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" ToolTip="{StaticResource Help.Catalog.WinGetMatch}">
+                                                <Run Text="winget package:" Foreground="{DynamicResource TextMutedBrush}"/>
+                                                <Run Text="{Binding Details.WinGetText, Mode=OneWay}" FontFamily="Consolas" FontWeight="SemiBold"/>
+                                            </TextBlock>
+                                            <TextBlock Text="{Binding Details.CrosswalkText}" TextWrapping="Wrap" FontSize="11.5"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,8"/>
+                                            <WrapPanel>
+                                                <Button Content="Confirm" Command="{Binding ConfirmWinGetCommand}" Padding="10,3" Margin="0,0,6,0"
+                                                        ToolTip="{StaticResource Help.Catalog.ConfirmMatch}" AutomationProperties.AutomationId="CatalogConfirmWinGet"
+                                                        Visibility="{Binding Details.CanConfirm, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"/>
+                                                <Button Content="Choose…" Command="{Binding ChooseWinGetCommand}" Padding="10,3" Margin="0,0,6,0"
+                                                        ToolTip="{StaticResource Help.Catalog.ChooseMatch}" AutomationProperties.AutomationId="CatalogChooseWinGet"/>
+                                                <Button Content="Not in winget" Command="{Binding NoWinGetCommand}" Padding="10,3" Margin="0,0,6,0"
+                                                        ToolTip="{StaticResource Help.Catalog.NoMatch}" AutomationProperties.AutomationId="CatalogNoWinGet"
+                                                        Visibility="{Binding Details.CanSayNone, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"/>
+                                                <Button Content="Forget answer" Command="{Binding ForgetWinGetCommand}" Padding="10,3"
+                                                        ToolTip="{StaticResource Help.Catalog.ForgetMatch}" AutomationProperties.AutomationId="CatalogForgetWinGet"
+                                                        Visibility="{Binding Details.CanForget, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"/>
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+
+                                <!-- The manifest as written (Evergreen and custom apps) -->
+                                <Expander Header="Manifest" IsExpanded="{Binding IsManifestExpanded}" ToolTip="{StaticResource Help.Catalog.Manifest}"
+                                          Visibility="{Binding SelectedEntry.HasManifest, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"
+                                          AutomationProperties.AutomationId="CatalogManifest">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding SelectedEntry.Path}" FontSize="10.5" FontFamily="Consolas"
+                                                   Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis"
+                                                   ToolTip="{Binding SelectedEntry.Path}" Margin="0,4,0,6"/>
+                                        <TextBox Text="{Binding SelectedJson, Mode=OneWay}" Height="340"
+                                                 IsReadOnly="True" IsReadOnlyCaretVisible="True"
+                                                 FontFamily="Consolas" FontSize="12"
+                                                 TextWrapping="NoWrap" AcceptsReturn="True"
+                                                 VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                                                 AutomationProperties.AutomationId="CatalogJson"/>
+                                    </StackPanel>
+                                </Expander>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="16,4,16,12">
+                            <Button Content="{Binding EnableButtonText}" Command="{Binding EnableSelectedCommand}"
+                                    Style="{StaticResource AccentButtonStyle}" Padding="16,6"
+                                    ToolTipService.ShowOnDisabled="True"
+                                    ToolTip="{StaticResource Help.Catalog.Enable}"
+                                    AutomationProperties.AutomationId="CatalogEnable"/>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

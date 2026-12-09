@@ -1,0 +1,25 @@
+Reminder: {{DisplayName}} {{Version}} is still {{EvaluationStatus}}.
+
+It went into the evaluation ring on {{NotifiedUtc}}, {{DaysPending}} days ago, and is assigned to
+{{AssignedTo}}. Until it is approved or rejected it stays with {{EvaluationGroup}} only.
+
+App               {{DisplayName}} ({{App}}), {{Company}}
+Version           {{Version}} (was {{PreviousVersion}})
+Status            {{EvaluationStatus}} since {{NotifiedUtc}}
+Assigned to       {{AssignedTo}}
+Evaluation group  {{EvaluationGroup}} ({{Intent}})
+Notes so far      {{EvaluationNotes}}
+
+In the Intune admin center
+{{#each IntuneApps}}  {{Name}} (tenant {{Tenant}})
+  {{Url}}
+{{/each}}
+Evaluation checklist
+{{#each Steps}}  [ ] {{.}}
+{{/each}}
+Close it out:
+  AlwaysBlueService evaluate --name {{App}} --version {{Version}} --status Approved
+  AlwaysBlueService evaluate --name {{App}} --version {{Version}} --status Rejected --notes "why"
+Not yours? Hand it over: {{AssignCommand}} (replace "me" with a colleague's address).
+
+{{Now}}. Sent by AlwaysBlue on {{Host}}.

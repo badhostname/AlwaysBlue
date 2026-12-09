@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AlwaysBlue.Core/AlwaysBlue.Core.csproj" />
+    <Project Path="src/AlwaysBlue.GUI/AlwaysBlue.GUI.csproj" />
+    <Project Path="src/AlwaysBlue.Host/AlwaysBlue.Host.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AlwaysBlue.Core.Tests/AlwaysBlue.Core.Tests.csproj" />
+    <Project Path="tests/AlwaysBlue.GUI.Tests/AlwaysBlue.GUI.Tests.csproj" />
+  </Folder>
+</Solution>

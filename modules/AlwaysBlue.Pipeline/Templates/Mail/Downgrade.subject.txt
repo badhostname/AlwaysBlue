@@ -1,0 +1,1 @@
+[AlwaysBlue] {{DisplayName}}: vendor reports {{ReportedVersion}}, lower than the recorded {{CurrentVersion}}

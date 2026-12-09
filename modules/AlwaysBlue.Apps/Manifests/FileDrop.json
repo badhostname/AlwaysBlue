@@ -1,0 +1,20 @@
+{
+    "Name": "File drop (local or UNC folder)",
+    "Source": "file:///",
+    "Fragile": false,
+    "Get": {
+        "Path": "",
+        "Filter": "*.msi"
+    },
+    "Install": {
+        "Setup": "*.msi",
+        "Physical": {
+            "Arguments": "/quiet /norestart",
+            "PostInstall": []
+        },
+        "Virtual": {
+            "Arguments": "/quiet /norestart",
+            "PostInstall": []
+        }
+    }
+}

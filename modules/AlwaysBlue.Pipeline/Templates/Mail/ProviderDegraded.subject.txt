@@ -1,0 +1,1 @@
+[AlwaysBlue] {{DisplayName}}: provider degraded after {{ConsecutiveFailures}} consecutive failures

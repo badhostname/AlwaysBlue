@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{DisplayName}}: provider degraded</title>
+</head>
+<body style="margin:0;padding:24px;background:#f4f6f8;font-family:'Segoe UI',Arial,sans-serif;font-size:14px;line-height:1.5;color:#1b1b1b;">
+<div style="max-width:720px;margin:0 auto;background:#ffffff;border:1px solid #d9dee3;border-left:4px solid #d47500;border-radius:6px;padding:24px;">
+  <p style="margin:0 0 4px;font-size:12px;color:#5b6770;">AlwaysBlue &middot; provider degraded</p>
+  <h1 style="margin:0 0 16px;font-size:20px;">{{DisplayName}}: {{Provider}} {{SourceApp}} has failed {{ConsecutiveFailures}} times in a row</h1>
+  <p style="margin:0 0 16px;">The app is now <strong>Degraded</strong>: it stays on its schedule and will recover by itself when the provider answers again, but the version check is not happening. Last error:</p>
+  <p style="margin:0 0 16px;padding:10px 12px;background:#fff8ec;border:1px solid #f3d9a4;border-radius:4px;"><strong>[{{ErrorCode}}]</strong> {{Error}}</p>
+
+  <table style="border-collapse:collapse;width:100%;margin:0 0 16px;">
+    <tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ec;width:160px;color:#5b6770;font-weight:600;">App</th><td style="padding:6px 8px;border-bottom:1px solid #e6e9ec;">{{DisplayName}} ({{App}})</td></tr>
+    <tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ec;color:#5b6770;font-weight:600;">Provider</th><td style="padding:6px 8px;border-bottom:1px solid #e6e9ec;">{{Provider}} -Name {{SourceApp}}</td></tr>
+    <tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ec;color:#5b6770;font-weight:600;">Current version</th><td style="padding:6px 8px;border-bottom:1px solid #e6e9ec;">{{PreviousVersion}}</td></tr>
+    <tr><th style="text-align:left;padding:6px 8px;color:#5b6770;font-weight:600;">Log</th><td style="padding:6px 8px;font-family:Consolas,monospace;font-size:12px;word-break:break-all;">{{LogPath}}</td></tr>
+  </table>
+
+  <h2 style="margin:16px 0 8px;font-size:15px;">Usual causes</h2>
+  <ul style="margin:0 0 16px;padding-left:20px;">
+    <li>The vendor changed its download page or API: the app function needs an update (Evergreen upstream, or <code>modules\AlwaysBlue.Apps</code>).</li>
+    <li>Rate limiting or a proxy change: see <code>Proxy</code> and <code>GitHubToken</code> in <code>alwaysblue.json</code>.</li>
+  </ul>
+  <pre style="margin:0 0 16px;padding:10px 12px;background:#f0f3f6;border:1px solid #d9dee3;border-radius:4px;font-family:Consolas,monospace;font-size:12px;white-space:pre-wrap;">AlwaysBlueService discover --name {{App}}</pre>
+
+  <p style="margin:16px 0 0;font-size:12px;color:#5b6770;">Run {{RunId}} on {{Host}}, {{Now}}. Sent by AlwaysBlue.</p>
+</div>
+</body>
+</html>

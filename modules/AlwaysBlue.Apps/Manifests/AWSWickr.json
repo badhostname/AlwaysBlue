@@ -1,0 +1,26 @@
+{
+    "Name": "AWS Wickr",
+    "Source": "https://aws.amazon.com/wickr/",
+    "Fragile": false,
+    "Get": {
+        "Download": {
+            "Uri": {
+                "Pro": "https://pro-download.wickr.com/api/pro/windows/latest",
+                "Enterprise": "https://pro-download.wickr.com/api/enterprise/windows/latest"
+            },
+            "Architecture": "x64"
+        },
+        "MatchVersion": "-(\\d+(?:\\.\\d+){1,4})\\b"
+    },
+    "Install": {
+        "Setup": "Wickr*.msi",
+        "Physical": {
+            "Arguments": "MSIINSTALLPERUSER=1 /quiet /norestart",
+            "PostInstall": []
+        },
+        "Virtual": {
+            "Arguments": "MSIINSTALLPERUSER=1 /quiet /norestart",
+            "PostInstall": []
+        }
+    }
+}

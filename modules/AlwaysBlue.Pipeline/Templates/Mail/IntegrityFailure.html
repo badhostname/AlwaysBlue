@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{DisplayName}} {{Version}}: integrity check failed</title>
+</head>
+<body style="margin:0;padding:24px;background:#f4f6f8;font-family:'Segoe UI',Arial,sans-serif;font-size:14px;line-height:1.5;color:#1b1b1b;">
+<div style="max-width:720px;margin:0 auto;background:#ffffff;border:1px solid #d9dee3;border-left:4px solid #c50f1f;border-radius:6px;padding:24px;">
+  <p style="margin:0 0 4px;font-size:12px;color:#c50f1f;font-weight:600;">AlwaysBlue &middot; security: download quarantined</p>
+  <h1 style="margin:0 0 16px;font-size:20px;">{{DisplayName}} {{Version}} failed its integrity check</h1>
+  <p style="margin:0 0 16px;padding:10px 12px;background:#fdf3f4;border:1px solid #f1c0c5;border-radius:4px;"><strong>[{{ErrorCode}}]</strong> {{Error}}</p>
+  <p style="margin:0 0 16px;">The file was moved to quarantine and <strong>nothing was packaged or published</strong>. AlwaysBlue will not fetch this version again on its own: a vendor change (new signing certificate, re-released installer) looks the same as a tampered download, so a person decides.</p>
+
+  <table style="border-collapse:collapse;width:100%;margin:0 0 16px;">
+    <tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ec;width:160px;color:#5b6770;font-weight:600;">App</th><td style="padding:6px 8px;border-bottom:1px solid #e6e9ec;">{{DisplayName}} ({{App}}), {{Company}}</td></tr>
+    <tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ec;color:#5b6770;font-weight:600;">Version</th><td style="padding:6px 8px;border-bottom:1px solid #e6e9ec;">{{Version}} (current: {{PreviousVersion}})</td></tr>
+    <tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ec;color:#5b6770;font-weight:600;">Source</th><td style="padding:6px 8px;border-bottom:1px solid #e6e9ec;word-break:break-all;">{{Uri}}</td></tr>
+    <tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ec;color:#5b6770;font-weight:600;">Found by</th><td style="padding:6px 8px;border-bottom:1px solid #e6e9ec;">{{Provider}} {{SourceApp}}, {{DiscoveredUtc}}</td></tr>
+    <tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ec;color:#5b6770;font-weight:600;">SHA256</th><td style="padding:6px 8px;border-bottom:1px solid #e6e9ec;font-family:Consolas,monospace;font-size:12px;word-break:break-all;">{{Sha256}}</td></tr>
+    <tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ec;color:#5b6770;font-weight:600;">Signer</th><td style="padding:6px 8px;border-bottom:1px solid #e6e9ec;">{{Signer}}</td></tr>
+    <tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ec;color:#5b6770;font-weight:600;">Quarantine</th><td style="padding:6px 8px;border-bottom:1px solid #e6e9ec;font-family:Consolas,monospace;font-size:12px;word-break:break-all;">{{QuarantinePath}}</td></tr>
+    <tr><th style="text-align:left;padding:6px 8px;color:#5b6770;font-weight:600;">Log</th><td style="padding:6px 8px;font-family:Consolas,monospace;font-size:12px;word-break:break-all;">{{LogPath}}</td></tr>
+  </table>
+
+  <h2 style="margin:16px 0 8px;font-size:15px;">What to do</h2>
+  <ol style="margin:0 0 16px;padding-left:20px;">
+    <li>Check the vendor's download page and signing certificate against the quarantined file.</li>
+    <li>If the vendor changed, update <code>Integrity</code> in <code>catalog\{{App}}.json</code> (signer subject, thumbprint or pinned hash).</li>
+    <li>Then fetch it again: <code>AlwaysBlueService run --name {{App}} --force</code>. Leave it quarantined otherwise.</li>
+  </ol>
+
+  <p style="margin:16px 0 0;font-size:12px;color:#5b6770;">Run {{RunId}} on {{Host}}, {{Now}}. Sent by AlwaysBlue.</p>
+</div>
+</body>
+</html>

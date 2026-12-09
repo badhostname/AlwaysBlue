@@ -1,0 +1,21 @@
+{
+  "_comment": "Words for scripts/Find-HelpTextIssues.ps1. 'avoid' = internal words a technician should not need, with what to say instead. 'prefer' = the glossary in src/AlwaysBlue.GUI/Help/HelpContent.xaml as regex rules. Findings are suspects for a person to judge, not errors.",
+  "avoid": {
+    "orchestrator": "say what happens: 'AlwaysBlue retries' or 'the run'",
+    "runspace": "an implementation detail; leave it out",
+    "candidate": "say 'version' or 'download'",
+    "adapter": "an implementation detail; leave it out",
+    "cmdlet": "say 'command'",
+    "deserializ\\w*": "say 'read'",
+    "serializ\\w*": "say 'save' or 'write'",
+    "payload": "say what it is",
+    "idempotent": "say 'safe to run again'",
+    "enum": "an implementation detail; leave it out"
+  },
+  "prefer": [
+    { "pattern": "(?i)\\bmanifest\\b", "say": "the glossary calls a Catalog entry a 'catalog app'; 'manifest' only for the JSON file itself" },
+    { "pattern": "(?i)\\b(?<!app )polic(y|ies)\\b(?! (file|editor))", "say": "the glossary says 'app policy' (an app in Apps)" },
+    { "pattern": "(?i)\\bintunewin\\b(?! file)", "say": "the glossary says 'package' (the .intunewin file)" },
+    { "pattern": "(?i)(?<!double-)\\bclick\\b", "say": "say 'press' or 'select' (works for keyboard users too)" }
+  ]
+}

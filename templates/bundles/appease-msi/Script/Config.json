@@ -1,0 +1,78 @@
+{
+  "SchemaVersion": 1,
+  "App": {
+    "ScriptFramework": "Appease",
+    "Comment": "Built by AlwaysBlue from its appease-msi template",
+    "Company": "{{Company}}",
+    "Name": "{{Name}}",
+    "Language": "",
+    "EXEFile": "",
+    "MSIFile": "{{MSIFile}}",
+    "GUID": "",
+    "Dependencies": [],
+    "DetectRunning": [],
+    "URL": "",
+    "DotVersion": "{{DotVersion}}",
+    "Version": "{{Version}}",
+    "IconFile": "",
+    "IconUserChosen": false
+  },
+  "Script": {
+    "Comment": "",
+    "Detect": { "Expression_Default": "", "Tests": [] },
+    "Install": { "Tag": "{{Name}}_{{Version}}_Install", "UninstallFirst": false, "RunAsAdmin": true, "DetectApp": false, "CloseRunning": false, "BackgroundColor": "", "ForegroundColor": "" },
+    "Uninstall": { "Tag": "{{Name}}_{{Version}}_Uninstall", "RunAsAdmin": true, "DetectApp": false, "CloseRunning": false, "BackgroundColor": "", "ForegroundColor": "" },
+    "Console": { "Tag": "{{Name}}_{{Version}}_Console" },
+    "IntunePackager": {
+      "Tag": "{{Name}}_{{Version}}_IntunePackager",
+      "BackgroundColor": "",
+      "ForegroundColor": "",
+      "TerminateOnCollision": false,
+      "Categories": [],
+      "Packages": [
+        {
+          "AppName": "{{Company}} {{Name}} {{DotVersion}}",
+          "PackageId": "",
+          "IsEnabled": true,
+          "Comment": "{{Company}} {{Name}}",
+          "Notes": "",
+          "AppVersion": "{{DotVersion}}",
+          "IconFile": "",
+          "PackageOption": "",
+          "UpdateMode": "Create",
+          "ExistingAppID": "",
+          "InstallCommand": "%SystemRoot%\\sysnative\\WindowsPowerShell\\v1.0\\powershell.exe -ExecutionPolicy Bypass -file \"Script\\InstallScript.ps1\"",
+          "UninstallCommand": "%SystemRoot%\\sysnative\\WindowsPowerShell\\v1.0\\powershell.exe -ExecutionPolicy Bypass -file \"Script\\UninstallScript.ps1\"",
+          "InstallExperience": "system",
+          "RestartBehavior": "basedOnReturnCode",
+          "MaximumInstallationTimeInMinutes": 60,
+          "AllowAvailableUninstall": false,
+          "CompanyPortalFeaturedApp": false,
+          "Developer": "{{Company}}",
+          "Owner": "AlwaysBlue",
+          "InformationURL": "",
+          "PrivacyURL": "",
+          "UseAzCopy": false,
+          "AzCopyWindowStyle": "Hidden",
+          "Architecture": "x64",
+          "MinimumSupportedWindowsRelease": "W11_21H2",
+          "Categories": [],
+          "ScopeTags": [],
+          "DetectionRules": [],
+          "AdditionalRequirementRules": [],
+          "CustomReturnCodes": [],
+          "Dependencies": [],
+          "Supersedence": [],
+          "TenantId": "",
+          "Assignments": [
+            { "Label": "Evaluation", "AppName": "{{Company}} {{Name}} {{DotVersion}}", "Type": "Group", "GroupID": "{{EvalGroup}}", "GroupMode": "include", "Intent": "available", "Notification": "showAll" }
+          ]
+        }
+      ]
+    },
+    "SCCMPackager": { "Tag": "{{Name}}_{{Version}}_SCCMPackager", "Packages": [] }
+  },
+  "SCCMSite": { "Comment": "Site-specific SCCM related details" },
+  "IntuneTenant": { "Comment": "Tenant specific details/configuration" },
+  "Domain": { "Comment": "Domain specific details" }
+}

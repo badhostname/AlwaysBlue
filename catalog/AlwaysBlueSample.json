@@ -1,0 +1,22 @@
+{
+  "$schema": "../schemas/catalog-entry.schema.json",
+  "Name": "AlwaysBlueSample",
+  "DisplayName": "AlwaysBlue sample (PowerShell MSI)",
+  "Company": "Microsoft",
+  "AlwaysBlueId": "9e2f4a6b-1c3d-4e5f-8a7b-6c5d4e3f2a19",
+  "Enabled": false,
+  "Priority": 200,
+  "Comment": "Exercises the AlwaysBlue.Apps provider path end to end. Disabled by default; run with --name AlwaysBlueSample.",
+  "Source": {
+    "Provider": "AlwaysBlue",
+    "App": "AlwaysBlueSample",
+    "Select": { "Architecture": "x64" }
+  },
+  "Version": { "Scheme": "SystemVersion", "Policy": "Any", "Ignore": [] },
+  "Integrity": { "Sha256": "IfProvided", "Authenticode": "Required", "SignerSubjects": ["~Microsoft Corporation"], "SignerThumbprints": [] },
+  "Schedule": { "Every": "P7D", "Paused": false },
+  "Packaging": { "Enabled": false, "Source": "BuiltIn", "Template": "appease-msi", "Detection": { "Mode": "Msi" } },
+  "Publish": { "Enabled": false },
+  "Assignment": { "Intent": "available" },
+  "Notify": { "On": ["Failure"], "To": [], "AssignTo": [] }
+}

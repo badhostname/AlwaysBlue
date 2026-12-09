@@ -1,0 +1,1 @@
+[AlwaysBlue] {{DisplayName}}: {{Stage}} failed [{{ErrorCode}}]

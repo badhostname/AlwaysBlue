@@ -1,0 +1,107 @@
+<!-- AlwaysBlue: Edit details - the publisher, description, homepage and icon a technician sets for one Catalog app. -->
+<UserControl x:Class="AlwaysBlue.Views.Dialogs.EditDetailsDialog"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:vm="clr-namespace:AlwaysBlue.ViewModels"
+             MinWidth="420" AllowDrop="True" Drop="Dialog_Drop" DragOver="Dialog_DragOver">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="640">
+        <StackPanel Margin="0,0,8,0">
+            <TextBlock Text="{Binding Intro}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,12"/>
+
+            <Border Background="{DynamicResource RunErrorBgBrush}" CornerRadius="4" Padding="10,6" Margin="0,0,0,12"
+                    Visibility="{Binding Error, Converter={StaticResource EmptyToVis}}" AutomationProperties.AutomationId="EditDetailsError">
+                <TextBlock Text="{Binding Error}" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}"/>
+            </Border>
+
+            <!-- Text -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Margin="0,0,0,10">
+                    <TextBlock Text="Publisher" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Details.Publisher}"/>
+                    <ui:TextBox Text="{Binding Publisher, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{Binding PublisherPlaceholder}"
+                                AutomationProperties.AutomationId="EditDetailsPublisher"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Margin="0,0,0,10">
+                    <TextBlock Text="Homepage" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Details.Homepage}"/>
+                    <ui:TextBox Text="{Binding Homepage, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{Binding HomepagePlaceholder}"
+                                AutomationProperties.AutomationId="EditDetailsHomepage"/>
+                </StackPanel>
+            </Grid>
+            <TextBlock Text="Description" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Details.Description}"/>
+            <ui:TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{Binding DescriptionPlaceholder}"
+                        TextWrapping="Wrap" AcceptsReturn="True" MinHeight="64" MaxHeight="140" VerticalScrollBarVisibility="Auto" Margin="0,0,0,12"
+                        AutomationProperties.AutomationId="EditDetailsDescription"/>
+
+            <!-- Icon -->
+            <Border Style="{StaticResource FormCard}" Padding="12">
+                <StackPanel>
+                    <TextBlock Text="Icon" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Details.Icon}"/>
+                    <DockPanel Margin="0,2,0,8">
+                        <Border DockPanel.Dock="Left" Width="72" Height="72" CornerRadius="8" Margin="0,0,12,0" VerticalAlignment="Top"
+                                Background="{DynamicResource IconBoxBgBrush}" Padding="6" AutomationProperties.AutomationId="EditDetailsIconBox">
+                            <Grid>
+                                <TextBlock Text="&#xE7B8;" FontFamily="Segoe MDL2 Assets" FontSize="30" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextMutedBrush}"
+                                           Visibility="{Binding HasIconPreview, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
+                                <Image Source="{Binding IconPreview}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"
+                                       Visibility="{Binding HasIconPreview, Converter={StaticResource BoolToVis}}"/>
+                            </Grid>
+                        </Border>
+                        <StackPanel>
+                            <TextBlock Text="{Binding IconText}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}"
+                                       AutomationProperties.AutomationId="EditDetailsIconText"/>
+                            <TextBlock Text="{Binding DefaultIconText}" FontSize="11.5" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,0"
+                                       Visibility="{Binding DefaultIconText, Converter={StaticResource EmptyToVis}}"/>
+                            <WrapPanel Margin="0,8,0,0">
+                                <Button Content="Browse…" Command="{Binding BrowseIconCommand}" Padding="10,3" Margin="0,0,6,4"
+                                        ToolTip="{StaticResource Help.Details.IconBrowse}" AutomationProperties.AutomationId="EditDetailsBrowse"/>
+                                <Button Content="Use the default" Command="{Binding UseDefaultIconCommand}" Padding="10,3" Margin="0,0,6,4"
+                                        ToolTip="{StaticResource Help.Details.IconDefault}" AutomationProperties.AutomationId="EditDetailsDefaultIcon"
+                                        Visibility="{Binding HasOwnIcon, Converter={StaticResource BoolToVis}}"/>
+                            </WrapPanel>
+                            <TextBlock Text="You can also drop an image file on this dialog." FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <!-- An address -->
+                    <TextBlock Text="Address" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Details.IconUrl}"/>
+                    <DockPanel Margin="0,0,0,10">
+                        <Button DockPanel.Dock="Right" Content="Use address" Command="{Binding UseUrlCommand}" Padding="10,4" Margin="6,0,0,0"
+                                AutomationProperties.AutomationId="EditDetailsUseUrl"/>
+                        <ui:TextBox Text="{Binding IconUrl, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="https://vendor.example.com/icon.png"
+                                    AutomationProperties.AutomationId="EditDetailsIconUrl"/>
+                    </DockPanel>
+
+                    <!-- The icon list -->
+                    <TextBlock Text="From the icon list" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Details.IconList}"/>
+                    <ui:TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Search the icon list by key, e.g. wickr"
+                                Margin="0,0,0,6" AutomationProperties.AutomationId="EditDetailsIconSearch"/>
+                    <ListBox ItemsSource="{Binding Hits}" Height="168" BorderThickness="1" BorderBrush="{DynamicResource AppBorderBrush}"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                             SelectionChanged="Hits_SelectionChanged" AutomationProperties.AutomationId="EditDetailsIconHits">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:IconListHit}">
+                                <DockPanel Margin="2,2">
+                                    <Border DockPanel.Dock="Left" Width="28" Height="28" CornerRadius="4" Margin="0,0,8,0" Background="{DynamicResource IconBoxBgBrush}" Padding="2">
+                                        <Image Source="{Binding Icon}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                    </Border>
+                                    <TextBlock Text="{Binding Url}" DockPanel.Dock="Right" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}"
+                                               TextTrimming="CharacterEllipsis" MaxWidth="220" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                    <TextBlock Text="{Binding Key}" FontFamily="Consolas" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock Text="{Binding SearchStatus}" FontSize="11.5" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" Margin="0,6,0,0"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

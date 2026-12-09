@@ -1,0 +1,60 @@
+<!-- AlwaysBlue: what an app function returned, one row per object. The DataContext
+     (EnableAppViewModel or VersionsViewModel) supplies Candidates and
+     UseCandidateCommand. Rows the Select filter drops are dimmed; the row the
+     pipeline would take is bold on the selection fill. A bounded table inside a
+     scrolling form: the app-wide DataGrid style forwards the wheel to the page
+     (ScrollBubbling), which would leave the rows past 300 px unreachable, so
+     this table opts out and SmoothScroll's inner-first rule applies: the wheel
+     scrolls the table, then the form once the table is at its end. -->
+<UserControl x:Class="AlwaysBlue.Views.Dialogs.CandidatesGrid"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:helpers="clr-namespace:AlwaysBlue.Helpers">
+    <DataGrid ItemsSource="{Binding Candidates}"
+              AutoGenerateColumns="False" IsReadOnly="True"
+              HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+              CanUserAddRows="False" CanUserDeleteRows="False"
+              SelectionMode="Single" RowHeight="34" MaxHeight="300" FontSize="12"
+              helpers:ScrollBubbling.BubbleScroll="False"
+              AutomationProperties.AutomationId="CandidatesGrid">
+        <DataGrid.RowStyle>
+            <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsMatch}" Value="False">
+                        <Setter Property="Opacity" Value="0.45"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsChosen}" Value="True">
+                        <Setter Property="FontWeight" Value="SemiBold"/>
+                        <Setter Property="Background" Value="{DynamicResource NavSelectedBrush}"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </DataGrid.RowStyle>
+        <DataGrid.Columns>
+            <DataGridTemplateColumn Width="60" MinWidth="60">
+                <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate>
+                        <Button Content="Use" Padding="0" Width="46" MinWidth="0" FontSize="11.5" MinHeight="0" Height="24" VerticalAlignment="Center" HorizontalContentAlignment="Center"
+                                Command="{Binding DataContext.UseCandidateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding}"
+                                ToolTip="{StaticResource Help.Candidates.Use}"/>
+                    </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="118" MinWidth="118"/>
+            <DataGridTextColumn Header="Arch" Binding="{Binding Architecture}" Width="56" MinWidth="56"/>
+            <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="50" MinWidth="50"/>
+            <DataGridTextColumn Header="Channel" Binding="{Binding Channel}" Width="78" MinWidth="78"/>
+            <DataGridTextColumn Header="Lang" Binding="{Binding Language}" Width="52" MinWidth="52"/>
+            <DataGridTextColumn Header="Release" Binding="{Binding Release}" Width="84" MinWidth="84"/>
+            <DataGridTextColumn Header="Date" Binding="{Binding DateText}" Width="92" MinWidth="92"/>
+            <DataGridTemplateColumn Header="File" Width="*" MinWidth="140">
+                <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Filename}" ToolTip="{Binding Uri}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                    </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+        </DataGrid.Columns>
+    </DataGrid>
+</UserControl>

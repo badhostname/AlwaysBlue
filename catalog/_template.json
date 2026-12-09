@@ -1,0 +1,47 @@
+{
+  "$schema": "../schemas/catalog-entry.schema.json",
+  "Name": "_template",
+  "DisplayName": "Display name shown to technicians",
+  "Company": "Vendor",
+  "AlwaysBlueId": "00000000-0000-0000-0000-000000000000",
+  "Enabled": false,
+  "Priority": 100,
+  "Comment": "Copy this file to <Name>.json, set Name to the file name, give AlwaysBlueId a new GUID.",
+  "Source": {
+    "Provider": "Evergreen",
+    "App": "EvergreenAppName",
+    "Select": { "Architecture": "x64", "Type": "msi", "Channel": null, "Language": null },
+    "AppParams": {},
+    "MinReleaseAgeDays": 0
+  },
+  "Version": { "Scheme": "SystemVersion", "Policy": "Any", "Ignore": [] },
+  "Integrity": { "Sha256": "IfProvided", "Authenticode": "Required", "SignerSubjects": [], "SignerThumbprints": [], "ScanWithDefender": false },
+  "Schedule": { "Every": "P1D", "At": "02:00", "Jitter": "PT30M", "Blackout": [], "MaintenanceWindow": null, "Paused": false },
+  "Packaging": {
+    "Enabled": true,
+    "Source": "TemplateBundle",
+    "TemplateBundle": "\\\\fileserver\\bundles\\VendorApp",
+    "UpgradeFrom": "PreviousVersion",
+    "BundleRoot": null,
+    "Template": "appease-msi",
+    "InstallArgs": "",
+    "Sign": false,
+    "Detection": { "Mode": "FromTemplate", "DisplayNamePattern": null, "Path": null },
+    "Placeholders": {},
+    "Prepare": {
+      "PlaceInstaller": true,
+      "Keep": ["*.mst"],
+      "SetupFile": null,
+      "Steps": [
+        { "Do": "Copy", "Source": "{{Previous}}/B/*.mst", "To": "{{Binaries}}", "Required": false, "Comment": "example: carry transforms over; Keep already does this for an upgrade from the previous version" }
+      ]
+    }
+  },
+  "Publish": {
+    "Enabled": false,
+    "Intune": { "Tenants": [], "Mode": "NewVersion", "Supersede": true },
+    "ConfigMgr": { "Sites": [], "Distribute": true }
+  },
+  "Assignment": { "EvaluationGroup": "AB-Eval-VendorApp", "Intent": "available", "SelfServiceGroup": null },
+  "Notify": { "On": ["NewVersion", "Failure"], "To": [], "AssignTo": [], "ReminderDays": 7 }
+}

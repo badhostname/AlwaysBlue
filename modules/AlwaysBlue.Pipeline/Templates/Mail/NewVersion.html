@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{DisplayName}} {{Version}}</title>
+</head>
+<body style="margin:0;padding:24px;background:#f4f6f8;font-family:'Segoe UI',Arial,sans-serif;font-size:14px;line-height:1.5;color:#1b1b1b;">
+<div style="max-width:720px;margin:0 auto;background:#ffffff;border:1px solid #d9dee3;border-radius:6px;padding:24px;">
+  <p style="margin:0 0 4px;font-size:12px;color:#5b6770;">AlwaysBlue &middot; new version in evaluation</p>
+  <h1 style="margin:0 0 16px;font-size:20px;">{{DisplayName}} {{Version}}</h1>
+  <p style="margin:0 0 16px;">{{Company}} published <strong>{{Version}}</strong> (previous: {{PreviousVersion}}). It is in Intune, assigned to <strong>{{EvaluationGroup}}</strong> as <em>{{Intent}}</em>, and waiting for a technician.</p>
+
+  <table style="border-collapse:collapse;width:100%;margin:0 0 16px;">
+    <tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ec;width:160px;color:#5b6770;font-weight:600;">App</th><td style="padding:6px 8px;border-bottom:1px solid #e6e9ec;">{{DisplayName}} ({{App}})</td></tr>
+    <tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ec;color:#5b6770;font-weight:600;">Vendor</th><td style="padding:6px 8px;border-bottom:1px solid #e6e9ec;">{{Company}}</td></tr>
+    <tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ec;color:#5b6770;font-weight:600;">Version</th><td style="padding:6px 8px;border-bottom:1px solid #e6e9ec;">{{Version}} (was {{PreviousVersion}})</td></tr>
+    <tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ec;color:#5b6770;font-weight:600;">Found by</th><td style="padding:6px 8px;border-bottom:1px solid #e6e9ec;">{{Provider}} {{SourceApp}}, {{DiscoveredUtc}}</td></tr>
+    <tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ec;color:#5b6770;font-weight:600;">SHA256</th><td style="padding:6px 8px;border-bottom:1px solid #e6e9ec;font-family:Consolas,monospace;font-size:12px;word-break:break-all;">{{Sha256}}</td></tr>
+    <tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ec;color:#5b6770;font-weight:600;">Signer</th><td style="padding:6px 8px;border-bottom:1px solid #e6e9ec;">{{Signer}}</td></tr>
+    <tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ec;color:#5b6770;font-weight:600;">Bundle</th><td style="padding:6px 8px;border-bottom:1px solid #e6e9ec;font-family:Consolas,monospace;font-size:12px;word-break:break-all;">{{BundlePath}}</td></tr>
+    <tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ec;color:#5b6770;font-weight:600;">Package</th><td style="padding:6px 8px;border-bottom:1px solid #e6e9ec;font-family:Consolas,monospace;font-size:12px;word-break:break-all;">{{PackagePath}}</td></tr>
+    <tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ec;color:#5b6770;font-weight:600;">Evaluation group</th><td style="padding:6px 8px;border-bottom:1px solid #e6e9ec;">{{EvaluationGroup}} ({{Intent}})</td></tr>
+    <tr><th style="text-align:left;padding:6px 8px;color:#5b6770;font-weight:600;">Assigned to</th><td style="padding:6px 8px;">{{AssignedTo}}</td></tr>
+  </table>
+
+  <h2 style="margin:16px 0 8px;font-size:15px;">In the Intune admin center</h2>
+  <ul style="margin:0 0 16px;padding-left:20px;">
+{{#each IntuneApps}}    <li><a href="{{Url}}" style="color:#0f6cbd;">{{Name}}</a> <span style="color:#5b6770;font-size:12px;">tenant {{Tenant}}, app id {{Id}}</span></li>
+{{/each}}  </ul>
+
+  <h2 style="margin:16px 0 8px;font-size:15px;">Evaluation checklist</h2>
+  <ol style="margin:0 0 16px;padding-left:20px;">
+{{#each Steps}}    <li>{{.}}</li>
+{{/each}}  </ol>
+
+  <h2 style="margin:16px 0 8px;font-size:15px;">Take it</h2>
+  <pre style="margin:0 0 8px;padding:10px 12px;background:#f0f3f6;border:1px solid #d9dee3;border-radius:4px;font-family:Consolas,monospace;font-size:12px;white-space:pre-wrap;">{{AssignCommand}}</pre>
+  <p style="margin:0 0 16px;color:#5b6770;">When you are done: <code>AlwaysBlueService evaluate --name {{App}} --version {{Version}} --status Approved</code> or <code>--status Rejected --notes "why"</code>.</p>
+
+  <p style="margin:16px 0 0;font-size:12px;color:#5b6770;">Run {{RunId}} on {{Host}}, {{Now}}. Sent by AlwaysBlue.</p>
+</div>
+</body>
+</html>

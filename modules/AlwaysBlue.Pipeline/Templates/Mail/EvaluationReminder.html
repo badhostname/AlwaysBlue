@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reminder: {{DisplayName}} {{Version}}</title>
+</head>
+<body style="margin:0;padding:24px;background:#f4f6f8;font-family:'Segoe UI',Arial,sans-serif;font-size:14px;line-height:1.5;color:#1b1b1b;">
+<div style="max-width:720px;margin:0 auto;background:#ffffff;border:1px solid #d9dee3;border-left:4px solid #0f6cbd;border-radius:6px;padding:24px;">
+  <p style="margin:0 0 4px;font-size:12px;color:#5b6770;">AlwaysBlue &middot; evaluation reminder</p>
+  <h1 style="margin:0 0 16px;font-size:20px;">{{DisplayName}} {{Version}} is still {{EvaluationStatus}}</h1>
+  <p style="margin:0 0 16px;">It went into the evaluation ring on {{NotifiedUtc}}, <strong>{{DaysPending}} days ago</strong>, and is assigned to <strong>{{AssignedTo}}</strong>. Until it is approved or rejected it stays with <strong>{{EvaluationGroup}}</strong> only.</p>
+
+  <table style="border-collapse:collapse;width:100%;margin:0 0 16px;">
+    <tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ec;width:160px;color:#5b6770;font-weight:600;">App</th><td style="padding:6px 8px;border-bottom:1px solid #e6e9ec;">{{DisplayName}} ({{App}}), {{Company}}</td></tr>
+    <tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ec;color:#5b6770;font-weight:600;">Version</th><td style="padding:6px 8px;border-bottom:1px solid #e6e9ec;">{{Version}} (was {{PreviousVersion}})</td></tr>
+    <tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ec;color:#5b6770;font-weight:600;">Status</th><td style="padding:6px 8px;border-bottom:1px solid #e6e9ec;">{{EvaluationStatus}} since {{NotifiedUtc}}</td></tr>
+    <tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ec;color:#5b6770;font-weight:600;">Assigned to</th><td style="padding:6px 8px;border-bottom:1px solid #e6e9ec;">{{AssignedTo}}</td></tr>
+    <tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ec;color:#5b6770;font-weight:600;">Evaluation group</th><td style="padding:6px 8px;border-bottom:1px solid #e6e9ec;">{{EvaluationGroup}} ({{Intent}})</td></tr>
+    <tr><th style="text-align:left;padding:6px 8px;color:#5b6770;font-weight:600;">Notes so far</th><td style="padding:6px 8px;white-space:pre-wrap;">{{EvaluationNotes}}</td></tr>
+  </table>
+
+  <h2 style="margin:16px 0 8px;font-size:15px;">In the Intune admin center</h2>
+  <ul style="margin:0 0 16px;padding-left:20px;">
+{{#each IntuneApps}}    <li><a href="{{Url}}" style="color:#0f6cbd;">{{Name}}</a> <span style="color:#5b6770;font-size:12px;">tenant {{Tenant}}</span></li>
+{{/each}}  </ul>
+
+  <h2 style="margin:16px 0 8px;font-size:15px;">Evaluation checklist</h2>
+  <ol style="margin:0 0 16px;padding-left:20px;">
+{{#each Steps}}    <li>{{.}}</li>
+{{/each}}  </ol>
+
+  <h2 style="margin:16px 0 8px;font-size:15px;">Close it out</h2>
+  <pre style="margin:0 0 16px;padding:10px 12px;background:#f0f3f6;border:1px solid #d9dee3;border-radius:4px;font-family:Consolas,monospace;font-size:12px;white-space:pre-wrap;">AlwaysBlueService evaluate --name {{App}} --version {{Version}} --status Approved
+AlwaysBlueService evaluate --name {{App}} --version {{Version}} --status Rejected --notes "why"</pre>
+  <p style="margin:0 0 16px;color:#5b6770;">Not yours? Hand it over: <code>{{AssignCommand}}</code> (replace <code>me</code> with a colleague's address).</p>
+
+  <p style="margin:16px 0 0;font-size:12px;color:#5b6770;">{{Now}}. Sent by AlwaysBlue on {{Host}}.</p>
+</div>
+</body>
+</html>

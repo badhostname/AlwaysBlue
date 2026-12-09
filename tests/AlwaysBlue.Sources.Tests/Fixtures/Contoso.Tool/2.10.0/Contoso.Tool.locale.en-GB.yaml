@@ -1,0 +1,28 @@
+PackageIdentifier: Contoso.Tool
+PackageVersion: 2.10.0
+PackageLocale: en-GB
+Publisher: "Contoso \"Tools\" Ltd"
+PackageName: Contoso Tool
+PackageUrl: https://contoso.example/tool
+License: Proprietary
+ShortDescription: >-
+  A tool that is only
+  here for the tests.
+ReleaseNotesUrl: https://contoso.example/tool/releases/2.10.0
+Icons:
+- IconUrl: https://contoso.example/tool/icon-dark.png
+  IconFileType: png
+  IconResolution: 256x256
+  IconTheme: dark
+- IconUrl: https://contoso.example/tool/icon.ico
+  IconFileType: ico
+  IconResolution: 256x256
+- IconUrl: https://contoso.example/tool/icon-32.png
+  IconFileType: png
+  IconResolution: 32x32
+- IconUrl: https://contoso.example/tool/icon-128.png
+  IconFileType: png
+  IconResolution: 128x128
+  IconSha256: ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

@@ -1,0 +1,9 @@
+{
+  "Name": "psadt-v4",
+  "Description": "PSAppDeployToolkit v4 bundle (Wrapp's PSADT framework): one Invoke-AppDeployToolkit.ps1 installs, uninstalls and repairs the MSI or EXE AlwaysBlue places in Files\\ (Start-ADTMsiProcess / Start-ADTProcess with the policy's InstallArgs). Detection: the MSI's ProductCode for an MSI; choose FileVersion or RegistryDisplayVersion for an EXE.",
+  "Framework": "PSADT",
+  "FrameworkFiles": [ "Invoke-AppDeployToolkit.exe", "PSAppDeployToolkit", "PSAppDeployToolkit.Extensions", "Assets", "Config", "Strings", "SupportFiles" ],
+  "ScriptFiles": [ "DetectScript.ps1" ],
+  "Installer": "msi or exe",
+  "DefaultDetection": "Msi"
+}

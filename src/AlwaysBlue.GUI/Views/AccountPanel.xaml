@@ -1,0 +1,306 @@
+<!-- Ported from Wrapp: src/Wrapp.GUI/Views/MainWindow.xaml (the account button and flyout) - keep near-verbatim; port fixes by diff.
+     AlwaysBlue: the two live in their own control so MainWindow hosts them in its title bar and the GUI tests render
+     them without a window. The button shows "Sign in", or the signed-in account's initials and tenant; the flyout
+     lists every known tenant (alwaysblue.json's and the bundles') with its status (Sign in / Sign out per tenant),
+     the cached accounts (switch to / forget), and the actions, among them Wrapp's "add tenant" the MSAL way (sign in
+     with no tenant pinned; "Add this tenant to settings" when the signed-in tenant is not in the settings). Gone
+     with Wrapp's needs: token claims, the DevOps account.
+     DataContext: MainViewModel (bindings go through AccountVm), inherited from the window. -->
+<UserControl x:Class="AlwaysBlue.Views.AccountPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <Grid>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- Account button: "Sign in" when no tenant is signed in; initials + tenant name when one is. -->
+                    <Button x:Name="AccountButton"
+                            Command="{Binding AccountVm.TogglePopupCommand}"
+                            Style="{StaticResource ToolbarBtn}"
+                            Padding="8,4" Margin="4,0,4,0"
+                            AutomationProperties.AutomationId="AccountButton"
+                            ToolTip="{Binding AccountVm.UserPrincipalName, TargetNullValue={StaticResource Help.Main.Account.Button}}">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <!-- Initials circle (signed in) -->
+                            <Border Width="24" Height="24" CornerRadius="12"
+                                    Background="{DynamicResource AccentBrush}"
+                                    Visibility="{Binding AccountVm.ShowInitials, Converter={StaticResource BoolToVis}}"
+                                    VerticalAlignment="Center" Margin="0,0,6,0">
+                                <TextBlock Text="{Binding AccountVm.Initials}"
+                                           FontSize="10" FontWeight="SemiBold"
+                                           Foreground="White"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <!-- Tenant name (only when signed in) -->
+                            <TextBlock Text="{Binding AccountVm.TenantDisplayName}"
+                                       MaxWidth="140" TextTrimming="CharacterEllipsis"
+                                       FontSize="12" Foreground="{DynamicResource TextMutedBrush}"
+                                       VerticalAlignment="Center"
+                                       Visibility="{Binding AccountVm.ShowInitials, Converter={StaticResource BoolToVis}}"/>
+                            <!-- Person icon in circle (not signed in) -->
+                            <Border Width="24" Height="24" CornerRadius="12"
+                                    Background="{DynamicResource CardBgBrush}"
+                                    Visibility="{Binding AccountVm.ShowPersonIcon, Converter={StaticResource BoolToVis}}"
+                                    VerticalAlignment="Center" Margin="0,0,6,0">
+                                <TextBlock Text="&#xE77B;" FontFamily="Segoe MDL2 Assets" FontSize="12"
+                                           Foreground="{DynamicResource TextMutedBrush}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="Sign in"
+                                       FontSize="12" Foreground="{DynamicResource TextMutedBrush}"
+                                       VerticalAlignment="Center"
+                                       Visibility="{Binding AccountVm.ShowPersonIcon, Converter={StaticResource BoolToVis}}"/>
+                        </StackPanel>
+                    </Button>
+        </StackPanel>
+
+        <!-- Account flyout popup (anchored to the AccountButton in the title bar) -->
+        <Popup x:Name="AccountPopup"
+               PlacementTarget="{Binding ElementName=AccountButton}"
+               Placement="Bottom"
+               StaysOpen="False"
+               AllowsTransparency="True"
+               PopupAnimation="Fade"
+               IsOpen="{Binding AccountVm.IsPopupOpen, Mode=TwoWay}">
+            <Border Background="{DynamicResource CardBgBrush}"
+                    BorderBrush="{DynamicResource AppBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="0"
+                    MinWidth="300" MaxWidth="380"
+                    Margin="8"
+                    Effect="{StaticResource PopupShadow}">
+                <StackPanel x:Name="AccountFlyout">
+
+                    <!-- Signed-in account -->
+                    <StackPanel Margin="16,14,16,0"
+                                Visibility="{Binding AccountVm.IsSignedIn, Converter={StaticResource BoolToVis}}">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Left"
+                                    Width="40" Height="40" CornerRadius="20"
+                                    Background="{DynamicResource AccentBrush}"
+                                    VerticalAlignment="Top" Margin="0,0,12,0">
+                                <TextBlock Text="{Binding AccountVm.Initials}"
+                                           FontSize="15" FontWeight="SemiBold"
+                                           Foreground="White"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel>
+                                <TextBlock Text="{Binding AccountVm.DisplayName}"
+                                           FontSize="14" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock Text="{Binding AccountVm.UserPrincipalName}"
+                                           FontSize="12"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           TextTrimming="CharacterEllipsis"/>
+                                <TextBlock FontSize="11"
+                                           Foreground="{DynamicResource TextMutedBrush}"
+                                           Margin="0,2,0,0">
+                                    <Run Text="Tenant:"/>
+                                    <Run Text="{Binding AccountVm.TenantDisplayName, Mode=OneWay}"/>
+                                    <Run Text=" | "/>
+                                    <Run Text="{Binding AccountVm.TokenExpiry, Mode=OneWay}"/>
+                                </TextBlock>
+                            </StackPanel>
+                        </DockPanel>
+                        <Rectangle Height="1" Fill="{DynamicResource AppBorderBrush}" Margin="0,10,0,0"/>
+                    </StackPanel>
+
+                    <!-- Not signed in -->
+                    <StackPanel Margin="16,14,16,0"
+                                Visibility="{Binding AccountVm.IsSignedIn, Converter={StaticResource InverseBoolToVisibilityConverter}}">
+                        <TextBlock Text="Not signed in"
+                                   FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   Margin="0,0,0,4"/>
+                        <TextBlock Text="Sign in to publish to Intune from this window. A run that publishes asks for it before it starts."
+                                   FontSize="12" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   Margin="0,0,0,8"/>
+                        <Button Content="Sign in"
+                                Command="{Binding AccountVm.SignInCommand}"
+                                IsEnabled="{Binding AccountVm.CanSignIn}"
+                                Style="{StaticResource AccentButtonStyle}"
+                                ToolTip="{StaticResource Help.Main.Account.SignIn}"
+                                ToolTipService.ShowOnDisabled="True"
+                                Padding="16,6" Margin="0,0,0,8"
+                                HorizontalAlignment="Left"/>
+                        <TextBlock Text="No tenant is set up to sign in from this window yet. Sign in with any account: the tenant it belongs to is found from the sign-in and offered for the settings."
+                                   FontSize="11" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextMutedBrush}"
+                                   Margin="0,0,0,8"
+                                   Visibility="{Binding AccountVm.NoSignInTenant, Converter={StaticResource BoolToVis}}"/>
+                        <Rectangle Height="1" Fill="{DynamicResource AppBorderBrush}"/>
+                    </StackPanel>
+
+                    <!-- Signed in to a tenant the settings do not have (a sign-in with no tenant pinned) -->
+                    <StackPanel Margin="16,10,16,0"
+                                Visibility="{Binding AccountVm.DiscoveredNotInSettings, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="{Binding AccountVm.DiscoveredText}" FontSize="11.5" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                        <Button Content="Add this tenant to settings"
+                                Command="{Binding AccountVm.AddDiscoveredTenantToSettingsCommand}"
+                                Style="{StaticResource AccentButtonStyle}"
+                                ToolTip="{StaticResource Help.Main.Account.AddToSettings}"
+                                Padding="12,5" Margin="0,0,0,8" HorizontalAlignment="Left"
+                                AutomationProperties.AutomationId="AccountAddDiscovered"/>
+                        <Rectangle Height="1" Fill="{DynamicResource AppBorderBrush}"/>
+                    </StackPanel>
+
+                    <!-- Every configured tenant with its status -->
+                    <StackPanel Margin="16,8,16,0" Visibility="{Binding AccountVm.HasTenants, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="Tenants" FontSize="11" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,4"/>
+                        <ItemsControl ItemsSource="{Binding AccountVm.Tenants}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,2,0,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontSize="12"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                                       TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding StatusText}" FontSize="10.5" TextWrapping="Wrap"
+                                                       Foreground="{DynamicResource TextMutedBrush}"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Content="Sign in"
+                                                Command="{Binding SignInCommand}"
+                                                Style="{StaticResource ToolbarBtn}"
+                                                Foreground="{DynamicResource AccentBrush}"
+                                                FontSize="11" Padding="6,3" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                ToolTip="{StaticResource Help.Main.Account.SignInTenant}"
+                                                Visibility="{Binding ShowSignIn, Converter={StaticResource BoolToVis}}"/>
+                                        <Button Grid.Column="1" Content="Sign out"
+                                                Command="{Binding SignOutCommand}"
+                                                Style="{StaticResource ToolbarBtn}"
+                                                Foreground="{DynamicResource AccentBrush}"
+                                                FontSize="11" Padding="6,3" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                ToolTip="{StaticResource Help.Main.Account.SignOutTenant}"
+                                                Visibility="{Binding ShowSignOut, Converter={StaticResource BoolToVis}}"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Rectangle Height="1" Fill="{DynamicResource AppBorderBrush}" Margin="0,4,0,0"/>
+                    </StackPanel>
+
+                    <!-- Cached accounts from the token cache: switch to one, or forget it -->
+                    <ItemsControl ItemsSource="{Binding AccountVm.CachedAccounts}" Margin="0,4,0,0">
+                        <ItemsControl.Style>
+                            <Style TargetType="ItemsControl">
+                                <Setter Property="Visibility" Value="Visible"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding AccountVm.CachedAccounts.Count}" Value="0">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ItemsControl.Style>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Button Command="{Binding DataContext.AccountVm.SwitchAccountCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"
+                                            ToolTip="{StaticResource Help.Main.Account.SwitchAccount}"
+                                            Style="{StaticResource ToolbarBtn}"
+                                            HorizontalAlignment="Stretch"
+                                            HorizontalContentAlignment="Left"
+                                            Padding="16,6">
+                                        <DockPanel>
+                                            <Border DockPanel.Dock="Left"
+                                                    Width="28" Height="28" CornerRadius="14"
+                                                    Background="{DynamicResource AppBorderBrush}"
+                                                    Margin="0,0,10,0">
+                                                <TextBlock Text="{Binding Initials}"
+                                                           FontSize="10" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Username}"
+                                                           FontSize="12"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding TenantDisplay}"
+                                                           FontSize="10"
+                                                           Foreground="{DynamicResource TextMutedBrush}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           Opacity="0.7"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Button>
+                                    <Button Grid.Column="1"
+                                            Command="{Binding DataContext.AccountVm.ForgetAccountCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"
+                                            ToolTip="{StaticResource Help.Main.Account.ForgetAccount}"
+                                            Style="{StaticResource ToolbarBtn}"
+                                            Width="28" Height="28" Padding="0"
+                                            VerticalAlignment="Center" Margin="0,0,8,0"
+                                            Opacity="0.5">
+                                        <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="12"
+                                                   Foreground="{DynamicResource TextMutedBrush}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Button>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Actions -->
+                    <StackPanel Margin="16,4,16,8">
+                        <Button Content="Sign in with a different account"
+                                Command="{Binding AccountVm.SignInDifferentAccountCommand}"
+                                IsEnabled="{Binding AccountVm.CanSignIn}"
+                                Style="{StaticResource ToolbarBtn}"
+                                HorizontalAlignment="Left" Padding="0,5"
+                                ToolTip="{StaticResource Help.Main.Account.SignInDifferent}"
+                                Foreground="{DynamicResource AccentBrush}" FontSize="12"/>
+                        <Button Content="Add a tenant by signing in"
+                                Command="{Binding AccountVm.AddTenantFromSignInCommand}"
+                                IsEnabled="{Binding AccountVm.CanAddTenant}"
+                                Style="{StaticResource ToolbarBtn}"
+                                HorizontalAlignment="Left" Padding="0,5"
+                                ToolTip="{StaticResource Help.Main.Account.AddFromSignIn}"
+                                ToolTipService.ShowOnDisabled="True"
+                                Foreground="{DynamicResource AccentBrush}" FontSize="12"
+                                AutomationProperties.AutomationId="AccountAddTenant"/>
+                        <Button Content="Sign out"
+                                Command="{Binding AccountVm.SignOutCommand}"
+                                Style="{StaticResource ToolbarBtn}"
+                                HorizontalAlignment="Left" Padding="0,5"
+                                ToolTip="{StaticResource Help.Main.Account.SignOut}"
+                                Foreground="{DynamicResource AccentBrush}" FontSize="12"
+                                Visibility="{Binding AccountVm.IsSignedIn, Converter={StaticResource BoolToVis}}"/>
+                        <Button Content="Open Settings"
+                                Command="{Binding AccountVm.OpenSettingsCommand}"
+                                Style="{StaticResource ToolbarBtn}"
+                                HorizontalAlignment="Left" Padding="0,5"
+                                ToolTip="{StaticResource Help.Main.Account.OpenSettings}"
+                                Foreground="{DynamicResource AccentBrush}" FontSize="12"/>
+                        <TextBlock Text="{Binding AccountVm.StatusText}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding AccountVm.StatusIsError}" Value="True">
+                                            <Setter Property="Foreground" Value="#E05C5C"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding AccountVm.StatusText}" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Popup>
+    </Grid>
+</UserControl>

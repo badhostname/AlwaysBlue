@@ -1,0 +1,16 @@
+# An older single-file manifest.
+PackageIdentifier: Contoso.Tool
+PackageVersion: 2.9.1
+PackageLocale: en-US
+Publisher: Contoso Ltd
+PackageName: Contoso Tool
+License: Proprietary
+ShortDescription: The previous release.
+Installers:
+  - Architecture: x64
+    InstallerType: msi
+    Scope: machine
+    InstallerUrl: https://download.contoso.example/tool/2.9.1/ContosoTool-x64.msi
+    InstallerSha256: EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+ManifestType: singleton
+ManifestVersion: 1.0.0

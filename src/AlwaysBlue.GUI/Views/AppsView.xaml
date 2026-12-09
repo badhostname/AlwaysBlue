@@ -1,0 +1,1069 @@
+<!-- AlwaysBlue: the Apps section - every app policy (catalog\<Name>.json) and
+     the editor for the selected one. The list follows the Catalog's grid; the
+     editor is a stack of collapsible cards, the common fields first. The two
+     columns share the width (star sizes with minimums) and a divider between
+     them moves the share, so nothing is cut off at the window's minimum width.
+     Dropdowns show plain words and store the file's values (see ViewModels/Choices.cs). -->
+<UserControl x:Class="AlwaysBlue.Views.AppsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:controls="clr-namespace:AlwaysBlue.Controls"
+             xmlns:helpers="clr-namespace:AlwaysBlue.Helpers"
+             xmlns:local="clr-namespace:AlwaysBlue.Views"
+             xmlns:vm="clr-namespace:AlwaysBlue.ViewModels"
+             Background="{DynamicResource AppBgBrush}">
+    <UserControl.InputBindings>
+        <!-- Ctrl+Enter: the editor's main action, Run now. -->
+        <KeyBinding Key="Enter" Modifiers="Control" Command="{Binding Editor.RunNowCommand}"/>
+    </UserControl.InputBindings>
+    <UserControl.Resources>
+
+        <!-- Multi-line list field: one value per line. -->
+        <Style x:Key="ListField" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="AcceptsReturn" Value="True"/>
+            <Setter Property="TextWrapping" Value="NoWrap"/>
+            <Setter Property="MinHeight" Value="52"/>
+            <Setter Property="MaxHeight" Value="120"/>
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+
+        <Style x:Key="Mono" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+
+        <Style x:Key="Field" TargetType="StackPanel">
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
+            <Setter Property="Margin" Value="0,3,0,0"/>
+        </Style>
+
+        <!-- "Not available yet": fields that are saved but not used by the pipeline yet. -->
+        <Style x:Key="NotYetNote" TargetType="Border">
+            <Setter Property="BorderThickness" Value="3,0,0,0"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource CardBgBrush}"/>
+            <Setter Property="CornerRadius" Value="3"/>
+            <Setter Property="Padding" Value="8,5"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <controls:ViewHeader Grid.Row="0" Title="Apps" HelpKey="Help.Apps.Overview" Subtitle="{Binding Subtitle}">
+            <controls:ViewHeader.RightContent>
+                <!-- Fits the width it has (AdaptiveToolbar): the search box narrows first, then Refresh, Add from
+                     Catalog and Filter show only their icons. -->
+                <controls:AdaptiveToolbar AutomationProperties.AutomationId="AppsToolbar">
+                    <ui:TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Search apps..."
+                                MinWidth="140" MaxWidth="240" FontSize="12" Padding="6,4" controls:AdaptiveToolbar.Shrinks="True"
+                                ToolTip="{StaticResource Help.Apps.Search}" AutomationProperties.AutomationId="AppsSearch"/>
+                    <!-- Filter (Unwrapped's): conditions on any column; the badge counts them and the
+                         dialog reopens on the ones in force. -->
+                    <Button Command="{Binding FilterByColumnCommand}" Padding="10,4" controls:AdaptiveToolbar.CompactOrder="3"
+                            ToolTip="{StaticResource Help.Filter.ByColumn}"
+                            AutomationProperties.AutomationId="AppsFilter" AutomationProperties.Name="Filter">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE71C;" Style="{StaticResource ToolbarIcon}"/>
+                            <TextBlock Text="Filter" Style="{StaticResource ToolbarLabel}"/>
+                            <Border Style="{StaticResource CountBadge}" Background="{DynamicResource AccentBrush}" Margin="6,0,0,0"
+                                    Visibility="{Binding Filter.ByColumn.BadgeText, Converter={StaticResource EmptyToVis}}">
+                                <local:InkCenteredText Text="{Binding Filter.ByColumn.BadgeText}" Style="{StaticResource CountBadgeNumber}" Foreground="{DynamicResource AccentFgBrush}"/>
+                            </Border>
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding LoadCommand}" Padding="10,4" controls:AdaptiveToolbar.CompactOrder="1"
+                            ToolTip="{StaticResource Help.Apps.Refresh}" AutomationProperties.Name="Refresh">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE72C;" Style="{StaticResource ToolbarIcon}"/>
+                            <TextBlock Text="Refresh" Style="{StaticResource ToolbarLabel}"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding OpenCatalogFolderCommand}" Padding="10,4" ToolTip="{StaticResource Help.Apps.Folder}"
+                            AutomationProperties.Name="Open the catalog folder">
+                        <TextBlock Text="&#xE838;" FontFamily="Segoe MDL2 Assets" FontSize="12"/>
+                    </Button>
+                    <Button Command="{Binding AddFromCatalogCommand}" Padding="12,4" controls:AdaptiveToolbar.CompactOrder="2"
+                            ToolTip="{StaticResource Help.Apps.Add}" AutomationProperties.AutomationId="AppsAdd" AutomationProperties.Name="Add from Catalog">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE710;" Style="{StaticResource ToolbarIcon}" FontSize="11"/>
+                            <TextBlock Text="Add from Catalog" Style="{StaticResource ToolbarLabel}"/>
+                        </StackPanel>
+                    </Button>
+                </controls:AdaptiveToolbar>
+            </controls:ViewHeader.RightContent>
+        </controls:ViewHeader>
+
+        <Grid Grid.Row="1" Margin="16,12,16,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MinWidth="340"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="1.5*" MinWidth="520"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- The app policies. The columns have minimum widths: a narrow list
+                 scrolls sideways instead of squeezing them. -->
+            <DockPanel Grid.Column="0">
+            <!-- Column conditions in force (Filter by column), with Edit and Clear -->
+            <local:ColumnFilterStrip DockPanel.Dock="Top" DataContext="{Binding Filter.ByColumn}"
+                                     EditCommand="{Binding DataContext.FilterByColumnCommand, RelativeSource={RelativeSource AncestorType=UserControl, AncestorLevel=2}}"
+                                     ClearCommand="{Binding DataContext.ClearColumnFiltersCommand, RelativeSource={RelativeSource AncestorType=UserControl, AncestorLevel=2}}"/>
+            <!-- Several rows selected (Ctrl+click, Shift+click, Ctrl+A): run them as one run. -->
+            <Border DockPanel.Dock="Top" BorderThickness="1" BorderBrush="{DynamicResource AppBorderBrush}" CornerRadius="6"
+                    Background="{DynamicResource CardBgBrush}" Padding="10,4" MinHeight="31" Margin="0,0,0,8"
+                    Visibility="{Binding HasMultiSelection, Converter={StaticResource BoolToVis}}"
+                    AutomationProperties.AutomationId="AppsSelectionBar">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Clear selection" Command="{Binding ClearSelectionCommand}" Padding="8,1" FontSize="11" Margin="6,0,0,0"
+                            ToolTip="{StaticResource Help.Apps.ClearSelection}" AutomationProperties.AutomationId="AppsClearSelection"/>
+                    <Button DockPanel.Dock="Right" Command="{Binding RunSelectedCommand}" Padding="8,1" FontSize="11" Margin="10,0,0,0"
+                            ToolTip="{StaticResource Help.Apps.RunSelected}" ToolTipService.ShowOnDisabled="True" AutomationProperties.AutomationId="AppsRunSelected">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="10" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock Text="Run selected" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <TextBlock Text="{Binding SelectionText}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"
+                               ToolTip="{StaticResource Help.Apps.Selection}" AutomationProperties.AutomationId="AppsSelectionText"/>
+                </DockPanel>
+            </Border>
+            <DataGrid ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" SelectionChanged="AppsGrid_SelectionChanged"
+                      helpers:ColumnHeaderFilter.Command="{Binding FilterByColumnCommand}"
+                      helpers:ColumnHeaderFilter.ClearCommand="{Binding ClearColumnFiltersCommand}"
+                      helpers:ColumnHeaderFilter.IsActive="{Binding Filter.ByColumn.IsActive}"
+                      AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Extended" SelectionUnit="FullRow"
+                      HeadersVisibility="Column" CanUserAddRows="False" CanUserDeleteRows="False" RowHeight="44"
+                      EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True"
+                      helpers:TypeToSearch.Target="AppsSearch"
+                      AutomationProperties.AutomationId="AppsGrid">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="Status" Width="116" MinWidth="116" SortMemberPath="Status" helpers:ColumnHeaderFilter.Key="status">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <local:StatusBadge Text="{Binding Status}" ToolTip="{Binding StatusDetail}"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="App" Width="2*" MinWidth="150" SortMemberPath="Name" helpers:ColumnHeaderFilter.Key="displayName">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Grid VerticalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid Grid.Column="0" Width="24" Height="24" Margin="0,0,9,0" VerticalAlignment="Center">
+                                        <local:AppIcon Visual="{Binding Visual}" Size="24"/>
+                                        <local:StatusBadge Compact="True" Text="{Binding Status}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-4,-4"/>
+                                    </Grid>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding SourceText}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Version" Binding="{Binding CurrentVersion}" Width="*" MinWidth="80" SortMemberPath="CurrentVersion" helpers:ColumnHeaderFilter.Key="version"/>
+                    <DataGridTextColumn Header="Last check" Binding="{Binding LastCheckText}" Width="*" MinWidth="100" helpers:ColumnHeaderFilter.Key="lastCheck"/>
+                    <DataGridTextColumn Header="Next check" Binding="{Binding NextCheckText}" Width="*" MinWidth="100" helpers:ColumnHeaderFilter.Key="nextCheck"/>
+                </DataGrid.Columns>
+            </DataGrid>
+            </DockPanel>
+
+            <!-- Nothing set up yet -->
+            <StackPanel Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="420"
+                        Visibility="{Binding ShowNoAppsYet, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="&#xE71D;" FontFamily="Segoe MDL2 Assets" FontSize="40" Foreground="{DynamicResource EmptyStateFgBrush}" HorizontalAlignment="Center" Margin="0,0,0,12"/>
+                <TextBlock Text="No apps set up yet" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource EmptyStateFgBrush}" HorizontalAlignment="Center"/>
+                <TextBlock Text="Open the Catalog, pick an app and press Add to Apps… It then shows here with its settings, its last version and when it is checked next."
+                           FontSize="12.5" TextWrapping="Wrap" TextAlignment="Center" Foreground="{DynamicResource EmptyStateTextBrush}" Margin="0,6,0,0"/>
+            </StackPanel>
+
+            <!-- The search or the conditions hide everything -->
+            <StackPanel Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="420"
+                        Visibility="{Binding ShowNoMatches, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="40" Foreground="{DynamicResource EmptyStateFgBrush}" HorizontalAlignment="Center" Margin="0,0,0,12"/>
+                <TextBlock Text="No apps match" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource EmptyStateFgBrush}" HorizontalAlignment="Center"/>
+                <TextBlock Text="Every word of the search must appear in some column, and every filter condition must hold. Clear the search box or the conditions to see every app."
+                           FontSize="12.5" TextWrapping="Wrap" TextAlignment="Center" Foreground="{DynamicResource EmptyStateTextBrush}" Margin="0,6,0,0"/>
+            </StackPanel>
+
+
+            <GridSplitter Grid.Column="1" Style="{StaticResource PaneSplitter}" helpers:PaneSplit.Key="Apps"
+                          AutomationProperties.AutomationId="AppsSplitter"/>
+
+            <!-- The editor -->
+            <Border Grid.Column="2" Margin="0" Style="{StaticResource FormCard}" Padding="0">
+                <Grid>
+                    <!-- Nothing selected -->
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24"
+                                Visibility="{Binding HasSelection, Converter={StaticResource InverseBoolToVisibilityConverter}}">
+                        <TextBlock Text="&#xE70F;" FontFamily="Segoe MDL2 Assets" FontSize="36" Foreground="{DynamicResource EmptyStateFgBrush}" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                        <TextBlock Text="Select an app to see and edit its settings" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource EmptyStateFgBrush}"
+                                   HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- A file the editor cannot read -->
+                    <StackPanel Margin="24" VerticalAlignment="Center">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding HasSelection}" Value="True"/>
+                                            <Condition Binding="{Binding Editor}" Value="{x:Null}"/>
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </MultiDataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <TextBlock Text="{Binding SelectedRow.Name}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        <TextBlock Text="{Binding SelectedRow.StatusDetail}" TextWrapping="Wrap" Foreground="{DynamicResource ErrorBrush}" Margin="0,6,0,10"/>
+                        <TextBlock Text="The file is not valid JSON, so the editor cannot open it. Fix it in a text editor and press Refresh." TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <TextBlock Text="{Binding SelectedRow.Path}" FontFamily="Consolas" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+
+                    <!-- The app policy -->
+                    <Grid DataContext="{Binding Editor}" Visibility="{Binding Converter={StaticResource EmptyToVis}}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Header and actions -->
+                        <StackPanel Grid.Row="0" Margin="16,12,16,8">
+                            <DockPanel>
+                                <local:AppIcon DockPanel.Dock="Left" Visual="{Binding Visual}" Size="32" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                <TextBlock DockPanel.Dock="Right" Text="unsaved changes" FontSize="11" FontStyle="Italic" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource WarningBrush}" Visibility="{Binding IsDirty, Converter={StaticResource BoolToVis}}"/>
+                                <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <TextBlock Text="{Binding Visual.Description}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,6,0,0"
+                                       MaxHeight="54" TextTrimming="CharacterEllipsis" ToolTip="{Binding Visual.Description}"
+                                       Visibility="{Binding Visual.HasDescription, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"
+                                       AutomationProperties.AutomationId="PolicyDescription"/>
+                            <TextBlock Text="{Binding FilePath}" FontFamily="Consolas" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}"
+                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding FilePath}" Margin="0,2,0,6"/>
+                            <WrapPanel Margin="0,0,0,8" AutomationProperties.AutomationId="PolicyPills">
+                                <local:StatusBadge Text="{Binding Row.Status}" ToolTip="{Binding Row.StatusDetail}" Margin="0,0,6,2"/>
+                                <Border CornerRadius="3" Padding="6,1" Margin="0,0,6,2" Background="{DynamicResource NavSelectedBrush}" ToolTip="{StaticResource Help.Policy.Source}">
+                                    <TextBlock Text="{Binding Row.SourceText}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource NavSelectedFgBrush}"/>
+                                </Border>
+                                <TextBlock Text="{Binding Row.CurrentVersion, StringFormat='Current version {0}'}" FontSize="11" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" Visibility="{Binding Row.CurrentVersion, Converter={StaticResource EmptyToVis}}"/>
+                            </WrapPanel>
+                            <!-- One accent action (Run now, with its variants) and the rest under More. Ctrl+Enter runs it. -->
+                            <WrapPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,6,6" AutomationProperties.AutomationId="PolicyMainAction">
+                                    <Button Command="{Binding RunNowCommand}" Style="{StaticResource AccentButtonStyle}" Padding="14,5"
+                                            ToolTip="{StaticResource Help.Policy.RunNow}" ToolTipService.ShowOnDisabled="True"
+                                            AutomationProperties.AutomationId="PolicyRunNow">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                            <TextBlock Text="Run now" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource AccentButtonStyle}" Padding="7,5" Margin="1,0,0,0" helpers:MenuButton.OpensMenu="True"
+                                            ToolTip="{StaticResource Help.Policy.RunVariants}" AutomationProperties.AutomationId="PolicyRunVariants"
+                                            AutomationProperties.Name="Other ways to run">
+                                        <TextBlock Text="&#xE70D;" FontFamily="Segoe MDL2 Assets" FontSize="10" VerticalAlignment="Center"/>
+                                        <Button.ContextMenu>
+                                            <ContextMenu>
+                                                <MenuItem Header="Build package (no publish)" Command="{Binding RunToPackageCommand}" ToolTip="{StaticResource Help.Policy.RunToPackage}"
+                                                          AutomationProperties.AutomationId="PolicyRunToPackage"/>
+                                                <MenuItem Header="Download latest (no bundle)" Command="{Binding RunAcquireOnlyCommand}" ToolTip="{StaticResource Help.Policy.RunAcquireOnly}"
+                                                          AutomationProperties.AutomationId="PolicyRunAcquireOnly"/>
+                                                <MenuItem Header="Rebuild bundle and package" Command="{Binding RunFromPrepareCommand}" ToolTip="{StaticResource Help.Policy.RunFromPrepare}"
+                                                          AutomationProperties.AutomationId="PolicyRunFromPrepare"/>
+                                                <MenuItem Header="Publish this version…" Command="{Binding PublishVersionCommand}" ToolTip="{StaticResource Help.Policy.PublishVersion}"
+                                                          AutomationProperties.AutomationId="PolicyPublishVersion"/>
+                                                <MenuItem Header="Check versions" Command="{Binding CheckVersionsCommand}" ToolTip="{StaticResource Help.Policy.CheckVersions}"
+                                                          AutomationProperties.AutomationId="PolicyCheckVersions"/>
+                                            </ContextMenu>
+                                        </Button.ContextMenu>
+                                    </Button>
+                                </StackPanel>
+                                <Button Command="{Binding SaveCommand}" Padding="12,4" Margin="0,0,6,6"
+                                        ToolTip="{StaticResource Help.Policy.Save}" AutomationProperties.AutomationId="PolicySave">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE74E;" FontFamily="Segoe MDL2 Assets" FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                        <TextBlock Text="Save" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Content="Discard changes" Command="{Binding RevertCommand}" Padding="10,4" Margin="0,0,6,6" ToolTip="{StaticResource Help.Policy.Revert}"
+                                        Visibility="{Binding IsDirty, Converter={StaticResource BoolToVis}}"/>
+                                <Button Padding="10,4" Margin="0,0,6,6" helpers:MenuButton.OpensMenu="True" ToolTip="{StaticResource Help.Policy.More}"
+                                        AutomationProperties.AutomationId="PolicyMore" AutomationProperties.Name="More">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="More" VerticalAlignment="Center"/>
+                                        <TextBlock Text="&#xE70D;" FontFamily="Segoe MDL2 Assets" FontSize="9" VerticalAlignment="Center" Margin="6,1,0,0"/>
+                                    </StackPanel>
+                                    <Button.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem Header="Evaluation…" Command="{Binding EvaluateCommand}" ToolTip="{StaticResource Help.Policy.Evaluate}"
+                                                      AutomationProperties.AutomationId="PolicyEvaluate"/>
+                                            <MenuItem Header="Inspect bundle" Command="{Binding InspectBundleCommand}" ToolTip="{StaticResource Help.Policy.InspectBundle}"/>
+                                            <MenuItem Header="Open file" Command="{Binding OpenFileCommand}" ToolTip="{StaticResource Help.Policy.OpenFile}"/>
+                                            <MenuItem Header="Edit details…" Command="{Binding EditDetailsCommand}" ToolTip="{StaticResource Help.Policy.EditDetails}"
+                                                      AutomationProperties.AutomationId="PolicyEditDetails"/>
+                                            <Separator/>
+                                            <MenuItem Header="Forget current version…" Command="{Binding ForgetVersionCommand}" ToolTip="{StaticResource Help.Policy.ForgetVersion}"
+                                                      AutomationProperties.AutomationId="PolicyForgetVersion"/>
+                                            <MenuItem Header="Forget this app's history…" Command="{Binding ForgetAppCommand}" ToolTip="{StaticResource Help.Policy.ForgetApp}"
+                                                      AutomationProperties.AutomationId="PolicyForgetApp"/>
+                                            <MenuItem Header="Delete…" Command="{Binding DeleteCommand}" ToolTip="{StaticResource Help.Policy.Delete}"/>
+                                        </ContextMenu>
+                                    </Button.ContextMenu>
+                                </Button>
+                            </WrapPanel>
+                            <ProgressBar IsIndeterminate="True" Height="3" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"/>
+                            <TextBlock Text="{Binding Status}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
+                                       Visibility="{Binding Status, Converter={StaticResource EmptyToVis}}"/>
+                        </StackPanel>
+
+                        <!-- Validation -->
+                        <Border Grid.Row="1" Margin="16,0,16,8" Padding="10,6" CornerRadius="4" BorderThickness="3,0,0,0"
+                                Visibility="{Binding Issues.Count, Converter={StaticResource IntToVis}}">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="{DynamicResource CardBgBrush}"/>
+                                    <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasIssueErrors}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource RunErrorBgBrush}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <ItemsControl ItemsSource="{Binding Issues}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
+
+                        <!-- The cards follow the pane's width (so text wraps) down to a
+                             minimum; below it the cards keep that width and scroll sideways. -->
+                        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Padding="16,0,16,12"
+                                      AutomationProperties.AutomationId="PolicyCards">
+                            <StackPanel MinWidth="460" Width="{Binding ViewportWidth, RelativeSource={RelativeSource AncestorType=ScrollViewer}}">
+
+                                <!-- Files: where the current version's download, bundle and package are -->
+                                <Expander Header="Files" IsExpanded="True" Style="{StaticResource FormCardExpander}">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8" Visibility="{Binding HasFiles, Converter={StaticResource InverseBoolToVisibilityConverter}}"
+                                                   Text="Nothing downloaded yet. Build package (no publish) downloads, verifies, prepares and packages the latest version without publishing it."/>
+                                        <Grid Visibility="{Binding HasFiles, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="72"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                            <TextBlock Grid.Row="0" Text="Version" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" Margin="0,0,0,6"/>
+                                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding FilesVersion}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,0,6"/>
+                                            <TextBlock Grid.Row="1" Text="Download" Style="{StaticResource FieldLabel}" VerticalAlignment="Center"/>
+                                            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding DownloadPath, Mode=OneWay}" IsReadOnly="True" Style="{StaticResource Mono}" Margin="0,2"/>
+                                            <Button Grid.Row="1" Grid.Column="2" Content="Open" Command="{Binding OpenLocationCommand}" CommandParameter="{Binding DownloadPath}" Padding="10,3" Margin="6,2,0,2"
+                                                    ToolTip="{StaticResource Help.Policy.FilesOpen}"/>
+                                            <TextBlock Grid.Row="2" Text="Bundle" Style="{StaticResource FieldLabel}" VerticalAlignment="Center"/>
+                                            <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding BundlePath, Mode=OneWay}" IsReadOnly="True" Style="{StaticResource Mono}" Margin="0,2"/>
+                                            <Button Grid.Row="2" Grid.Column="2" Content="Open" Command="{Binding OpenLocationCommand}" CommandParameter="{Binding BundlePath}" Padding="10,3" Margin="6,2,0,2"
+                                                    ToolTip="{StaticResource Help.Policy.FilesOpen}"/>
+                                            <TextBlock Grid.Row="3" Text="Package" Style="{StaticResource FieldLabel}" VerticalAlignment="Center"/>
+                                            <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding PackagePath, Mode=OneWay}" IsReadOnly="True" Style="{StaticResource Mono}" Margin="0,2"/>
+                                            <Button Grid.Row="3" Grid.Column="2" Content="Open" Command="{Binding OpenLocationCommand}" CommandParameter="{Binding PackagePath}" Padding="10,3" Margin="6,2,0,2"
+                                                    ToolTip="{StaticResource Help.Policy.FilesOpen}"/>
+                                        </Grid>
+                                        <Button Content="Open downloads folder" Command="{Binding OpenDownloadsCommand}" HorizontalAlignment="Left" Padding="10,3"
+                                                ToolTip="{StaticResource Help.Policy.OpenDownloads}"/>
+                                    </StackPanel>
+                                </Expander>
+
+                                <!-- Published: the current version in Intune, and where its evaluation stands (read-only; the Evaluation button writes it) -->
+                                <Expander Header="Published and evaluation" IsExpanded="True" Style="{StaticResource FormCardExpander}"
+                                          Visibility="{Binding HasFiles, Converter={StaticResource BoolToVis}}">
+                                    <StackPanel>
+                                        <Grid Margin="0,0,0,6">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="72"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                            <TextBlock Grid.Row="0" Text="Evaluation" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" Margin="0,0,0,6"
+                                                       ToolTip="{StaticResource Help.Policy.EvaluationStatus}"/>
+                                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding EvaluationStatusText}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,0,6"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}" ToolTip="{StaticResource Help.Policy.EvaluationStatus}" AutomationProperties.AutomationId="PolicyEvaluationStatus"/>
+                                            <TextBlock Grid.Row="1" Text="Assigned to" Style="{StaticResource FieldLabel}" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding AssigneesText}" TextWrapping="Wrap" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                        </Grid>
+                                        <StackPanel Style="{StaticResource Field}" Visibility="{Binding HasEvaluationNotes, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="Notes" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox Text="{Binding EvaluationNotesText, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="120" VerticalScrollBarVisibility="Auto" FontSize="12"/>
+                                        </StackPanel>
+                                        <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,6" Visibility="{Binding HasPublishedApps, Converter={StaticResource InverseBoolToVisibilityConverter}}"
+                                                   Text="Not published to Intune yet (or published before AlwaysBlue kept Intune app ids)."/>
+                                        <TextBlock Text="In Intune" Style="{StaticResource FieldLabel}" Visibility="{Binding HasPublishedApps, Converter={StaticResource BoolToVis}}"/>
+                                        <ItemsControl ItemsSource="{Binding PublishedApps}" Visibility="{Binding HasPublishedApps, Converter={StaticResource BoolToVis}}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <DockPanel Margin="0,0,0,6">
+                                                        <Button DockPanel.Dock="Right" Content="Open in browser" Padding="10,3" Margin="6,0,0,0" VerticalAlignment="Top"
+                                                                Command="{Binding DataContext.OpenInBrowserCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                CommandParameter="{Binding Url}" ToolTip="{StaticResource Help.Policy.PublishedOpen}"/>
+                                                        <StackPanel>
+                                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                                            <TextBlock Text="{Binding AppId}" FontFamily="Consolas" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Url}"/>
+                                                            <TextBlock Text="{Binding Detail}" Style="{StaticResource Hint}" Margin="0,1,0,0"/>
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Expander>
+
+                                <!-- General -->
+                                <Expander Header="General" IsExpanded="True" Style="{StaticResource FormCardExpander}">
+                                    <StackPanel>
+                                        <CheckBox Content="Enabled: scheduled runs check this app when it is due" IsChecked="{Binding Enabled}" Margin="0,0,0,10" ToolTip="{StaticResource Help.Policy.Enabled}"/>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Style="{StaticResource Field}">
+                                                <TextBlock Text="Display name" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Enable.DisplayName}"/>
+                                                <ui:TextBox Text="{Binding DisplayName, UpdateSourceTrigger=PropertyChanged}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Style="{StaticResource Field}">
+                                                <TextBlock Text="Company" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Enable.Company}"/>
+                                                <ui:TextBox Text="{Binding Company, UpdateSourceTrigger=PropertyChanged}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="120"/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Style="{StaticResource Field}">
+                                                <TextBlock Text="Priority" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.Priority}"/>
+                                                <ui:TextBox Text="{Binding Priority, UpdateSourceTrigger=PropertyChanged}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Style="{StaticResource Field}">
+                                                <TextBlock Text="Comment" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.Comment}"/>
+                                                <ui:TextBox Text="{Binding Comment, UpdateSourceTrigger=PropertyChanged}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </StackPanel>
+                                </Expander>
+
+                                <!-- What to download -->
+                                <Expander Header="What to download" IsExpanded="True" Style="{StaticResource FormCardExpander}">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition Width="12"/><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition Width="150"/></Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Style="{StaticResource Field}">
+                                                <TextBlock Text="Source" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.Source}"/>
+                                                <ComboBox ItemsSource="{x:Static vm:PolicyEditorViewModel.ProviderChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Provider}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Style="{StaticResource Field}">
+                                                <TextBlock Text="{Binding AppIdLabel}" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.App}"/>
+                                                <ui:TextBox Text="{Binding App, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="PolicyApp"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="4" Style="{StaticResource Field}">
+                                                <TextBlock Text="Wait after release (days)" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.MinAge}"/>
+                                                <ui:TextBox Text="{Binding MinReleaseAgeDays, UpdateSourceTrigger=PropertyChanged}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <CheckBox IsChecked="{Binding AllowFragile}" Margin="0,0,0,10" ToolTip="{StaticResource Help.Policy.AllowFragile}"
+                                                  Visibility="{Binding ShowAllowFragile, Converter={StaticResource BoolToVis}}" AutomationProperties.AutomationId="PolicyAllowFragile">
+                                            <TextBlock TextWrapping="Wrap" Text="Allow fragile app function in scheduled runs (its feed breaks often; off, only Run now checks it)"/>
+                                        </CheckBox>
+                                        <DockPanel Margin="0,0,0,4">
+                                            <Button DockPanel.Dock="Right" Content="Choose from versions…" Command="{Binding CheckVersionsCommand}" Padding="8,2" FontSize="11.5"
+                                                    ToolTip="{StaticResource Help.Policy.PickFromVersions}"/>
+                                            <TextBlock Text="Filter: which download" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Enable.Select}" VerticalAlignment="Center" Margin="0"/>
+                                        </DockPanel>
+                                        <ItemsControl ItemsSource="{Binding SelectRows}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <DockPanel Margin="0,0,0,4">
+                                                        <Button DockPanel.Dock="Right" Padding="6,2" Margin="6,0,0,0" Background="Transparent" BorderThickness="0"
+                                                                Command="{Binding DataContext.RemoveSelectRowCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                CommandParameter="{Binding}" ToolTip="{StaticResource Help.Filter.RemoveRow}">
+                                                            <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"/>
+                                                        </Button>
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions><ColumnDefinition Width="150"/><ColumnDefinition Width="140"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                                            <ui:TextBox Grid.Column="0" Text="{Binding Key, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Property"/>
+                                                            <ComboBox Grid.Column="1" Margin="6,0" ItemsSource="{x:Static vm:FilterRow.Operators}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                                                      SelectedValue="{Binding Op}" ToolTip="{StaticResource Help.Filter.Operator}" AutomationProperties.AutomationId="PolicyFilterOperator"/>
+                                                            <ui:TextBox Grid.Column="2" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{Binding ValueHint}"
+                                                                        Visibility="{Binding ShowValue, Converter={StaticResource BoolToVis}}"/>
+                                                        </Grid>
+                                                    </DockPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <Button Content="Add filter" Command="{Binding AddSelectRowCommand}" HorizontalAlignment="Left" Padding="10,3" Margin="0,2,0,0"
+                                                ToolTip="{StaticResource Help.Policy.AddFilter}"/>
+                                        <!-- A script between discovery and the filter (Source.AfterDiscover) -->
+                                        <TextBlock Text="Script after discovery (optional)" Style="{StaticResource FieldLabel}" Margin="0,10,0,4" ToolTip="{StaticResource Help.Policy.AfterDiscover}"/>
+                                        <TextBox Text="{Binding AfterDiscoverInline, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ListField}" MinHeight="48" MaxHeight="160"
+                                                 AutomationProperties.AutomationId="PolicyAfterDiscover"/>
+                                        <Grid Margin="0,4,0,0">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Style="{StaticResource Field}">
+                                                <TextBlock Text="Or a .ps1 beside the catalog" Style="{StaticResource FieldLabel}"/>
+                                                <TextBox Text="{Binding AfterDiscoverFile, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Mono}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Style="{StaticResource Field}">
+                                                <TextBlock Text="Comment" Style="{StaticResource FieldLabel}"/>
+                                                <ui:TextBox Text="{Binding AfterDiscoverComment, UpdateSourceTrigger=PropertyChanged}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </StackPanel>
+                                </Expander>
+
+                                <!-- Schedule -->
+                                <Expander IsExpanded="True" Style="{StaticResource FormCardExpander}" AutomationProperties.AutomationId="PolicyScheduleCard">
+                                    <Expander.Header><controls:SectionHeader Title="Schedule" HelpKey="Help.Policy.Schedule" Margin="0,0,0,-12"/></Expander.Header>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding ScheduleSummary}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"
+                                                   TextWrapping="Wrap" Margin="0,0,0,10" AutomationProperties.AutomationId="PolicyScheduleSummary"/>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Style="{StaticResource Field}">
+                                                <TextBlock Text="How often" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.Frequency}"/>
+                                                <ComboBox ItemsSource="{x:Static vm:PolicyEditorViewModel.FrequencyChoices}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                                          SelectedValue="{Binding Frequency}" AutomationProperties.AutomationId="PolicyFrequency"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Style="{StaticResource Field}" Visibility="{Binding IsInterval, Converter={StaticResource BoolToVis}}">
+                                                <TextBlock Text="Check every" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.Every}"/>
+                                                <ComboBox IsEditable="True" ItemsSource="{x:Static vm:PolicyEditorViewModel.EveryChoices}" Text="{Binding EveryText, UpdateSourceTrigger=PropertyChanged}"
+                                                          ToolTip="{StaticResource Help.Policy.Every}" AutomationProperties.AutomationId="PolicyEvery"/>
+                                                <TextBlock Text="{Binding EveryHint}" Style="{StaticResource Hint}" Foreground="{DynamicResource StatusWarningBgBrush}" Visibility="{Binding EveryHint, Converter={StaticResource EmptyToVis}}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Style="{StaticResource Field}" Visibility="{Binding IsSlotted, Converter={StaticResource BoolToVis}}">
+                                                <TextBlock Text="Late runs allowed for" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.Grace}"/>
+                                                <ComboBox IsEditable="True" ItemsSource="{x:Static vm:PolicyEditorViewModel.GraceChoices}" Text="{Binding GraceText, UpdateSourceTrigger=PropertyChanged}"
+                                                          ToolTip="{StaticResource Help.Policy.Grace}" AutomationProperties.AutomationId="PolicyGrace"/>
+                                                <TextBlock Text="{Binding GraceHint}" Style="{StaticResource Hint}" Foreground="{DynamicResource StatusWarningBgBrush}" Visibility="{Binding GraceHint, Converter={StaticResource EmptyToVis}}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="4" Style="{StaticResource Field}">
+                                                <TextBlock Text="Time of day (HH:mm)" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.At}"/>
+                                                <ui:TextBox Text="{Binding At, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="any time (03:00 for daily and weekly)"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <StackPanel Style="{StaticResource Field}" Visibility="{Binding IsWeekly, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="On" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.Days}"/>
+                                            <ItemsControl ItemsSource="{Binding DayOptions}" AutomationProperties.AutomationId="PolicyDays">
+                                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <CheckBox Content="{Binding Label}" IsChecked="{Binding IsOn}" Margin="0,0,14,0" ToolTip="{StaticResource Help.Policy.Days}"/>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                        <StackPanel Style="{StaticResource Field}" Visibility="{Binding IsInterval, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="Random delay (spread)" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.Jitter}"/>
+                                            <ComboBox IsEditable="True" ItemsSource="{x:Static vm:PolicyEditorViewModel.JitterChoices}" Text="{Binding JitterText, UpdateSourceTrigger=PropertyChanged}"
+                                                      MaxWidth="260" MinWidth="200" HorizontalAlignment="Left"
+                                                      ToolTip="{StaticResource Help.Policy.Jitter}" AutomationProperties.AutomationId="PolicyJitter"/>
+                                            <TextBlock Text="{Binding JitterHint}" Style="{StaticResource Hint}" Foreground="{DynamicResource StatusWarningBgBrush}" Visibility="{Binding JitterHint, Converter={StaticResource EmptyToVis}}"/>
+                                            <TextBlock Style="{StaticResource Hint}"
+                                                       Text="Pick from the lists or type in words: 'every 2 hours', '3 days', '45 minutes'. A random delay up to this long is added to each check, so many apps do not all check at once."/>
+                                        </StackPanel>
+                                        <TextBlock Style="{StaticResource Hint}" Margin="0,-4,0,10" Visibility="{Binding IsSlotted, Converter={StaticResource BoolToVis}}"
+                                                   Text="A missed time (the service was off) still runs within the late-runs window. A failed run is tried twice more, 15 minutes apart, unless the download failed its checks or the policy or bundle is wrong: those wait for the next time. Saving a new schedule never runs a time that has already passed."/>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Style="{StaticResource Field}">
+                                                <TextBlock Text="Never run on (days or dates, one per line)" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.Blackout}"/>
+                                                <TextBox Text="{Binding BlackoutText, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ListField}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Style="{StaticResource Field}" VerticalAlignment="Top">
+                                                <CheckBox IsChecked="{Binding Paused}" Margin="0,22,0,0" ToolTip="{StaticResource Help.Policy.Paused}">
+                                                    <TextBlock TextWrapping="Wrap" Text="Paused: check for versions only (nothing is downloaded, packaged or published)"/>
+                                                </CheckBox>
+                                            </StackPanel>
+                                        </Grid>
+                                        <!-- Pins: held in the state, not the file; they apply at once -->
+                                        <Border Padding="10,8" Margin="0,4,0,0" CornerRadius="4" BorderThickness="3,0,0,0" Background="{DynamicResource CardBgBrush}"
+                                                AutomationProperties.AutomationId="PolicyPins">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HasPin}" Value="True">
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource StatusWarningBgBrush}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <StackPanel>
+                                                <DockPanel>
+                                                    <local:StatusBadge DockPanel.Dock="Right" Tone="Warning" Text="Pinned" Visibility="{Binding HasPin, Converter={StaticResource BoolToVis}}"/>
+                                                    <TextBlock Text="Hold updates back" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" ToolTip="{StaticResource Help.Policy.Pins}"/>
+                                                </DockPanel>
+                                                <TextBlock Text="{Binding PinText}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap"
+                                                           Visibility="{Binding HasPin, Converter={StaticResource BoolToVis}}"/>
+                                                <TextBlock Style="{StaticResource Hint}" Text="Without editing the file: skip one version, ignore every update, or take nothing before a date. Saved at once, for the service too."/>
+                                                <WrapPanel Margin="0,8,0,0">
+                                                    <Button Command="{Binding SkipLatestVersionCommand}" Padding="10,3" Margin="0,0,6,6" ToolTip="{StaticResource Help.Policy.SkipVersion}"
+                                                            IsEnabled="{Binding CanSkipLatest}" AutomationProperties.AutomationId="PolicySkipVersion">
+                                                        <TextBlock><Run Text="Skip"/><Run Text=" "/><Run Text="{Binding LatestVersionToSkip, Mode=OneWay, TargetNullValue='the latest version'}"/></TextBlock>
+                                                    </Button>
+                                                    <Button Content="Ignore all updates" Command="{Binding IgnoreAllUpdatesCommand}" Padding="10,3" Margin="0,0,6,6"
+                                                            ToolTip="{StaticResource Help.Policy.IgnoreUpdates}" AutomationProperties.AutomationId="PolicyIgnoreUpdates"/>
+                                                    <DatePicker SelectedDate="{Binding PauseDate}" SelectedDateFormat="Short" Width="150" Margin="0,0,4,6" AutomationProperties.AutomationId="PolicyPauseDate" ToolTip="{StaticResource Help.Policy.PauseUntil}"/>
+                                                    <Button Content="Pause until then" Command="{Binding PauseUntilCommand}" Padding="10,3" Margin="0,0,6,6"
+                                                            ToolTip="{StaticResource Help.Policy.PauseUntil}" AutomationProperties.AutomationId="PolicyPauseUntil"/>
+                                                    <Button Content="Remove pins" Command="{Binding RemovePinsCommand}" Padding="10,3" Margin="0,0,6,6"
+                                                            ToolTip="{StaticResource Help.Policy.RemovePins}" AutomationProperties.AutomationId="PolicyRemovePins"
+                                                            Visibility="{Binding HasPin, Converter={StaticResource BoolToVis}}"/>
+                                                </WrapPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </Expander>
+
+                                <!-- A Microsoft Store app: nothing to package -->
+                                <Border Style="{StaticResource FormCard}" Padding="14,10" Margin="0,0,0,10"
+                                        Visibility="{Binding IsPackagedSource, Converter={StaticResource InverseBoolToVisibilityConverter}}"
+                                        AutomationProperties.AutomationId="PolicyStoreNote">
+                                    <StackPanel>
+                                        <TextBlock Text="No bundle or package" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"
+                                                   ToolTip="{StaticResource Help.Policy.StoreApp}"/>
+                                        <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0"
+                                                   Text="Publishing adds this Microsoft Store app to Intune by its product ID and assigns it to the evaluation group below. Intune installs it from the Store and keeps it up to date, so there is nothing to download or package."/>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Bundle and package -->
+                                <Expander IsExpanded="True" Style="{StaticResource FormCardExpander}" AutomationProperties.AutomationId="PolicyBundleCard"
+                                          Visibility="{Binding IsPackagedSource, Converter={StaticResource BoolToVis}}">
+                                    <Expander.Header><controls:SectionHeader Title="Bundle and package" HelpKey="Help.Policy.Bundle" Margin="0,0,0,-12"/></Expander.Header>
+                                    <StackPanel>
+                                        <CheckBox Content="Build bundle and package for new versions" IsChecked="{Binding PackagingEnabled}" Margin="0,0,0,10"
+                                                  ToolTip="{StaticResource Help.Policy.PackagingEnabled}"/>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Style="{StaticResource Field}">
+                                                <TextBlock Text="Start from" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.PackagingSource}"/>
+                                                <ComboBox ItemsSource="{x:Static vm:PolicyEditorViewModel.PackagingSourceChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding PackagingSource}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Style="{StaticResource Field}">
+                                                <TextBlock Text="Each new version starts from" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.UpgradeFrom}"/>
+                                                <ComboBox ItemsSource="{x:Static vm:PolicyEditorViewModel.UpgradeFromChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding UpgradeFrom}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="4" Style="{StaticResource Field}">
+                                                <TextBlock Text="Detection" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.Detection}"/>
+                                                <ComboBox ItemsSource="{x:Static vm:PolicyEditorViewModel.DetectionChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding DetectionMode}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <StackPanel Style="{StaticResource Field}" Visibility="{Binding ShowTemplateBundle, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="Template bundle" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Enable.TemplateBundle}"/>
+                                            <DockPanel>
+                                                <Button DockPanel.Dock="Right" Content="Browse..." Command="{Binding BrowseTemplateCommand}" Margin="6,0,0,0" Padding="10,4"
+                                                        ToolTip="{StaticResource Help.Enable.Browse}"/>
+                                                <ui:TextBox Text="{Binding TemplateBundle, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="\\fileserver\bundles\Vendor\App\template"/>
+                                            </DockPanel>
+                                        </StackPanel>
+                                        <StackPanel Style="{StaticResource Field}" Visibility="{Binding ShowBuiltInTemplate, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="Built-in template" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.BuiltInTemplate}"/>
+                                            <ComboBox ItemsSource="{x:Static vm:PolicyEditorViewModel.BuiltInTemplateChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding BuiltInTemplate}"/>
+                                            <TextBlock Style="{StaticResource Hint}" Text="appease-msi installs one MSI and detects it by its product code. appease-exe runs one EXE with the install arguments below and needs File version or Installed-programs entry detection. psadt-v4 is a PSADT v4 bundle for an MSI or an EXE; it needs Wrapp's psadt-template folder (Settings shows the path)."/>
+                                        </StackPanel>
+                                        <StackPanel Style="{StaticResource Field}" Visibility="{Binding ShowDetectionPath, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="File whose version proves the install" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.DetectionPath}"/>
+                                            <TextBox Text="{Binding DetectionPath, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Mono}"/>
+                                            <TextBlock Style="{StaticResource Hint}" Text="e.g. %ProgramFiles%\Notepad++\notepad++.exe. Its file version must be at least the new version."/>
+                                        </StackPanel>
+                                        <StackPanel Style="{StaticResource Field}" Visibility="{Binding ShowDisplayNamePattern, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="Installed-programs entry name (regex)" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.DisplayNamePattern}"/>
+                                            <TextBox Text="{Binding DisplayNamePattern, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Mono}"/>
+                                            <TextBlock Style="{StaticResource Hint}" Text="e.g. ^Notepad\+\+. The matching entry's version must be at least the new version."/>
+                                        </StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Style="{StaticResource Field}">
+                                                <TextBlock Text="Install arguments (silent switch)" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.InstallArgs}"/>
+                                                <TextBox Text="{Binding InstallArgs, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Mono}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Style="{StaticResource Field}">
+                                                <TextBlock Text="Bundle folder (optional)" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.BundleRoot}"/>
+                                                <ui:TextBox Text="{Binding BundleRoot, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="data folder\Work\Bundles"/>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <TextBlock Text="Prepare: after the download, before packaging" Style="{StaticResource FormCardHeader}" Margin="0,6,0,6" ToolTip="{StaticResource Help.Policy.Prepare}"/>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Style="{StaticResource Field}">
+                                                <CheckBox IsChecked="{Binding PlaceInstaller}" ToolTip="{StaticResource Help.Policy.PlaceInstaller}">
+                                                    <TextBlock TextWrapping="Wrap" Text="Put the download in the installer folder (B\ or Files\)"/>
+                                                </CheckBox>
+                                                <TextBlock Text="Installer file (wildcards allowed, e.g. *.msi)" Style="{StaticResource FieldLabel}" Margin="0,8,0,4" ToolTip="{StaticResource Help.Policy.SetupFile}"/>
+                                                <TextBox Text="{Binding SetupFile, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Mono}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Style="{StaticResource Field}">
+                                                <TextBlock Text="Keep from the last version (one per line, e.g. *.mst)" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.Keep}" TextWrapping="Wrap"/>
+                                                <TextBox Text="{Binding KeepText, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ListField}"/>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <TextBlock Text="Steps" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.Prepare}"/>
+                                        <DockPanel Margin="0,0,0,6">
+                                            <StackPanel DockPanel.Dock="Right" Margin="6,0,0,0">
+                                                <Button Content="Add" Command="{Binding AddStepCommand}" Padding="10,3" Margin="0,0,0,4" HorizontalAlignment="Stretch"
+                                                        ToolTip="{StaticResource Help.Policy.StepAdd}"/>
+                                                <Button Content="Remove" Command="{Binding RemoveStepCommand}" Padding="10,3" Margin="0,0,0,4" HorizontalAlignment="Stretch"
+                                                        ToolTip="{StaticResource Help.Policy.StepRemove}"/>
+                                                <Button Command="{Binding MoveStepUpCommand}" Padding="10,3" Margin="0,0,0,4" HorizontalAlignment="Stretch" ToolTip="{StaticResource Help.Policy.StepUp}">
+                                                    <TextBlock Text="&#xE74A;" FontFamily="Segoe MDL2 Assets" FontSize="11"/>
+                                                </Button>
+                                                <Button Command="{Binding MoveStepDownCommand}" Padding="10,3" HorizontalAlignment="Stretch" ToolTip="{StaticResource Help.Policy.StepDown}">
+                                                    <TextBlock Text="&#xE74B;" FontFamily="Segoe MDL2 Assets" FontSize="11"/>
+                                                </Button>
+                                            </StackPanel>
+                                            <ListBox ItemsSource="{Binding Steps}" SelectedItem="{Binding SelectedStep}" MinHeight="80" MaxHeight="160"
+                                                     BorderThickness="1" BorderBrush="{DynamicResource AppBorderBrush}" AutomationProperties.AutomationId="PolicySteps">
+                                                <ListBox.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding Summary}" FontFamily="Consolas" FontSize="11.5" TextTrimming="CharacterEllipsis"/>
+                                                    </DataTemplate>
+                                                </ListBox.ItemTemplate>
+                                            </ListBox>
+                                        </DockPanel>
+                                        <TextBlock Margin="0,0,0,6" Text="No steps: the download goes into the installer folder as is. Add a step to unzip an archive, carry a file forward, or change a Config.json setting.">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource Hint}">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Steps.Count}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+
+                                        <!-- The selected step -->
+                                        <Border DataContext="{Binding SelectedStep}" Visibility="{Binding Converter={StaticResource EmptyToVis}}"
+                                                BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="10">
+                                            <StackPanel>
+                                                <Grid Margin="0,0,0,6">
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="180"/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                                    <ComboBox Grid.Column="0" ItemsSource="{x:Static vm:PolicyEditorViewModel.VerbChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Do}"
+                                                              ToolTip="{StaticResource Help.Policy.StepVerb}"/>
+                                                    <CheckBox Grid.Column="2" IsChecked="{Binding Required}" VerticalAlignment="Center" ToolTip="{StaticResource Help.Policy.StepRequired}">
+                                                        <TextBlock TextWrapping="Wrap" Text="Required (fail the app when nothing matches)"/>
+                                                    </CheckBox>
+                                                </Grid>
+                                                <TextBlock Text="{Binding Hint}" Style="{StaticResource Hint}" Margin="0,0,0,8"/>
+                                                <StackPanel Style="{StaticResource Field}" Visibility="{Binding ShowSource, Converter={StaticResource BoolToVis}}">
+                                                    <TextBlock Text="Source" Style="{StaticResource FieldLabel}"/>
+                                                    <TextBox Text="{Binding Source, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Mono}"/>
+                                                </StackPanel>
+                                                <StackPanel Style="{StaticResource Field}" Visibility="{Binding ShowTo, Converter={StaticResource BoolToVis}}">
+                                                    <TextBlock Text="To" Style="{StaticResource FieldLabel}"/>
+                                                    <TextBox Text="{Binding To, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Mono}"/>
+                                                </StackPanel>
+                                                <StackPanel Style="{StaticResource Field}" Visibility="{Binding ShowPath, Converter={StaticResource BoolToVis}}">
+                                                    <TextBlock Text="Path (in the new bundle)" Style="{StaticResource FieldLabel}"/>
+                                                    <TextBox Text="{Binding Path, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Mono}"/>
+                                                </StackPanel>
+                                                <StackPanel Style="{StaticResource Field}" Visibility="{Binding ShowNewName, Converter={StaticResource BoolToVis}}">
+                                                    <TextBlock Text="New name" Style="{StaticResource FieldLabel}"/>
+                                                    <TextBox Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Mono}"/>
+                                                </StackPanel>
+                                                <StackPanel Style="{StaticResource Field}" Visibility="{Binding ShowIcon, Converter={StaticResource BoolToVis}}">
+                                                    <TextBlock Text="Icon file name (without extension; empty = the app's name)" Style="{StaticResource FieldLabel}"/>
+                                                    <TextBox Text="{Binding IconName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Mono}"/>
+                                                    <CheckBox Content="Replace an icon the bundle already has" IsChecked="{Binding Force}" Margin="0,6,0,0"/>
+                                                </StackPanel>
+                                                <StackPanel Style="{StaticResource Field}" Visibility="{Binding ShowFile, Converter={StaticResource BoolToVis}}">
+                                                    <TextBlock Text="File" Style="{StaticResource FieldLabel}"/>
+                                                    <TextBox Text="{Binding File, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Mono}"/>
+                                                </StackPanel>
+                                                <Grid Visibility="{Binding ShowJson, Converter={StaticResource BoolToVis}}">
+                                                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                                    <StackPanel Grid.Column="0" Style="{StaticResource Field}">
+                                                        <TextBlock Text="Setting (dotted path)" Style="{StaticResource FieldLabel}"/>
+                                                        <TextBox Text="{Binding JsonPath, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Mono}"/>
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="2" Style="{StaticResource Field}">
+                                                        <TextBlock Text="Value" Style="{StaticResource FieldLabel}"/>
+                                                        <TextBox Text="{Binding ValueText, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Mono}"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                                <Grid Visibility="{Binding ShowFindReplace, Converter={StaticResource BoolToVis}}">
+                                                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                                    <StackPanel Grid.Column="0" Style="{StaticResource Field}">
+                                                        <TextBlock Text="Find (regex)" Style="{StaticResource FieldLabel}"/>
+                                                        <TextBox Text="{Binding Find, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Mono}"/>
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="2" Style="{StaticResource Field}">
+                                                        <TextBlock Text="Replace with" Style="{StaticResource FieldLabel}"/>
+                                                        <TextBox Text="{Binding Replace, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Mono}"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                                <StackPanel Style="{StaticResource Field}" Visibility="{Binding ShowInline, Converter={StaticResource BoolToVis}}">
+                                                    <TextBlock Text="Inline script (or leave empty and name a File)" Style="{StaticResource FieldLabel}"/>
+                                                    <TextBox Text="{Binding Inline, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ListField}" MinHeight="80" MaxHeight="200"/>
+                                                </StackPanel>
+                                                <StackPanel Style="{StaticResource Field}" Margin="0">
+                                                    <TextBlock Text="Comment" Style="{StaticResource FieldLabel}"/>
+                                                    <ui:TextBox Text="{Binding Comment, UpdateSourceTrigger=PropertyChanged}"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                        <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0"
+                                                   Text="Paths: {{Installer}} the download, {{Staging}} a scratch folder, {{Bundle}} the new bundle, {{Binaries}} its installer folder (B\ or Files\), {{Previous}} the last version's bundle. A relative Source is under the scratch folder; a relative To, Path or File under the new bundle."/>
+                                    </StackPanel>
+                                </Expander>
+
+                                <!-- Version and integrity -->
+                                <Expander Header="Version and integrity" IsExpanded="False" Style="{StaticResource FormCardExpander}" AutomationProperties.AutomationId="PolicyIntegrityCard">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Style="{StaticResource Field}">
+                                                <TextBlock Text="Version format" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.Scheme}"/>
+                                                <ComboBox ItemsSource="{x:Static vm:PolicyEditorViewModel.SchemeChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Scheme}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Style="{StaticResource Field}">
+                                                <TextBlock Text="Which updates to take" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.VersionPolicy}"/>
+                                                <ComboBox ItemsSource="{x:Static vm:PolicyEditorViewModel.PolicyChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Policy}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <StackPanel Style="{StaticResource Field}" Visibility="{Binding ShowVersionPattern, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="Version pattern (regex with major, minor, patch, build groups)" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.VersionPattern}"/>
+                                            <TextBox Text="{Binding VersionPattern, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Mono}"/>
+                                        </StackPanel>
+                                        <StackPanel Style="{StaticResource Field}" Visibility="{Binding ShowMax, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="Highest version to take" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.Max}"/>
+                                            <ui:TextBox Text="{Binding Max, UpdateSourceTrigger=PropertyChanged}"/>
+                                        </StackPanel>
+                                        <StackPanel Style="{StaticResource Field}">
+                                            <TextBlock Text="Versions never to take (one per line)" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.Ignore}"/>
+                                            <TextBox Text="{Binding IgnoreText, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ListField}"/>
+                                        </StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Style="{StaticResource Field}">
+                                                <TextBlock Text="File hash check (SHA256)" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.Sha256}"/>
+                                                <ComboBox ItemsSource="{x:Static vm:PolicyEditorViewModel.Sha256Choices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Sha256}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Style="{StaticResource Field}">
+                                                <TextBlock Text="Signature check" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.Authenticode}"/>
+                                                <ComboBox ItemsSource="{x:Static vm:PolicyEditorViewModel.AuthenticodeChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Authenticode}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <StackPanel Style="{StaticResource Field}">
+                                            <TextBlock Text="Installer version check" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.InstallerVersion}"/>
+                                            <ComboBox ItemsSource="{x:Static vm:PolicyEditorViewModel.InstallerVersionChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding InstallerVersion}"
+                                                      AutomationProperties.AutomationId="PolicyInstallerVersion"/>
+                                        </StackPanel>
+                                        <StackPanel Style="{StaticResource Field}" Visibility="{Binding ShowKnownSha256, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="Pinned SHA256 hash" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.KnownSha256}"/>
+                                            <TextBox Text="{Binding KnownSha256, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Mono}"/>
+                                        </StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Style="{StaticResource Field}">
+                                                <TextBlock Text="Accepted signers (one per line; prefix with ~ to match part of the name)" Style="{StaticResource FieldLabel}"
+                                                           TextWrapping="Wrap" ToolTip="{StaticResource Help.Policy.Signers}"/>
+                                                <TextBox Text="{Binding SignerSubjectsText, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ListField}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Style="{StaticResource Field}">
+                                                <TextBlock Text="Accepted certificate thumbprints (one per line)" Style="{StaticResource FieldLabel}"
+                                                           TextWrapping="Wrap" ToolTip="{StaticResource Help.Policy.Thumbprints}"/>
+                                                <TextBox Text="{Binding SignerThumbprintsText, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ListField}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <CheckBox Content="Scan the download with Microsoft Defender" IsChecked="{Binding ScanWithDefender}" ToolTip="{StaticResource Help.Policy.Defender}"/>
+
+                                        <!-- The policy's own checks on the download (Integrity.Checks): one row per check, the filter rows' shape -->
+                                        <TextBlock Text="Your own checks" Style="{StaticResource FieldLabel}" Margin="0,10,0,4" ToolTip="{StaticResource Help.Policy.Checks}"/>
+                                        <ItemsControl ItemsSource="{Binding Checks}" AutomationProperties.AutomationId="PolicyChecks">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <DockPanel Margin="0,0,0,8">
+                                                        <Button DockPanel.Dock="Right" Padding="6,2" Margin="6,0,0,0" Background="Transparent" BorderThickness="0" VerticalAlignment="Top"
+                                                                Command="{Binding DataContext.RemoveCheckCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                CommandParameter="{Binding}" ToolTip="{StaticResource Help.Policy.CheckRemove}" AutomationProperties.AutomationId="PolicyCheckRemove">
+                                                            <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"/>
+                                                        </Button>
+                                                        <StackPanel>
+                                                            <!-- What is checked, what a different version means, and the verb's own field -->
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions><ColumnDefinition Width="180"/><ColumnDefinition Width="170"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                                                <ComboBox Grid.Column="0" ItemsSource="{x:Static vm:PolicyEditorViewModel.CheckVerbChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Do}"
+                                                                          ToolTip="{StaticResource Help.Policy.CheckVerb}" AutomationProperties.AutomationId="PolicyCheckVerb"/>
+                                                                <ComboBox Grid.Column="1" Margin="6,0,0,0" ItemsSource="{x:Static vm:PolicyEditorViewModel.MismatchChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding OnMismatch}"
+                                                                          ToolTip="{StaticResource Help.Policy.CheckOnMismatch}" Visibility="{Binding ShowOnMismatch, Converter={StaticResource BoolToVis}}"/>
+                                                                <ui:TextBox Grid.Column="2" Margin="6,0,0,0" Text="{Binding Pattern, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas"
+                                                                            PlaceholderText="Pattern (regex, first group is the version; empty = a dotted number)"
+                                                                            Visibility="{Binding ShowPattern, Converter={StaticResource BoolToVis}}"/>
+                                                                <ui:TextBox Grid.Column="2" Margin="6,0,0,0" Text="{Binding Property, UpdateSourceTrigger=PropertyChanged}"
+                                                                            PlaceholderText="Property: FileVersion, ProductVersion or an MSI property"
+                                                                            Visibility="{Binding ShowProperty, Converter={StaticResource BoolToVis}}"/>
+                                                                <ui:TextBox Grid.Column="2" Margin="6,0,0,0" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas"
+                                                                            PlaceholderText="SHA256 the file must have"
+                                                                            Visibility="{Binding ShowValue, Converter={StaticResource BoolToVis}}"/>
+                                                                <ui:TextBox Grid.Column="2" Margin="6,0,0,0" Text="{Binding File, UpdateSourceTrigger=PropertyChanged}"
+                                                                            PlaceholderText="Script file beside the catalog (or write it below)"
+                                                                            Visibility="{Binding ShowScript, Converter={StaticResource BoolToVis}}"/>
+                                                            </Grid>
+                                                            <!-- Which file: the download itself, or one inside an archive -->
+                                                            <Grid Margin="0,4,0,0" Visibility="{Binding ShowIn, Converter={StaticResource BoolToVis}}">
+                                                                <Grid.ColumnDefinitions><ColumnDefinition Width="180"/><ColumnDefinition Width="170"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                                                <ui:TextBox Grid.Column="0" Text="{Binding In, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="File (empty = the download)"/>
+                                                                <ui:TextBox Grid.Column="1" Margin="6,0,0,0" Text="{Binding Archive, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Inside archive, e.g. *.zip"/>
+                                                                <ui:TextBox Grid.Column="2" Margin="6,0,0,0" Text="{Binding Comment, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Comment"/>
+                                                            </Grid>
+                                                            <!-- Signature: who may have signed -->
+                                                            <Grid Margin="0,4,0,0" Visibility="{Binding ShowSigners, Converter={StaticResource BoolToVis}}">
+                                                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="6"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                                                <ui:TextBox Grid.Column="0" Text="{Binding SignerSubjectsText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" MinHeight="52" MaxHeight="120" VerticalScrollBarVisibility="Auto"
+                                                                            PlaceholderText="Accepted signers, one per line (~ for part of a name; empty = any valid signer)"/>
+                                                                <ui:TextBox Grid.Column="2" Text="{Binding SignerThumbprintsText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" MinHeight="52" MaxHeight="120" VerticalScrollBarVisibility="Auto" FontFamily="Consolas"
+                                                                            PlaceholderText="Accepted thumbprints, one per line"/>
+                                                            </Grid>
+                                                            <!-- Script: the inline body -->
+                                                            <Grid Margin="0,4,0,0" Visibility="{Binding ShowScript, Converter={StaticResource BoolToVis}}">
+                                                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="6"/><ColumnDefinition Width="180"/></Grid.ColumnDefinitions>
+                                                                <ui:TextBox Grid.Column="0" Text="{Binding Inline, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" MinHeight="80" MaxHeight="200" VerticalScrollBarVisibility="Auto" FontFamily="Consolas"
+                                                                            PlaceholderText="Inline PowerShell. $AlwaysBlue holds Path, Version, Sha256, Signer, ProductCode. Return nothing to pass, throw to fail, return a version to report one."/>
+                                                                <ui:TextBox Grid.Column="2" Text="{Binding Comment, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Comment" VerticalAlignment="Top"/>
+                                                            </Grid>
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock Margin="0,0,0,6" Text="No checks of your own: the hash, signature and MSI version above are what prove the download. Add one to read the version written inside an archive, or to run a script.">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource Hint}">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Checks.Count}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <Button Content="Add check" Command="{Binding AddCheckCommand}" HorizontalAlignment="Left" Padding="10,3" Margin="0,2,0,0"
+                                                ToolTip="{StaticResource Help.Policy.CheckAdd}" AutomationProperties.AutomationId="PolicyCheckAdd"/>
+                                    </StackPanel>
+                                </Expander>
+
+                                <!-- Publish and assign -->
+                                <Expander Header="Publish and assign" IsExpanded="False" Style="{StaticResource FormCardExpander}">
+                                    <StackPanel>
+                                        <CheckBox Content="Publish new versions to Intune" IsChecked="{Binding PublishEnabled}" Margin="0,0,0,6" ToolTip="{StaticResource Help.Policy.Publish}"/>
+                                        <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10" Text="{Binding GlobalPublishNote}"
+                                                   Visibility="{Binding GlobalPublishNote, Converter={StaticResource EmptyToVis}}"/>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Style="{StaticResource Field}">
+                                                <TextBlock Text="Intune mode" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.IntuneMode}"/>
+                                                <ComboBox ItemsSource="{x:Static vm:PolicyEditorViewModel.IntuneModeChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding IntuneMode}"/>
+                                                <CheckBox Content="Supersede the previous version" IsChecked="{Binding Supersede}" Margin="0,8,0,0" ToolTip="{StaticResource Help.Policy.Supersede}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Style="{StaticResource Field}">
+                                                <TextBlock Text="Tenants (one id per line; empty = all)" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.Tenants}"/>
+                                                <TextBox Text="{Binding TenantsText, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ListField}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <StackPanel Style="{StaticResource Field}">
+                                            <TextBlock Text="Evaluation group" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.EvalGroup}"/>
+                                            <ui:TextBox Text="{Binding EvaluationGroup, UpdateSourceTrigger=PropertyChanged}"/>
+                                        </StackPanel>
+
+                                        <!-- Saved, not used yet -->
+                                        <Border Style="{StaticResource NotYetNote}">
+                                            <TextBlock Style="{StaticResource Hint}" Margin="0" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                       Text="Not available yet: publishing to ConfigMgr, and choosing the assignment intent here. You can fill these in now; they are saved but not used."/>
+                                        </Border>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Style="{StaticResource Field}">
+                                                <TextBlock Text="ConfigMgr sites (one per line)" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.ConfigMgr}"/>
+                                                <TextBox Text="{Binding SitesText, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ListField}"/>
+                                                <CheckBox Content="Distribute content" IsChecked="{Binding Distribute}" Margin="0,8,0,0" ToolTip="{StaticResource Help.Policy.ConfigMgr}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Style="{StaticResource Field}">
+                                                <TextBlock Text="Intent" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.Intent}"/>
+                                                <ComboBox ItemsSource="{x:Static vm:PolicyEditorViewModel.IntentChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Intent}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </StackPanel>
+                                </Expander>
+
+                                <!-- Notifications and evaluation: who hears about this app, and what the evaluator does with a new version -->
+                                <Expander Header="Notifications and evaluation" IsExpanded="False" Style="{StaticResource FormCardExpander}">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10" Text="{Binding GlobalNotifyNote}"
+                                                   Visibility="{Binding GlobalNotifyNote, Converter={StaticResource EmptyToVis}}"/>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Style="{StaticResource Field}">
+                                                <TextBlock Text="Notify (one address per line)" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.NotifyTo}"/>
+                                                <TextBox Text="{Binding NotifyToText, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ListField}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Style="{StaticResource Field}">
+                                                <TextBlock Text="Evaluators (one technician per line)" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.AssignTo}"/>
+                                                <TextBox Text="{Binding AssignToText, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ListField}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition Width="150"/></Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Style="{StaticResource Field}">
+                                                <TextBlock Text="Notify on" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.NotifyOn}"/>
+                                                <ItemsControl ItemsSource="{Binding NotifyEvents}" AutomationProperties.AutomationId="PolicyNotifyOn">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <CheckBox IsChecked="{Binding IsOn}" Margin="0,0,0,4" ToolTip="{Binding Help}">
+                                                                <TextBlock TextWrapping="Wrap" Text="{Binding Label}"/>
+                                                            </CheckBox>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                                <TextBlock Style="{StaticResource Hint}" Text="Failures, quarantines and degraded checks also go to the owners in alwaysblue.json (Notifications.Owners, Notifications.Security); the run summary goes to the owners only."/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Style="{StaticResource Field}">
+                                                <TextBlock Text="Reminder after (days)" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.Policy.ReminderDays}"/>
+                                                <ui:TextBox Text="{Binding ReminderDays, UpdateSourceTrigger=PropertyChanged}"/>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <TextBlock Text="Evaluation: what the evaluator does with a new version" Style="{StaticResource FormCardHeader}" Margin="0,6,0,6" ToolTip="{StaticResource Help.Policy.EvaluationSteps}"/>
+                                        <StackPanel Style="{StaticResource Field}">
+                                            <TextBlock Text="Evaluation steps (one per line; the checklist in the New version mail)" Style="{StaticResource FieldLabel}" TextWrapping="Wrap" ToolTip="{StaticResource Help.Policy.EvaluationSteps}"/>
+                                            <TextBox Text="{Binding EvaluationStepsText, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ListField}" AutomationProperties.AutomationId="PolicyEvaluationSteps"/>
+                                        </StackPanel>
+                                        <CheckBox IsChecked="{Binding RemoveOnReject}" ToolTip="{StaticResource Help.Policy.RemoveOnReject}" AutomationProperties.AutomationId="PolicyRemoveOnReject">
+                                            <TextBlock TextWrapping="Wrap" Text="Remove from Intune when rejected (recorded now; not acted on yet)"/>
+                                        </CheckBox>
+                                    </StackPanel>
+                                </Expander>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

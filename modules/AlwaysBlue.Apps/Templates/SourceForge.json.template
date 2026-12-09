@@ -1,0 +1,34 @@
+{
+    "Name": "{{Application}}",
+    "Source": "{{Source}}",
+    "Fragile": {{Fragile}},
+    "Get": {
+        "Update": {
+            "Uri": "https://sourceforge.net/projects/{{Repository}}/best_release.json",
+            "ContentType": "application/json; charset=utf-8"
+        },
+        "Download": {
+            "Feed": "https://sourceforge.net/projects/{{Repository}}/rss?path=",
+            "FilterProperty": "link",
+            "ReplaceText": {
+                "Link": "/download"
+            },
+            "MatchFileTypes": "{{MatchFileTypes}}",
+            "FileProperty": "description.'#cdata-section'",
+            "ContentType": "application/rss+xml; charset=utf-8",
+            "Uri": "https://downloads.sourceforge.net/project/{{Repository}}"
+        },
+        "MatchVersion": "{{MatchVersion}}"
+    },
+    "Install": {
+        "Setup": "",
+        "Physical": {
+            "Arguments": "",
+            "PostInstall": []
+        },
+        "Virtual": {
+            "Arguments": "",
+            "PostInstall": []
+        }
+    }
+}

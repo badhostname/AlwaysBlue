@@ -1,0 +1,69 @@
+<!-- Ported from Unwrapped: src/Unwrapped.GUI/Views/SplashWindow.xaml - keep near-verbatim; port fixes by diff.
+     AlwaysBlue: the update-mode panel (version line, hash, step list, offer and
+     cancel) is removed with the Velopack updater; the frame, logo block and
+     status line are verbatim. -->
+<ui:FluentWindow x:Class="AlwaysBlue.Views.SplashWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        xmlns:local="clr-namespace:AlwaysBlue"
+        Title="AlwaysBlue"
+        Width="420" Height="346"
+        MinHeight="346"
+        WindowStartupLocation="CenterScreen"
+        Icon="/AlwaysBlue;component/Assets/alwaysblue.ico"
+        Background="{DynamicResource AppBgBrush}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Row 0: Title bar -->
+        <ui:TitleBar Grid.Row="0" Title="AlwaysBlue"/>
+
+        <!-- Row 1: Logo, title, version (pinned, never moves) -->
+        <StackPanel Grid.Row="1" HorizontalAlignment="Center" Margin="0,12,0,16">
+            <Image Source="/AlwaysBlue;component/Assets/alwaysblue.png"
+                   Width="88" Height="88"
+                   HorizontalAlignment="Center"
+                   Margin="0,0,0,10"
+                   RenderOptions.BitmapScalingMode="HighQuality"/>
+            <TextBlock Text="AlwaysBlue"
+                       FontSize="26" FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextPrimaryBrush}"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,4"/>
+            <TextBlock Text="{x:Static local:AppInfo.VersionDisplay}"
+                       FontSize="13"
+                       Foreground="{DynamicResource TextSecondaryBrush}"
+                       HorizontalAlignment="Center"/>
+        </StackPanel>
+
+        <!-- Row 2: Status text -->
+        <TextBlock Grid.Row="2"
+                   Text="{Binding StatusText}"
+                   FontSize="11"
+                   TextWrapping="Wrap"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Bottom"
+                   Margin="12,4,12,8">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                    <Setter Property="Visibility" Value="Visible"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding StatusText}" Value="">
+                            <Setter Property="Visibility" Value="Hidden"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding StatusIsError}" Value="True">
+                            <Setter Property="Foreground" Value="#E05C5C"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+    </Grid>
+</ui:FluentWindow>

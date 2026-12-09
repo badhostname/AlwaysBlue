@@ -1,0 +1,9 @@
+{
+  "_comment": "Details technicians gave apps in the Catalog view (publisher, description, homepage, icon), used before what winget's manifests and the icon list say. Icon: a file under _media (relative to this folder) or an http(s) address; IconKey: a key of _icons.json. Runs copy a chosen icon into the bundle and download nothing.",
+  "Apps": {
+    "AlwaysBlue/AWSWickr": {
+      "Icon": "_media/alwaysblue-awswickr.png",
+      "Updated": "2026-11-17T19:58:41Z"
+    }
+  }
+}

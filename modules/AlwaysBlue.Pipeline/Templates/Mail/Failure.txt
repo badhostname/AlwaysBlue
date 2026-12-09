@@ -1,0 +1,19 @@
+{{DisplayName}}: {{Stage}} failed.
+
+[{{ErrorCode}}] {{Error}}
+
+App                   {{DisplayName}} ({{App}})
+Version               {{Version}} (current: {{PreviousVersion}})
+Stage                 {{Stage}} ({{ErrorClass}})
+Provider              {{Provider}} {{SourceApp}}
+Consecutive failures  {{ConsecutiveFailures}}
+Download              {{DownloadPath}}
+Bundle                {{BundlePath}}
+Log                   {{LogPath}}
+
+What happens next: AB1xxx (network) and AB5xxx (publish) are tried again at the app's next scheduled
+check. AB2xxx (provider) counts toward Degraded. AB4xxx (validation) waits for the catalog entry or
+bundle to be fixed. To try now:
+  AlwaysBlueService run --name {{App}} --force
+
+Run {{RunId}} on {{Host}}, {{Now}}. Sent by AlwaysBlue.

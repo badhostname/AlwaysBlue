@@ -1,0 +1,21 @@
+{
+    "Name": "AlwaysBlue sample (PowerShell x64 zip)",
+    "Source": "https://github.com/PowerShell/PowerShell",
+    "Fragile": false,
+    "Get": {
+        "Uri": "https://api.github.com/repos/PowerShell/PowerShell/releases/latest",
+        "MatchVersion": "(\\d+(\\.\\d+){1,4}).*",
+        "MatchFileTypes": "win-x64\\.zip$"
+    },
+    "Install": {
+        "Setup": "PowerShell*-win-x64.zip",
+        "Physical": {
+            "Arguments": "",
+            "PostInstall": []
+        },
+        "Virtual": {
+            "Arguments": "",
+            "PostInstall": []
+        }
+    }
+}

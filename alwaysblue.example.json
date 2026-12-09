@@ -1,0 +1,57 @@
+{
+  "$schema": "./schemas/alwaysblue.schema.json",
+  "_comment": "Copy to alwaysblue.json (gitignored; keep secrets as references only), or let scripts/Install-AlwaysBlueService.ps1 start the service's from it (it sets Paths). Publish and Notify start off. The one tenant is a placeholder: Wrapp's validation refuses a bundle with no IntuneTenant, so packaging from a built-in template needs one even when nothing is published. It signs in Interactive, which is valid with Publish off; replace it with your tenant (Settings > Tenants) before publishing. Mail goes out only with Smtp.Host set and Features.Notify on.",
+  "Paths": {
+    "DataRoot": "%LOCALAPPDATA%\\AlwaysBlue\\data",
+    "CatalogPath": null,
+    "TemplatesPath": null,
+    "EvergreenModulePath": null,
+    "EvergreenAppsPath": null,
+    "AlwaysBlueAppsModulePath": null,
+    "WrappPackagerModulePath": null
+  },
+  "Features": {
+    "Publish": false,
+    "Notify": false,
+    "DryRun": false,
+    "ParallelDiscovery": 4,
+    "SignScripts": false
+  },
+  "Scheduling": {
+    "TickEvery": "PT1M",
+    "MinReleaseAgeDays": 0,
+    "MaxAppsPerRun": 200,
+    "MaxRuntimeMinutes": 180,
+    "StageTimeoutMinutes": 60,
+    "ProviderSyncEvery": "P7D"
+  },
+  "Tenants": [
+    {
+      "Key": "00000000-0000-0000-0000-000000000001",
+      "Name": "Placeholder tenant",
+      "AuthFlow": "Interactive",
+      "ClientId": null,
+      "CertThumbprint": null,
+      "Domain": "corp.example"
+    }
+  ],
+  "Sites": [],
+  "Domains": [
+    { "Key": "corp.example", "IsDistPath": "\\\\fileserver\\Applications", "AppFolder": "AlwaysBlue", "TagFolder": "\\\\fileserver\\Tag" }
+  ],
+  "Rings": [
+    { "Name": "Pilot", "IntuneGroup": "AB-Ring-Pilot", "ConfigMgrCollection": "AB Ring Pilot", "Intent": "required" }
+  ],
+  "Smtp": { "Host": null, "Port": 25, "UseStartTls": true, "From": null, "Credential": null },
+  "Secrets": { "Provider": "SecretManagement", "Vault": "AlwaysBlue" },
+  "Logging": { "Level": "Info", "RetentionDays": 30, "SensitivePatterns": [], "EventLog": false },
+  "Notifications": { "Owners": [], "Security": [], "RunSummary": true },
+  "Metadata": {
+    "Enabled": true,
+    "WinGetIndexUrl": "https://cdn.winget.microsoft.com/cache/source2.msix",
+    "IconDatabaseUrl": "",
+    "RefreshHours": 24,
+    "MetadataDays": 7
+  },
+  "GitHubToken": null
+}

@@ -1,0 +1,134 @@
+<!-- Ported from Unwrapped: src/Unwrapped.GUI/Views/MainWindow.xaml - keep near-verbatim; port fixes by diff.
+     AlwaysBlue: the job card (JobLinkButton + JobCardTemplate) lifted out of
+     MainWindow.Resources into a shared dictionary, so the jobs popup and the
+     Runs view render the same card. Merge it where a card is shown. The state
+     pill is the shared StatusBadge (theme brushes) instead of literal colours.
+     The corner shows "finished 2 min ago" under the time once a job has ended. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:conv="clr-namespace:AlwaysBlue.Converters"
+                    xmlns:views="clr-namespace:AlwaysBlue.Views">
+
+    <conv:JobContextRendererConverter  x:Key="JobContextRendererConverter"/>
+    <conv:JobContextHasDetailConverter x:Key="JobContextHasDetailConverter"/>
+
+    <!-- A job card's link: accent text, underlined on hover. -->
+    <Style x:Key="JobLinkButton" TargetType="Button">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <TextBlock x:Name="Text" Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" FontSize="11.5"
+                               Foreground="{DynamicResource AccentBrush}"/>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Text" Property="TextDecorations" Value="Underline"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Text" Property="TextDecorations" Value="Underline"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <DataTemplate x:Key="JobCardTemplate">
+        <Border CornerRadius="6" Padding="10,8" Margin="0,0,0,6"
+                BorderThickness="1"
+                Background="{DynamicResource CardBgBrush}"
+                BorderBrush="{DynamicResource AppBorderBrush}">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- AlwaysBlue: the state as the shared StatusBadge (theme status brushes, a glyph). -->
+                    <views:StatusBadge Grid.Column="0" Margin="0,0,8,0" VerticalAlignment="Top">
+                        <views:StatusBadge.Style>
+                            <Style TargetType="views:StatusBadge">
+                                <Setter Property="Text" Value="Running"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsCompleted}" Value="True">
+                                        <Setter Property="Text" Value="Succeeded"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsFaulted}" Value="True">
+                                        <Setter Property="Text" Value="Failed"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsStopped}" Value="True">
+                                        <Setter Property="Text" Value="Stopped"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </views:StatusBadge.Style>
+                    </views:StatusBadge>
+
+                    <StackPanel Grid.Column="1">
+                        <ProgressBar Height="3" Margin="0,0,0,6" Maximum="100"
+                                     Value="{Binding Progress}">
+                            <ProgressBar.Style>
+                                <Style TargetType="ProgressBar" BasedOn="{StaticResource {x:Type ProgressBar}}">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsCompleted}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ProgressBar.Style>
+                        </ProgressBar>
+                        <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{Binding Status}" FontSize="11"
+                                   Foreground="{DynamicResource TextMutedBrush}"
+                                   TextTrimming="CharacterEllipsis" TextWrapping="Wrap"
+                                   Margin="0,2,0,0"/>
+                        <!-- Where the job's result is and, while it runs, Stop. -->
+                        <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                            <Button Tag="JobAction" Content="{Binding Action.Text}" Command="{Binding RunActionCommand}"
+                                    Style="{StaticResource JobLinkButton}" Margin="0,0,16,0"
+                                    AutomationProperties.AutomationId="JobAction"
+                                    ToolTip="{StaticResource Help.BackgroundJobs.Open}"
+                                    Visibility="{Binding Action.Text, Converter={StaticResource EmptyToVis}}"/>
+                            <Button Content="Stop" Command="{Binding StopCommand}"
+                                    Style="{StaticResource JobLinkButton}"
+                                    AutomationProperties.AutomationId="JobStop"
+                                    ToolTip="{StaticResource Help.BackgroundJobs.Stop}"
+                                    Visibility="{Binding ShowStop, Converter={StaticResource BoolToVis}}"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- AlwaysBlue: the elapsed time (whole seconds while it runs) and, once it has ended,
+                         how long ago, the exact time on hover. -->
+                    <StackPanel Grid.Column="2" VerticalAlignment="Top" Margin="8,0,0,0">
+                        <TextBlock Text="{Binding ElapsedDisplay}" HorizontalAlignment="Right"
+                                   FontSize="10" Foreground="{DynamicResource TextMutedBrush}"
+                                   AutomationProperties.AutomationId="JobElapsed"/>
+                        <TextBlock Text="{Binding FinishedAgo}" HorizontalAlignment="Right" Margin="0,2,0,0"
+                                   FontSize="10" Foreground="{DynamicResource TextMutedBrush}"
+                                   ToolTip="{Binding FinishedAtText}"
+                                   Visibility="{Binding FinishedAgo, Converter={StaticResource EmptyToVis}}"
+                                   AutomationProperties.AutomationId="JobFinishedAgo"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Expanded detail pane: only shown when Context has a type-specific renderer -->
+                <Expander Margin="32,6,0,0"
+                          Visibility="{Binding Context, Converter={StaticResource JobContextHasDetailConverter}}"
+                          Header="Details"
+                          Foreground="{DynamicResource TextSecondaryBrush}"
+                          FontSize="11">
+                    <ContentControl Content="{Binding Context, Converter={StaticResource JobContextRendererConverter}}"
+                                    Margin="0,6,0,0"/>
+                </Expander>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+</ResourceDictionary>

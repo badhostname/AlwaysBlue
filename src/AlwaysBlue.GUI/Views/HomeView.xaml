@@ -1,0 +1,201 @@
+<!-- Ported from Unwrapped: src/Unwrapped.GUI/Views/HomeView.xaml - keep near-verbatim; port fixes by diff.
+     AlwaysBlue: the welcome card stays; the audit cards become three stat
+     cards (Evergreen apps, custom apps, apps enabled) and shortcuts to the
+     Catalog, Apps and Runs; a Recent activity card (the last run, the week's
+     updates) leads to the Activity view. -->
+<UserControl x:Class="AlwaysBlue.Views.HomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:AlwaysBlue.Views"
+             xmlns:controls="clr-namespace:AlwaysBlue.Controls"
+             Background="{DynamicResource AppBgBrush}">
+    <UserControl.Resources>
+        <!-- A stat card: a title and one number. -->
+        <Style x:Key="StatCard" TargetType="Border" BasedOn="{StaticResource FormCard}">
+            <Setter Property="Padding" Value="16,12,16,14"/>
+            <Setter Property="Margin" Value="0,0,12,12"/>
+            <Setter Property="MinWidth" Value="200"/>
+        </Style>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <controls:ViewHeader Grid.Row="0" Title="Home" HelpKey="Help.Home.Overview"/>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="24,18">
+            <StackPanel MaxWidth="1100" HorizontalAlignment="Left">
+
+                <!-- The welcome card. -->
+                <DockPanel Margin="0,0,0,18">
+                    <Image DockPanel.Dock="Left" Source="/AlwaysBlue;component/Assets/alwaysblue.png" Width="72" Height="72"
+                           VerticalAlignment="Center" Margin="0,0,18,0"
+                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="AlwaysBlue" FontSize="26" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        <TextBlock Text="Keeps your applications up to date: finds new versions, downloads and verifies them, packages them with Wrapp and publishes them to Intune."
+                                   FontSize="14" Foreground="{DynamicResource TextSecondaryBrush}"
+                                   TextWrapping="Wrap" Margin="0,4,0,0" MaxWidth="720" HorizontalAlignment="Left"/>
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- One status for everything, by priority, with the counts behind it (StatusSummary; the tray says the same). -->
+                <Border Background="{DynamicResource CardBgBrush}" BorderThickness="4,1,1,1" CornerRadius="6" Padding="16,12" Margin="0,0,0,18"
+                        Width="720" HorizontalAlignment="Left" AutomationProperties.AutomationId="HomeStatus" ToolTip="{StaticResource Help.Home.Status}">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="BorderBrush" Value="{DynamicResource StatusSuccessBgBrush}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Overall.Status}" Value="Running"><Setter Property="BorderBrush" Value="{DynamicResource StatusRunningBgBrush}"/></DataTrigger>
+                                <DataTrigger Binding="{Binding Overall.Status}" Value="Failed"><Setter Property="BorderBrush" Value="{DynamicResource StatusErrorBgBrush}"/></DataTrigger>
+                                <DataTrigger Binding="{Binding Overall.Status}" Value="AwaitingEvaluation"><Setter Property="BorderBrush" Value="{DynamicResource StatusWarningBgBrush}"/></DataTrigger>
+                                <DataTrigger Binding="{Binding Overall.Status}" Value="NewVersion"><Setter Property="BorderBrush" Value="{DynamicResource StatusInfoBgBrush}"/></DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="{Binding OverallActionText}" Command="{Binding OverallActionCommand}" Padding="12,4" VerticalAlignment="Center"
+                                Margin="12,0,0,0" ToolTip="{StaticResource Help.Home.StatusAction}" AutomationProperties.AutomationId="HomeStatusAction"
+                                Visibility="{Binding HasOverallAction, Converter={StaticResource BoolToVis}}"/>
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <local:StatusBadge Text="{Binding Overall.Word}" Margin="0,0,10,0"/>
+                                <TextBlock Text="{Binding Overall.Title}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"
+                                           VerticalAlignment="Center" AutomationProperties.AutomationId="HomeStatusTitle"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding Overall.Detail}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <Border Background="{DynamicResource CardBgBrush}"
+                        BorderBrush="{DynamicResource AppBorderBrush}"
+                        BorderThickness="1" CornerRadius="6" Padding="16,12" Margin="0,0,0,18"
+                        MaxWidth="720" HorizontalAlignment="Left">
+                    <StackPanel>
+                        <TextBlock FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4"
+                                   Text="Getting started"/>
+                        <TextBlock FontSize="12.5" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}"
+                                   Text="1. In the Catalog, pick an app and press Add to Apps…"/>
+                        <TextBlock FontSize="12.5" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}"
+                                   Text="2. In Apps, check its settings and turn on Enabled."/>
+                        <TextBlock FontSize="12.5" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}"
+                                   Text="3. It is checked on its schedule, or press Run now. A run downloads installers and builds packages; only apps with Publish on are published to Intune."/>
+                        <TextBlock FontSize="12.5" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}"
+                                   Text="4. With a mail server set up in alwaysblue.json, a published version mails its evaluators; the Evaluation action in Apps records who took it and whether it was approved."/>
+                        <TextBlock FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource TextMutedBrush}"
+                                   Text="Not available yet: publishing to ConfigMgr. Press the info icon beside a view's title for its guide."/>
+                    </StackPanel>
+                </Border>
+
+                <!-- A few numbers. -->
+                <TextBlock Text="At a glance" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,8"
+                           Foreground="{DynamicResource TextPrimaryBrush}" ToolTip="{StaticResource Help.Home.Counts}"/>
+                <WrapPanel>
+                    <Border Style="{StaticResource StatCard}" ToolTip="{StaticResource Help.Home.Counts}">
+                        <StackPanel>
+                            <TextBlock Text="Evergreen apps" FontSize="12.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            <TextBlock Text="{Binding EvergreenCount}" FontSize="26" FontWeight="SemiBold" Margin="0,4,0,0"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" AutomationProperties.AutomationId="HomeEvergreenCount"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource StatCard}" ToolTip="{StaticResource Help.Home.Counts}">
+                        <StackPanel>
+                            <TextBlock Text="Custom apps" FontSize="12.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            <TextBlock Text="{Binding AlwaysBlueCount}" FontSize="26" FontWeight="SemiBold" Margin="0,4,0,0"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" AutomationProperties.AutomationId="HomeAlwaysBlueCount"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource StatCard}" ToolTip="{StaticResource Help.Home.Counts}">
+                        <StackPanel>
+                            <TextBlock Text="Apps enabled" FontSize="12.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            <TextBlock Text="{Binding EnabledCount}" FontSize="26" FontWeight="SemiBold" Margin="0,4,0,0"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" AutomationProperties.AutomationId="HomeEnabledCount"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource StatCard}" ToolTip="{StaticResource Help.Home.AwaitingEvaluation}">
+                        <StackPanel>
+                            <TextBlock Text="Awaiting evaluation" FontSize="12.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            <TextBlock Text="{Binding AwaitingCount}" FontSize="26" FontWeight="SemiBold" Margin="0,4,0,0"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" AutomationProperties.AutomationId="HomeAwaitingCount"/>
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
+
+                <TextBlock Text="{Binding CatalogLine}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,10"
+                           Foreground="{DynamicResource TextMutedBrush}" AutomationProperties.AutomationId="HomeCatalogLine"/>
+
+                <!-- What the runs did lately: the last run, the week's updates, and the way to Activity. -->
+                <Border Style="{StaticResource FormCard}" Width="720" HorizontalAlignment="Left" Margin="0,0,0,12"
+                        AutomationProperties.AutomationId="HomeActivity">
+                    <StackPanel>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Open Activity" Command="{Binding OpenActivityCommand}" Padding="10,3" VerticalAlignment="Top"
+                                    ToolTip="{StaticResource Help.Home.OpenActivity}" AutomationProperties.AutomationId="HomeOpenActivity"/>
+                            <TextBlock Text="Recent activity" Style="{StaticResource FormCardHeader}" ToolTip="{StaticResource Help.Home.RecentActivity}"/>
+                        </DockPanel>
+                        <TextBlock Text="{Binding LastRunLine}" FontSize="12.5" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}"
+                                   AutomationProperties.AutomationId="HomeLastRun"/>
+                        <TextBlock Text="{Binding UpdatedLine}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0" Foreground="{DynamicResource TextMutedBrush}"
+                                   Visibility="{Binding UpdatedLine, Converter={StaticResource EmptyToVis}}"/>
+                        <ItemsControl ItemsSource="{Binding RecentUpdates}" Margin="0,10,0,0" Focusable="False" AutomationProperties.AutomationId="HomeRecentUpdates"
+                                      Visibility="{Binding HasRecentUpdates, Converter={StaticResource BoolToVis}}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,0,0,6">
+                                        <local:StatusBadge DockPanel.Dock="Left" Text="{Binding BadgeText}" Width="96" Margin="0,0,10,0" VerticalAlignment="Center"
+                                                           ToolTip="{StaticResource Help.Home.RecentActivity}"/>
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding AgoText}" FontSize="11.5" VerticalAlignment="Center" Margin="8,0,0,0"
+                                                   Foreground="{DynamicResource TextMutedBrush}" ToolTip="{Binding WhenText}"/>
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Versions a technician still has to look at: one row each, with the way to Apps. -->
+                <Border Style="{StaticResource FormCard}" MaxWidth="720" HorizontalAlignment="Left" Margin="0,0,0,12"
+                        Visibility="{Binding HasAwaiting, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <TextBlock Text="Awaiting evaluation" Style="{StaticResource FormCardHeader}" ToolTip="{StaticResource Help.Home.AwaitingEvaluation}"/>
+                        <ItemsControl ItemsSource="{Binding Awaiting}" AutomationProperties.AutomationId="HomeAwaitingList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,0,0,6">
+                                        <local:StatusBadge DockPanel.Dock="Left" Text="{Binding StatusText}" Margin="0,2,10,0" VerticalAlignment="Top"
+                                                           ToolTip="{StaticResource Help.Home.AwaitingEvaluation}"/>
+                                        <Button DockPanel.Dock="Right" Content="Open in Apps" Padding="10,3" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                Command="{Binding DataContext.OpenAwaitingCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}" ToolTip="{StaticResource Help.Home.OpenAwaiting}"/>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            <TextBlock Text="{Binding Detail}" FontSize="11.5" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+                <WrapPanel>
+                    <Button Content="Open the Catalog" Command="{Binding OpenCatalogCommand}"
+                            Padding="12,5" Margin="0,0,8,8" ToolTip="{StaticResource Help.Home.OpenCatalog}"/>
+                    <Button Content="Open Apps" Command="{Binding OpenAppsCommand}"
+                            Padding="12,5" Margin="0,0,8,8" ToolTip="{StaticResource Help.Home.OpenApps}"/>
+                    <Button Content="Open Runs" Command="{Binding OpenRunsCommand}"
+                            Padding="12,5" Margin="0,0,8,8" ToolTip="{StaticResource Help.Home.OpenRuns}"/>
+                </WrapPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

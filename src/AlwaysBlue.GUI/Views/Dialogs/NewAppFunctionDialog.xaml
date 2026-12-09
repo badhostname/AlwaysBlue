@@ -1,0 +1,83 @@
+<!-- AlwaysBlue: New custom app - write a custom app (script and manifest) in AlwaysBlue.Apps (New-AlwaysBlueApp). -->
+<UserControl x:Class="AlwaysBlue.Views.Dialogs.NewAppFunctionDialog"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             MinWidth="420">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="600">
+        <StackPanel Margin="0,0,8,0">
+            <Border Background="{DynamicResource RunErrorBgBrush}" CornerRadius="4" Padding="10,6" Margin="0,0,0,12"
+                    Visibility="{Binding Error, Converter={StaticResource EmptyToVis}}">
+                <TextBlock Text="{Binding Error}" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}"/>
+            </Border>
+            <ProgressBar IsIndeterminate="True" Height="3" Margin="0,0,0,8" Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}"/>
+
+            <TextBlock Text="How its downloads are found" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.NewApp.Pattern}"/>
+            <ComboBox ItemsSource="{Binding Patterns}" SelectedItem="{Binding SelectedPattern}" DisplayMemberPath="Pattern"
+                      AutomationProperties.AutomationId="NewAppPattern"/>
+            <TextBlock Text="{Binding Description}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,6,0,12"/>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Margin="0,0,0,10">
+                    <TextBlock Text="App ID" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.NewApp.Name}"/>
+                    <ui:TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="e.g. ContosoAgent" AutomationProperties.AutomationId="NewAppName"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Margin="0,0,0,10">
+                    <TextBlock Text="Display name" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.NewApp.Application}"/>
+                    <ui:TextBox Text="{Binding Application, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="e.g. Contoso Agent"/>
+                </StackPanel>
+            </Grid>
+
+            <StackPanel Margin="0,0,0,10" Visibility="{Binding NeedsRepository, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="GitHub repository" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.NewApp.Repository}"/>
+                <ui:TextBox Text="{Binding Repository, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="NewAppRepository"/>
+                <TextBlock Text="{Binding RepositoryHelp}" TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,4,0,0"/>
+            </StackPanel>
+            <StackPanel Margin="0,0,0,10" Visibility="{Binding NeedsUri, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="URL" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.NewApp.Uri}"/>
+                <ui:TextBox Text="{Binding Uri, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="NewAppUri"/>
+                <TextBlock Text="{Binding UriHelp}" TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,4,0,0"/>
+            </StackPanel>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Margin="0,0,0,10">
+                    <TextBlock Text="File name must match (regex)" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.NewApp.MatchFileTypes}"/>
+                    <ui:TextBox Text="{Binding MatchFileTypes, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Margin="0,0,0,10">
+                    <TextBlock Text="Version is found by (regex)" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.NewApp.MatchVersion}"/>
+                    <ui:TextBox Text="{Binding MatchVersion, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas"/>
+                </StackPanel>
+            </Grid>
+
+            <StackPanel Margin="0,0,0,10">
+                <TextBlock Text="Vendor page (optional)" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.NewApp.VendorPage}"/>
+                <ui:TextBox Text="{Binding Source, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Taken from the repository or URL when empty"/>
+            </StackPanel>
+
+            <!-- Stacked, labels wrapping: a horizontal StackPanel gives its children unlimited
+                 width, and these two ran 40px past the dialog's right edge. -->
+            <StackPanel Margin="0,0,0,10">
+                <CheckBox IsChecked="{Binding Fragile}" Margin="0,0,0,6" ToolTip="{StaticResource Help.NewApp.Fragile}">
+                    <TextBlock TextWrapping="Wrap" Text="Fragile: the vendor's feed breaks often, so a failed check now and then is expected (the Catalog marks it)"/>
+                </CheckBox>
+                <CheckBox IsChecked="{Binding Force}" ToolTip="{StaticResource Help.NewApp.Force}">
+                    <TextBlock TextWrapping="Wrap" Text="Replace an existing custom app with the same App ID"/>
+                </CheckBox>
+            </StackPanel>
+
+            <TextBlock Text="The same in PowerShell (for scripting, optional)" Style="{StaticResource FieldLabel}" ToolTip="{StaticResource Help.NewApp.Example}"/>
+            <TextBox Text="{Binding Example, Mode=OneWay}" IsReadOnly="True" FontFamily="Consolas" FontSize="11.5" TextWrapping="Wrap"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,21 @@
+{
+    "Name": "{{Application}}",
+    "Source": "{{Source}}",
+    "Fragile": {{Fragile}},
+    "Get": {
+        "Uri": "https://gitlab.com/api/v4/projects/{{RepositoryEncoded}}/releases",
+        "MatchVersion": "{{MatchVersion}}",
+        "MatchFileTypes": "{{MatchFileTypes}}"
+    },
+    "Install": {
+        "Setup": "",
+        "Physical": {
+            "Arguments": "",
+            "PostInstall": []
+        },
+        "Virtual": {
+            "Arguments": "",
+            "PostInstall": []
+        }
+    }
+}

@@ -1,0 +1,124 @@
+<!-- Ported from Unwrapped: src/Unwrapped.GUI/Views/LogsView.xaml - keep near-verbatim; port fixes by diff.
+     AlwaysBlue: the header toolbar is an AdaptiveToolbar (Clear turns to an icon, the path trims, the search box narrows). -->
+<UserControl x:Class="AlwaysBlue.Views.LogsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:ctrl="clr-namespace:AlwaysBlue.Controls"
+             xmlns:services="clr-namespace:AlwaysBlue.Services"
+             xmlns:helpers="clr-namespace:AlwaysBlue.Helpers">
+
+    <UserControl.Resources>
+        <Style x:Key="ErrorLine"   TargetType="TextBlock"><Setter Property="Foreground" Value="#F48771"/></Style>
+        <Style x:Key="WarnLine"    TargetType="TextBlock"><Setter Property="Foreground" Value="#CCA700"/></Style>
+        <Style x:Key="InfoLine"    TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/></Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header: title + info help. Matches RunView / SettingsView. -->
+        <ctrl:ViewHeader Grid.Row="0"
+                         Title="Logs"
+                         HelpKey="Help.Logs.Overview">
+            <ctrl:ViewHeader.RightContent>
+                <!-- AlwaysBlue: fits the width it has (AdaptiveToolbar); the log path trims, then the search box narrows. -->
+                <ctrl:AdaptiveToolbar AutomationProperties.AutomationId="LogsToolbar">
+                    <Button Command="{Binding ClearCommand}"
+                            ToolTip="{StaticResource Help.Logs.Clear}"
+                            Padding="10,4" ctrl:AdaptiveToolbar.CompactOrder="1" AutomationProperties.Name="Clear">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE894;" Style="{StaticResource ToolbarIcon}"/>
+                            <TextBlock Text="Clear" Style="{StaticResource ToolbarLabel}"/>
+                        </StackPanel>
+                    </Button>
+                    <!-- The search box clears itself (WPF-UI's X while it has text and focus), as in Apps and Unwrapped. -->
+                    <ui:TextBox Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}"
+                                PlaceholderText="Search logs..."
+                                ToolTip="{StaticResource Help.Logs.Search}"
+                                MinWidth="140" MaxWidth="280" ctrl:AdaptiveToolbar.Shrinks="True"
+                                FontSize="12" Padding="6,4"/>
+                    <Button Command="{Binding OpenLogFolderCommand}"
+                            ToolTip="{StaticResource Help.Common.OpenLogFolder}"
+                            Padding="4,2" AutomationProperties.Name="Open the log folder"
+                            Background="Transparent" BorderThickness="0"
+                            VerticalAlignment="Center">
+                        <TextBlock Text="&#xE838;" FontFamily="Segoe MDL2 Assets" FontSize="11"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"/>
+                    </Button>
+                    <TextBlock Text="{Binding LogFilePath}" VerticalAlignment="Center" FontSize="11"
+                               FontFamily="Consolas" MinWidth="60" ctrl:AdaptiveToolbar.Shrinks="True"
+                               ToolTip="{Binding LogFilePath}"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               TextTrimming="CharacterEllipsis"/>
+                </ctrl:AdaptiveToolbar>
+            </ctrl:ViewHeader.RightContent>
+        </ctrl:ViewHeader>
+
+        <!-- Log list - auto-scrolls to newest entry -->
+        <ListBox Grid.Row="1"
+                 x:Name="LogList"
+                 ItemsSource="{Binding FilteredEntries}"
+                 Background="{DynamicResource LogBgBrush}"
+                 BorderThickness="0"
+                 FontFamily="Consolas" FontSize="12"
+                 ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                 VirtualizingPanel.IsVirtualizing="True"
+                 VirtualizingPanel.VirtualizationMode="Recycling">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="Padding" Value="12,1"/>
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                    <Setter Property="Background" Value="Transparent"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ListBoxItem">
+                                <Border Padding="{TemplateBinding Padding}"
+                                        Background="{TemplateBinding Background}">
+                                    <ContentPresenter/>
+                                </Border>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
+                <DataTemplate DataType="{x:Type services:LogEntry}">
+                    <TextBlock TextWrapping="NoWrap">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Level}" Value="ERROR">
+                                        <Setter Property="Foreground" Value="#F48771"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Level}" Value="WARN">
+                                        <Setter Property="Foreground" Value="#CCA700"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Level}" Value="INFO">
+                                        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                        <Run Text="{Binding Timestamp, StringFormat=HH:mm:ss, Mode=OneWay}"
+                             Foreground="{DynamicResource TimestampBrush}"/>
+                        <Run Text=" ["/>
+                        <Run Text="{Binding Level, Mode=OneWay}"/>
+                        <Run Text="] "/>
+                        <Run Text="{Binding Message, Mode=OneWay}"/>
+                    </TextBlock>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <TextBlock Grid.Row="2" Margin="16,4,16,6" FontSize="11"
+                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                   Text="{Binding FilteredEntries.Count, StringFormat={}{0} entries}"/>
+    </Grid>
+</UserControl>

@@ -1,0 +1,15 @@
+<!-- AlwaysBlue: Check versions for a catalog entry being edited. -->
+<UserControl x:Class="AlwaysBlue.Views.Dialogs.VersionsDialog"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:dialogs="clr-namespace:AlwaysBlue.Views.Dialogs"
+             MinWidth="420">
+    <StackPanel>
+        <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" FontSize="13" FontWeight="SemiBold"
+                   Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4"/>
+        <TextBlock Text="{Binding Policy}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,10"
+                   Visibility="{Binding Policy, Converter={StaticResource EmptyToVis}}"/>
+        <dialogs:CandidatesGrid Margin="0,0,0,8"/>
+        <TextBlock Text="{Binding Status}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,5 @@
+PackageIdentifier: Contoso.Tool
+PackageVersion: 2.10.0
+DefaultLocale: en-GB
+ManifestType: version
+ManifestVersion: 1.12.0
