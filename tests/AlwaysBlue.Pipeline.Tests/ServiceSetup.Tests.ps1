@@ -187,7 +187,10 @@ Describe "Test-AlwaysBlueMachineFolder" {
     It "refuses a drive root, a share root and a system folder itself, and accepts a folder of its own" {
         $protected = @("C:\ProgramData", "C:\Program Files", "C:\Windows", "C:\Users")
         @(Test-AlwaysBlueMachineFolder -Path "C:\" -Protected $protected).Count | Should -Be 1
-        @(Test-AlwaysBlueMachineFolder -Path "D:" -Protected $protected).Count | Should -BeGreaterThan 0
+        # "D:" and "C:AlwaysBlue" name the current folder on that drive (wherever the shell stands): refused as not full.
+        @(Test-AlwaysBlueMachineFolder -Path "D:" -Protected $protected).Count | Should -Be 1
+        @(Test-AlwaysBlueMachineFolder -Path "C:AlwaysBlue" -Protected $protected).Count | Should -Be 1
+        @(Test-AlwaysBlueMachineFolder -Path "\\server" -Protected $protected).Count | Should -Be 1
         @(Test-AlwaysBlueMachineFolder -Path "\\server\share" -Protected $protected).Count | Should -Be 1
         @(Test-AlwaysBlueMachineFolder -Path "C:\ProgramData\" -Protected $protected).Count | Should -Be 1
         @(Test-AlwaysBlueMachineFolder -Path "relative\folder" -Protected $protected).Count | Should -Be 1

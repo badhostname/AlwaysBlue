@@ -310,7 +310,8 @@ function Test-AlwaysBlueMachineFolder {
     )
 
     $issues = @()
-    if (-not [System.IO.Path]::IsPathRooted($Path)) { $issues += "'$Path' is not a full path" ; return $issues }
+    # Fully qualified only: "D:" and "D:folder" are rooted but name the current folder on D: (IsPathRooted accepts them).
+    if ($Path -notmatch "^[A-Za-z]:\\" -and $Path -notmatch "^\\\\[^\\]+\\[^\\]+") { $issues += "'$Path' is not a full path" ; return $issues }
     $full = [System.IO.Path]::GetFullPath($Path).TrimEnd("\")
     if ($full -match "^[A-Za-z]:$" -or $full -match "^\\\\[^\\]+\\[^\\]+$") { $issues += "'$Path' is the root of a drive or share" }
     foreach ($p in @($Protected | Where-Object { -not [System.String]::IsNullOrWhiteSpace($_) })) {
