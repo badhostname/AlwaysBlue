@@ -76,7 +76,7 @@ public class FormDialogTests
             var host = new ContentDialogHost();
             var window = new Window
             {
-                Content = new Grid { Children = { host } },
+                Content = UiThread.Sized(new Grid { Children = { host } }, windowWidth, 900),
                 Width = windowWidth, Height = 900, Left = -30000, Top = -30000,
                 WindowStyle = WindowStyle.None, ShowInTaskbar = false, ShowActivated = false,
             };
@@ -99,7 +99,7 @@ public class FormDialogTests
                 var render = SaveRender(window, $"form-{formName}-{windowWidth}");
                 var faint = FaintCheckBoxes(form, window, render);
 
-                Assert.True(inWindow.Left >= 0 && inWindow.Right <= window.ActualWidth, $"the form ({inWindow}) leaves the window ({window.ActualWidth:0} wide)");
+                Assert.True(inWindow.Left >= 0 && inWindow.Right <= ((FrameworkElement)window.Content).ActualWidth, $"the form ({inWindow}) leaves the window ({((FrameworkElement)window.Content).ActualWidth:0} wide)");
                 Assert.True(form.DesiredSize.Width <= form.ActualWidth + 1, $"the form wants {form.DesiredSize.Width:0}px but got {form.ActualWidth:0}px: its right edge is cut off");
                 Assert.True(overflow.Count == 0, "content reaches past the form's right edge:\n" + string.Join("\n", overflow));
                 Assert.True(faint.Count == 0, "empty checkboxes that do not stand out from the dialog:\n" + string.Join("\n", faint));

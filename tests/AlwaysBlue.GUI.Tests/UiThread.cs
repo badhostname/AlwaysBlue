@@ -7,6 +7,7 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -89,6 +90,23 @@ internal static class UiThread
         Dispatcher.PushFrame(frame);
     }
 
+    /// <summary>
+    /// The content of a test window, laid out at exactly this size whatever
+    /// the window gets. Windows caps a window at the screen (WM_GETMINMAXINFO,
+    /// which WPF re-reads on every resize), so on a CI runner's 1024x768
+    /// desktop a 1440px window came out 1018px wide. A child with an explicit
+    /// size keeps it when its window is smaller, and renders draw the child,
+    /// not the window.
+    /// </summary>
+    public static Border Sized(UIElement? content, double width, double height) =>
+        new SizedHost { Width = width, Height = height, Child = content, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
+
+    /// <summary>Not clipped to the window's smaller slot, so a render shows all of it.</summary>
+    private sealed class SizedHost : Border
+    {
+        protected override Geometry? GetLayoutClip(Size layoutSlotSize) => null;
+    }
+
     /// <summary>Binding errors raised since the last call.</summary>
     public static IReadOnlyList<string> TakeBindingErrors()
     {
@@ -108,7 +126,7 @@ internal static class UiThread
         TakeBindingErrors();
         var window = new Window
         {
-            Content = element,
+            Content = Sized(element, width, height),
             Width = width, Height = height,
             Left = -30000, Top = -30000,
             WindowStyle = WindowStyle.None,
@@ -144,6 +162,7 @@ internal static class UiThread
         }
         finally
         {
+            ((Border)window.Content).Child = null;
             window.Content = null;
             window.Close();
         }

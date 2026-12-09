@@ -96,7 +96,8 @@ public class ListLayoutTests
             var errors = UiThread.Render(new AppsView { DataContext = g.Apps }, "apps-narrow-after-jump", width: 1440,
                 whileShown: v =>
                 {
-                    var window = Window.GetWindow(v)!;
+                    // The fixed-size host the view lays out in (UiThread.Sized): resizing it is resizing the window.
+                    var window = (FrameworkElement)v.Parent;
                     // One jump from wide to narrow, as a fast drag of the window edge delivers it, then back and down again.
                     foreach (var w in new[] { 1440.0, 980.0, 1300.0, 900.0 })
                     {
